@@ -1,0 +1,99 @@
+# Circuit Studio
+
+A Mac desktop circuit editor that exports editable CircuiTikZ code. Built with Tauri 2, React, TypeScript, and SVG. Drawing and file export work offline without a LaTeX installation.
+
+## Run the Mac app
+
+Download **Circuit-Studio-Mac-arm64.zip** from the [latest release](https://github.com/ajchieng/circuit-studio/releases/latest), unzip it, and open **Circuit Studio.app**. You can also copy it into your Applications folder. This build targets Apple Silicon (arm64), macOS 12 or later, and was validated on the current Mac. It is a local development build, not a notarized public release.
+
+Choose **Examples** to open an editable circuit, or start with the blank canvas. Examples are built into the app and also provided as `.ctikz.json`, `.tex`, and compiled PDF files in `examples/`.
+
+## Draw a circuit
+
+1. Select a component in the library and click the grid to place it. Press **R** to rotate or **M** to mirror before placing. Placement stays active for repeated components; **Escape** returns to selection.
+2. Press **W**, then click a terminal. Click empty space for bends, and click a terminal or wire to finish. **Enter** finishes at the cursor. **Tab** changes the next bend direction. **Escape** cancels an unfinished wire.
+3. Wires crossing in the middle stay separate. Use **J** to add an explicit junction. Ending a wire on another wire adds a junction automatically. Branches at shared component terminals also show connection dots.
+4. Select a component to edit its reference, value, label format, label position, location, and orientation. Drag it to move; attached wires follow. Select a wire and drag its square bend handles to reshape it.
+5. Use **T** to place a free-standing label. Plain text is escaped for LaTeX. In **LaTeX source** mode, enter source such as `$R_1$` or `$v_{out}$`, including math delimiters. Raw LaTeX is displayed literally on the canvas.
+6. Click **Export LaTeX**. Copy a snippet into an existing document, or save a full `.tex` document and compile it in Overleaf or a local LaTeX editor.
+
+The canvas is a schematic preview. CircuiTikZ controls final symbol proportions and typography; named pin adapters connect its native symbols to the editor's grid. Labels stay upright when components rotate. You can choose a different label position if a wire or neighboring component overlaps one.
+
+## Shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| V / W / J / T / H | Select / wire / junction / label / pan |
+| R / M | Rotate 90 degrees / mirror |
+| Space + drag | Temporarily pan |
+| Pinch or Command + scroll | Zoom |
+| Command + 0 | Fit drawing |
+| Command + N / O | New / open project |
+| Command + S / Shift + Command + S | Save / save as |
+| Command + Z / Shift + Command + Z | Undo / redo |
+| Command + D | Duplicate selected component or label |
+| Delete | Delete selection |
+| Command + E | Export LaTeX |
+| Escape | Cancel tool or close panel/dialog |
+
+## Files and data
+
+- Editable projects use **`.ctikz.json`**, schema version 1. Geometry uses grid units with positive Y downward; exports map each unit to 0.3 cm and invert Y.
+- Components have stable IDs, kind, position, quarter-turn rotation, mirror state, reference, value, label mode, and optional label position.
+- A wire stores two endpoints and intermediate bends. Endpoints reference a named component terminal, an explicit junction, or a free coordinate. Pan/zoom and undo history are session state, not document content.
+- Invalid files, unsupported schemas/components, duplicate IDs, and dangling references are rejected before replacing the active drawing. Files are limited to 5 MB.
+- New/open/close/quit protect unsaved edits with Save, Discard, and Cancel choices. Save dialog cancellation leaves the drawing open.
+- Deleting a connected component leaves its wires at the previous terminal locations. Duplicating a component does not duplicate attached wires.
+- The application does not send projects anywhere. Native file access is limited to paths granted through open/save dialogs. No telemetry or runtime network requests are included.
+
+## Development
+
+Requirements: Node.js 22 or later, npm, Rust, and Xcode Command Line Tools (or an initialized Xcode installation).
+
+```sh
+git clone https://github.com/ajchieng/circuit-studio.git
+cd circuit-studio
+npm ci
+npm run desktop
+```
+
+The UI can also run in a browser for development with `npm run dev`. Browser mode uses downloads and file pickers; the desktop app uses native dialogs, app menus, and clipboard integration.
+
+```sh
+npm run build             # Type-check and build the interface
+npm test                  # Circuit model, file validation, and exporter tests
+npx playwright test      # Interactive editor workflows
+npm run fixtures         # Regenerate example projects and LaTeX
+npm run package          # Build a Mac .app for the current architecture
+```
+
+If Playwright has no installed browser, run `npx playwright install chromium` once. If the selected full Xcode is not initialized but Command Line Tools are installed, use `DEVELOPER_DIR=/Library/Developer/CommandLineTools npm run package`. No global Xcode selection change is required.
+
+Tauri normally places the app under `src-tauri/target/release/bundle/macos/`. A custom `CARGO_TARGET_DIR` changes that location. JavaScript and Rust lockfiles are included for reproducible dependency resolution.
+
+## LaTeX verification
+
+The examples and all 120 combinations of component type, rotation, and mirroring were compiled using Tectonic 0.17.0. A separate RC circuit was drawn through the interface, saved, reopened, and exported for compilation. The application does not bundle Tectonic or a TeX distribution.
+
+To reproduce with an installed Tectonic compiler:
+
+```sh
+npm run fixtures
+tectonic examples/rc-filter.tex --outdir examples
+tectonic examples/led-limiter.tex --outdir examples
+tectonic examples/transistor-amplifier.tex --outdir examples
+tectonic examples/opamp-feedback.tex --outdir examples
+tectonic examples/all-components.tex --outdir examples
+```
+
+Full documents require `standalone`, `fontenc`, and `circuitikz`. Snippets require `\usepackage{circuitikz}` in the host document. Explicit LaTeX labels must be valid LaTeX; the app preserves them and does not compile or repair them. Plain-text escaping covers LaTeX special characters and common electrical notation including Ω, µ, μ, ±, and degrees. Unusual scripts or fonts may require a Unicode-capable TeX setup in the receiving document.
+
+## Project structure
+
+- `src/core/`: document types, shared component definitions and geometry, routing, history, validation, examples, and deterministic LaTeX exporter.
+- `src/components/`: SVG symbols and interactive drawing canvas.
+- `src/App.tsx` and `src/platform.ts`: editor panels, commands, file protection, and native/browser integration.
+- `src-tauri/`: desktop shell, native plugins, capabilities, and packaging configuration.
+- `scripts/`: sample generation and end-to-end workflow tests.
+
+Version 1 supports the 15 components in the library. It does not include simulation, automatic obstacle routing, LTspice `.asc` import, LaTeX import, a compiled preview, digital logic, or cloud storage. Intel and Windows packages have not been built or validated.

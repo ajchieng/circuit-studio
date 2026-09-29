@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "title": "LED current limiter",
+  "components": [
+    {
+      "id": "f9de57a9-0934-4100-856f-2d5ef1aabeb5",
+      "kind": "vdc",
+      "position": {
+        "x": 4,
+        "y": 10
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "V1",
+      "value": "5 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "20390a47-58d0-488d-adca-0d46d8256b52",
+      "kind": "resistor",
+      "position": {
+        "x": 12,
+        "y": 5
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "R1",
+      "value": "330 Ω",
+      "labelMode": "text"
+    },
+    {
+      "id": "227c8f0d-5bc6-4ef9-b534-fb65fdb0df9b",
+      "kind": "led",
+      "position": {
+        "x": 20,
+        "y": 10
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "D1",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "0c92be37-1ffa-439d-a48e-50065708c2b5",
+      "kind": "ground",
+      "position": {
+        "x": 4,
+        "y": 17
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "",
+      "value": "",
+      "labelMode": "text"
+    }
+  ],
+  "wires": [
+    {
+      "id": "ffff60f2-1820-4265-b201-f76def3e4714",
+      "start": {
+        "type": "terminal",
+        "componentId": "f9de57a9-0934-4100-856f-2d5ef1aabeb5",
+        "terminal": "a"
+      },
+      "end": {
+        "type": "terminal",
+        "componentId": "20390a47-58d0-488d-adca-0d46d8256b52",
+        "terminal": "a"
+      },
+      "bends": [
+        {
+          "x": 4,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "id": "656fd6f9-e42b-4402-81e3-0751fb61baad",
+      "start": {
+        "type": "terminal",
+        "componentId": "20390a47-58d0-488d-adca-0d46d8256b52",
+        "terminal": "b"
+      },
+      "end": {
+        "type": "terminal",
+        "componentId": "227c8f0d-5bc6-4ef9-b534-fb65fdb0df9b",
+        "terminal": "a"
+      },
+      "bends": [
+        {
+          "x": 20,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "id": "a91520a4-cf3c-4d4c-b2cf-edd0332532af",
+      "start": {
+        "type": "terminal",
+        "componentId": "227c8f0d-5bc6-4ef9-b534-fb65fdb0df9b",
+        "terminal": "b"
+      },
+      "end": {
+        "type": "junction",
+        "junctionId": "c903543d-b32c-410b-9f6e-1b5a563ad174"
+      },
+      "bends": [
+        {
+          "x": 20,
+          "y": 15
+        }
+      ]
+    },
+    {
+      "id": "9edf0a34-ab41-4d04-a835-8267077be73b",
+      "start": {
+        "type": "junction",
+        "junctionId": "c903543d-b32c-410b-9f6e-1b5a563ad174"
+      },
+      "end": {
+        "type": "terminal",
+        "componentId": "f9de57a9-0934-4100-856f-2d5ef1aabeb5",
+        "terminal": "b"
+      },
+      "bends": []
+    },
+    {
+      "id": "9d0dc000-9cae-4587-9e57-ffdd63940494",
+      "start": {
+        "type": "junction",
+        "junctionId": "c903543d-b32c-410b-9f6e-1b5a563ad174"
+      },
+      "end": {
+        "type": "terminal",
+        "componentId": "0c92be37-1ffa-439d-a48e-50065708c2b5",
+        "terminal": "g"
+      },
+      "bends": []
+    }
+  ],
+  "junctions": [
+    {
+      "id": "c903543d-b32c-410b-9f6e-1b5a563ad174",
+      "position": {
+        "x": 4,
+        "y": 15
+      }
+    }
+  ],
+  "annotations": []
+}

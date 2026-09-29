@@ -1,0 +1,180 @@
+{
+  "version": 1,
+  "title": "Common-emitter amplifier",
+  "components": [
+    {
+      "id": "8eb184c6-769c-488d-b8d4-c5e775f840ef",
+      "kind": "npn",
+      "position": {
+        "x": 18,
+        "y": 13
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "Q1",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "92ce2b82-7699-4a24-8927-baa54a4458d3",
+      "kind": "resistor",
+      "position": {
+        "x": 10,
+        "y": 13
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "R1",
+      "value": "10 kΩ",
+      "labelMode": "text"
+    },
+    {
+      "id": "3335823e-32bf-4cf3-99f6-d24a66cdfcc8",
+      "kind": "resistor",
+      "position": {
+        "x": 20,
+        "y": 5
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "R2",
+      "value": "1 kΩ",
+      "labelMode": "text"
+    },
+    {
+      "id": "7bca156b-ae33-4a16-bd07-4a520ee0d544",
+      "kind": "ground",
+      "position": {
+        "x": 20,
+        "y": 19
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "",
+      "value": "",
+      "labelMode": "text"
+    }
+  ],
+  "wires": [
+    {
+      "id": "208acaa7-726b-448a-bb99-34bf6fa8e67e",
+      "start": {
+        "type": "terminal",
+        "componentId": "92ce2b82-7699-4a24-8927-baa54a4458d3",
+        "terminal": "b"
+      },
+      "end": {
+        "type": "terminal",
+        "componentId": "8eb184c6-769c-488d-b8d4-c5e775f840ef",
+        "terminal": "B"
+      },
+      "bends": []
+    },
+    {
+      "id": "ee42fc99-30b3-4543-b45d-6e0d7941d2a3",
+      "start": {
+        "type": "terminal",
+        "componentId": "3335823e-32bf-4cf3-99f6-d24a66cdfcc8",
+        "terminal": "b"
+      },
+      "end": {
+        "type": "terminal",
+        "componentId": "8eb184c6-769c-488d-b8d4-c5e775f840ef",
+        "terminal": "C"
+      },
+      "bends": []
+    },
+    {
+      "id": "57db8d35-c974-4543-96f1-d5903a654638",
+      "start": {
+        "type": "terminal",
+        "componentId": "8eb184c6-769c-488d-b8d4-c5e775f840ef",
+        "terminal": "E"
+      },
+      "end": {
+        "type": "terminal",
+        "componentId": "7bca156b-ae33-4a16-bd07-4a520ee0d544",
+        "terminal": "g"
+      },
+      "bends": []
+    },
+    {
+      "id": "eb40c225-8ee1-4a94-b9a3-864c77e8287b",
+      "start": {
+        "type": "terminal",
+        "componentId": "3335823e-32bf-4cf3-99f6-d24a66cdfcc8",
+        "terminal": "a"
+      },
+      "end": {
+        "type": "point",
+        "point": {
+          "x": 20,
+          "y": 0
+        }
+      },
+      "bends": []
+    },
+    {
+      "id": "0380d93a-b0d2-4be3-bc01-6b1a98046bf7",
+      "start": {
+        "type": "terminal",
+        "componentId": "92ce2b82-7699-4a24-8927-baa54a4458d3",
+        "terminal": "a"
+      },
+      "end": {
+        "type": "point",
+        "point": {
+          "x": 3,
+          "y": 13
+        }
+      },
+      "bends": []
+    },
+    {
+      "id": "bf42afeb-3fb4-49bf-bd94-b94ecf5211c2",
+      "start": {
+        "type": "terminal",
+        "componentId": "8eb184c6-769c-488d-b8d4-c5e775f840ef",
+        "terminal": "C"
+      },
+      "end": {
+        "type": "point",
+        "point": {
+          "x": 27,
+          "y": 10
+        }
+      },
+      "bends": []
+    }
+  ],
+  "junctions": [],
+  "annotations": [
+    {
+      "id": "bjt-vcc",
+      "position": {
+        "x": 21,
+        "y": 0
+      },
+      "text": "VCC",
+      "labelMode": "text"
+    },
+    {
+      "id": "bjt-in",
+      "position": {
+        "x": 1,
+        "y": 12
+      },
+      "text": "$v_{in}$",
+      "labelMode": "latex"
+    },
+    {
+      "id": "bjt-out",
+      "position": {
+        "x": 27,
+        "y": 9
+      },
+      "text": "$v_{out}$",
+      "labelMode": "latex"
+    }
+  ]
+}

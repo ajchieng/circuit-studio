@@ -1,0 +1,286 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-09-28T15:17:43.014499+00:00",
+  "title": "Design System: Circuit Studio",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Workbench Blue",
+        "tonalRamp": [
+          "oklch(15.00% 0.18766 262.54)",
+          "oklch(26.43% 0.18766 262.54)",
+          "oklch(37.86% 0.18766 262.54)",
+          "oklch(49.29% 0.18766 262.54)",
+          "oklch(60.71% 0.18766 262.54)",
+          "oklch(72.14% 0.18766 262.54)",
+          "oklch(83.57% 0.18766 262.54)",
+          "oklch(95.00% 0.18766 262.54)"
+        ]
+      },
+      "accent-soft": {
+        "role": "primary",
+        "displayName": "Selection Wash",
+        "tonalRamp": [
+          "oklch(15.00% 0.01739 264.49)",
+          "oklch(26.43% 0.01739 264.49)",
+          "oklch(37.86% 0.01739 264.49)",
+          "oklch(49.29% 0.01739 264.49)",
+          "oklch(60.71% 0.01739 264.49)",
+          "oklch(72.14% 0.01739 264.49)",
+          "oklch(83.57% 0.01739 264.49)",
+          "oklch(95.00% 0.01739 264.49)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Graphite Ink",
+        "tonalRamp": [
+          "oklch(15.00% 0.03637 258.32)",
+          "oklch(26.43% 0.03637 258.32)",
+          "oklch(37.86% 0.03637 258.32)",
+          "oklch(49.29% 0.03637 258.32)",
+          "oklch(60.71% 0.03637 258.32)",
+          "oklch(72.14% 0.03637 258.32)",
+          "oklch(83.57% 0.03637 258.32)",
+          "oklch(95.00% 0.03637 258.32)"
+        ]
+      },
+      "secondary": {
+        "role": "neutral",
+        "displayName": "Slate Detail",
+        "tonalRamp": [
+          "oklch(15.00% 0.03567 257.27)",
+          "oklch(26.43% 0.03567 257.27)",
+          "oklch(37.86% 0.03567 257.27)",
+          "oklch(49.29% 0.03567 257.27)",
+          "oklch(60.71% 0.03567 257.27)",
+          "oklch(72.14% 0.03567 257.27)",
+          "oklch(83.57% 0.03567 257.27)",
+          "oklch(95.00% 0.03567 257.27)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Drawing Paper",
+        "tonalRamp": [
+          "oklch(15.00% 0.00000 0.00)",
+          "oklch(26.43% 0.00000 0.00)",
+          "oklch(37.86% 0.00000 0.00)",
+          "oklch(49.29% 0.00000 0.00)",
+          "oklch(60.71% 0.00000 0.00)",
+          "oklch(72.14% 0.00000 0.00)",
+          "oklch(83.57% 0.00000 0.00)",
+          "oklch(95.00% 0.00000 0.00)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Rail Gray",
+        "tonalRamp": [
+          "oklch(15.00% 0.00287 264.54)",
+          "oklch(26.43% 0.00287 264.54)",
+          "oklch(37.86% 0.00287 264.54)",
+          "oklch(49.29% 0.00287 264.54)",
+          "oklch(60.71% 0.00287 264.54)",
+          "oklch(72.14% 0.00287 264.54)",
+          "oklch(83.57% 0.00287 264.54)",
+          "oklch(95.00% 0.00287 264.54)"
+        ]
+      },
+      "inspector": {
+        "role": "neutral",
+        "displayName": "Inspector Mist",
+        "tonalRamp": [
+          "oklch(15.00% 0.00170 247.84)",
+          "oklch(26.43% 0.00170 247.84)",
+          "oklch(37.86% 0.00170 247.84)",
+          "oklch(49.29% 0.00170 247.84)",
+          "oklch(60.71% 0.00170 247.84)",
+          "oklch(72.14% 0.00170 247.84)",
+          "oklch(83.57% 0.00170 247.84)",
+          "oklch(95.00% 0.00170 247.84)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Divider Gray",
+        "tonalRamp": [
+          "oklch(15.00% 0.01044 261.79)",
+          "oklch(26.43% 0.01044 261.79)",
+          "oklch(37.86% 0.01044 261.79)",
+          "oklch(49.29% 0.01044 261.79)",
+          "oklch(60.71% 0.01044 261.79)",
+          "oklch(72.14% 0.01044 261.79)",
+          "oklch(83.57% 0.01044 261.79)",
+          "oklch(95.00% 0.01044 261.79)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "body": {
+        "displayName": "Body",
+        "purpose": "Base content and schematic labels."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Compact semibold rail headings."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Action text."
+      },
+      "metadata": {
+        "displayName": "Metadata",
+        "purpose": "Document state and supporting notes."
+      }
+    },
+    "shadows": [
+      {
+        "name": "inset-selection",
+        "value": "0 1px 3px #25334c12",
+        "purpose": "Selected export-format segment."
+      },
+      {
+        "name": "modal-overlay",
+        "value": "0 18px 65px #10223b33",
+        "purpose": "Modal dialogs."
+      }
+    ],
+    "motion": [
+      {
+        "name": "button-state",
+        "value": "background-color 120ms ease, color 120ms ease",
+        "purpose": "Button feedback; removed with reduced-motion preference."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-desktop",
+        "value": "1180px"
+      },
+      {
+        "name": "small-desktop",
+        "value": "1000px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "description": "Shipped primary button pattern.",
+      "html": "<button class=\"ds-primary-button\">Copy code</button>",
+      "css": ".ds-primary-button{font-family:-apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;color:#263244;}.ds-primary-button{font: inherit;}.ds-primary-button{cursor: pointer; color: inherit;}.ds-primary-button:disabled{cursor: default; opacity: 0.4;}.ds-primary-button{outline-offset: 3px;}.ds-primary-button:focus-visible{outline: 2px solid var(--accent,#245bce);}.ds-primary-button{border: 0; background: none;}.ds-primary-button{transition: background-color 120ms ease, color 120ms ease;}.ds-primary-button svg{width: 17px; height: 17px;}.ds-primary-button{display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 33px; padding: 8px 12px; border-radius: 5px; font-size: 12px; font-weight: 550; white-space: nowrap;}.ds-primary-button{background: var(--accent,#245bce); color: #fff;}.ds-primary-button:hover:not(:disabled){background: #174aad;}@media(prefers-reduced-motion:reduce){.ds-primary-button{transition:none!important;}}",
+      "refersTo": "button-primary"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "description": "Shipped secondary button pattern.",
+      "html": "<button class=\"ds-secondary-button\">Save .tex</button>",
+      "css": ".ds-secondary-button{font-family:-apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;color:#263244;}.ds-secondary-button{font: inherit;}.ds-secondary-button{cursor: pointer; color: inherit;}.ds-secondary-button:disabled{cursor: default; opacity: 0.4;}.ds-secondary-button{outline-offset: 3px;}.ds-secondary-button:focus-visible{outline: 2px solid var(--accent,#245bce);}.ds-secondary-button{border: 0; background: none;}.ds-secondary-button{transition: background-color 120ms ease, color 120ms ease;}.ds-secondary-button svg{width: 17px; height: 17px;}.ds-secondary-button{display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 33px; padding: 8px 12px; border-radius: 5px; font-size: 12px; font-weight: 550; white-space: nowrap;}.ds-secondary-button{border: 1px solid #d8dee8; background: #fff;}.ds-secondary-button:hover:not(:disabled){background: #f0f3f8;}.ds-secondary-button[aria-pressed=\"true\"]{background: var(--accent-soft,#e9effb); color: var(--accent,#245bce); border-color: #a9bfe9;}@media(prefers-reduced-motion:reduce){.ds-secondary-button{transition:none!important;}}",
+      "refersTo": "button-secondary"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "description": "Shipped quiet button pattern.",
+      "html": "<button class=\"ds-quiet-button\">Examples</button>",
+      "css": ".ds-quiet-button{font-family:-apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;color:#263244;}.ds-quiet-button{font: inherit;}.ds-quiet-button{cursor: pointer; color: inherit;}.ds-quiet-button:disabled{cursor: default; opacity: 0.4;}.ds-quiet-button{outline-offset: 3px;}.ds-quiet-button:focus-visible{outline: 2px solid var(--accent,#245bce);}.ds-quiet-button{border: 0; background: none;}.ds-quiet-button{transition: background-color 120ms ease, color 120ms ease;}.ds-quiet-button svg{width: 17px; height: 17px;}.ds-quiet-button{display: flex; align-items: center; gap: 7px; padding: 8px 9px; border-radius: 5px; font-size: 12px;}.ds-quiet-button:hover{background: #e8ebf0;}@media(prefers-reduced-motion:reduce){.ds-quiet-button{transition:none!important;}}",
+      "refersTo": "button-quiet"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "description": "Shipped danger button pattern.",
+      "html": "<button class=\"ds-danger-button\">Delete</button>",
+      "css": ".ds-danger-button{font-family:-apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;color:#263244;}.ds-danger-button{font: inherit;}.ds-danger-button{cursor: pointer; color: inherit;}.ds-danger-button:disabled{cursor: default; opacity: 0.4;}.ds-danger-button{outline-offset: 3px;}.ds-danger-button:focus-visible{outline: 2px solid var(--accent,#245bce);}.ds-danger-button{border: 0; background: none;}.ds-danger-button{transition: background-color 120ms ease, color 120ms ease;}.ds-danger-button svg{width: 17px; height: 17px;}.ds-danger-button{display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 33px; padding: 8px 12px; border-radius: 5px; font-size: 12px; font-weight: 550; white-space: nowrap;}.ds-danger-button{color: #b2363e;}.ds-danger-button:hover{background: #fff0f0;}@media(prefers-reduced-motion:reduce){.ds-danger-button{transition:none!important;}}"
+    },
+    {
+      "name": "Text Button",
+      "kind": "button",
+      "description": "Shipped text button pattern.",
+      "html": "<button class=\"ds-text-button\">Explore an example</button>",
+      "css": ".ds-text-button{font-family:-apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;color:#263244;}.ds-text-button{font: inherit;}.ds-text-button{cursor: pointer; color: inherit;}.ds-text-button:disabled{cursor: default; opacity: 0.4;}.ds-text-button{outline-offset: 3px;}.ds-text-button:focus-visible{outline: 2px solid var(--accent,#245bce);}.ds-text-button{border: 0; background: none;}.ds-text-button{transition: background-color 120ms ease, color 120ms ease;}.ds-text-button svg{width: 17px; height: 17px;}.ds-text-button{color: var(--accent,#245bce); display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 3px 0;}.ds-text-button:hover{text-decoration: underline;}@media(prefers-reduced-motion:reduce){.ds-text-button{transition:none!important;}}"
+    },
+    {
+      "name": "Tool button",
+      "kind": "button",
+      "description": "Shipped tool button pattern.",
+      "html": "<button class=\"ds-icon-button\" aria-label=\"Junction\" aria-pressed=\"true\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/></svg></button>",
+      "css": ".ds-icon-button{font-family:-apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;color:#263244;}.ds-icon-button{font: inherit;}.ds-icon-button{cursor: pointer; color: inherit;}.ds-icon-button:disabled{cursor: default; opacity: 0.4;}.ds-icon-button{outline-offset: 3px;}.ds-icon-button:focus-visible{outline: 2px solid var(--accent,#245bce);}.ds-icon-button{border: 0; background: none;}.ds-icon-button{transition: background-color 120ms ease, color 120ms ease;}.ds-icon-button svg{width: 17px; height: 17px;}.ds-icon-button{width: 32px; height: 32px; display: inline-flex; justify-content: center; align-items: center; border-radius: 5px; color: #536176; flex-shrink: 0;}.ds-icon-button:hover:not(:disabled){background: #e9edf4; color: #263244;}.ds-icon-button[aria-pressed=\"true\"]{background: var(--accent-soft,#e9effb); color: var(--accent,#245bce);}@media(prefers-reduced-motion:reduce){.ds-icon-button{transition:none!important;}}",
+      "refersTo": "tool-button"
+    },
+    {
+      "name": "Property field",
+      "kind": "input",
+      "description": "Shipped property field pattern.",
+      "html": "<label class=\"ds-field-label\">Reference<input class=\"ds-field\" value=\"R1\" aria-label=\"Component reference\"/></label>",
+      "css": ".ds-field{font-family:-apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;color:#263244;}.ds-field{font: inherit;}.ds-field{outline-offset: 3px;}.ds-field:focus-visible{outline: 2px solid var(--accent,#245bce);}.ds-field{min-width: 0;}.ds-field-label{display: flex; flex-direction: column; gap: 7px; font-size: 11px; font-weight: 550; color: #5c687b;}.ds-field{background: #fff; border: 1px solid #d9e0e9; border-radius: 5px; padding: 9px 10px; font-size: 12px; width: 100%; font-weight: 400; color: #28374e; resize: vertical;}.ds-field:hover{border-color: #b7c2d3;}.ds-field-label{font-family:-apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;}",
+      "refersTo": "property-field"
+    },
+    {
+      "name": "Library option",
+      "kind": "nav",
+      "description": "Shipped library option pattern.",
+      "html": "<button class=\"ds-component-option\" aria-pressed=\"false\"><svg class=\"ds-symbol\" viewBox=\"-92 -78 184 156\" aria-hidden=\"true\"><g transform=\"scale(20)\" fill=\"none\" stroke=\"currentColor\" stroke-width=\".14\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M-3 0H-1.5L-1.25-.55-.75.55-.25-.55.25.55.75-.55 1.25.55 1.5 0H3\"/></g></svg><span>Resistor</span></button>",
+      "css": ".ds-component-option{font-family:-apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;color:#263244;}.ds-component-option{font: inherit;}.ds-component-option{cursor: pointer; color: inherit;}.ds-component-option:disabled{cursor: default; opacity: 0.4;}.ds-component-option{outline-offset: 3px;}.ds-component-option:focus-visible{outline: 2px solid var(--accent,#245bce);}.ds-component-option{border: 0; background: none;}.ds-component-option{transition: background-color 120ms ease, color 120ms ease;}.ds-component-option svg{width: 17px; height: 17px;}.ds-component-option{display: flex; align-items: center; gap: 8px; min-height: 35px; width: 100%; padding: 2px 9px 2px 5px; border-radius: 5px; text-align: left; color: #3d4b60;}.ds-component-option:hover{background: #e9edf3;}.ds-component-option[aria-pressed=\"true\"]{background: #e3ebfb; color: #1d50b6;}.ds-component-option > span{font-size: 12px;}.ds-symbol{width: 38px; height: 33px; color: currentColor;}@media(prefers-reduced-motion:reduce){.ds-component-option{transition:none!important;}}",
+      "refersTo": "library-option"
+    },
+    {
+      "name": "Export format selector",
+      "kind": "nav",
+      "description": "Shipped export format selector pattern.",
+      "html": "<div class=\"ds-segmented\" role=\"group\" aria-label=\"Export format\"><button class=\"ds-segment\" aria-pressed=\"true\">Full document</button><button class=\"ds-segment\" aria-pressed=\"false\">Snippet</button></div>",
+      "css": ".ds-segment{font-family:-apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;color:#263244;}.ds-segment{font: inherit;}.ds-segment{cursor: pointer; color: inherit;}.ds-segment:disabled{cursor: default; opacity: 0.4;}.ds-segment{outline-offset: 3px;}.ds-segment:focus-visible{outline: 2px solid var(--accent,#245bce);}.ds-segment{border: 0; background: none;}.ds-segment{transition: background-color 120ms ease, color 120ms ease;}.ds-segment svg{width: 17px; height: 17px;}.ds-segmented{display: flex; margin: 0 17px 15px; padding: 3px; background: #e9edf3; border-radius: 6px; gap: 2px;}.ds-segment{flex: 1; font-size: 11px; padding: 7px; border-radius: 4px; color: #657185;}.ds-segment[aria-pressed=\"true\"]{background: #fff; color: #263b5a; box-shadow: 0 1px 3px #25334c12;}@media(prefers-reduced-motion:reduce){.ds-segment{transition:none!important;}}"
+    },
+    {
+      "name": "LaTeX source field",
+      "kind": "custom",
+      "description": "Shipped latex source field pattern.",
+      "html": "<textarea class=\"ds-code-output\" aria-label=\"Generated LaTeX\" readonly spellcheck=\"false\">\\begin{circuitikz}\n  \\draw (0,0) to[R, l=R1] (3,0);\n\\end{circuitikz}</textarea>",
+      "css": ".ds-code-output{font-family:-apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;color:#263244;}.ds-code-output{font: inherit;}.ds-code-output{outline-offset: 3px;}.ds-code-output:focus-visible{outline: 2px solid var(--accent,#245bce);}.ds-code-output{min-width: 0;}.ds-code-output{flex: 1; margin: 0 17px; resize: none; background: #fff; border: 1px solid #dbe2ed; border-radius: 5px; padding: 14px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 1.8; color: #23466e; white-space: pre; overflow: auto; tab-size: 2; min-height: 80px;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Precise Circuit Workbench",
+    "overview": "Circuit Studio is a quiet desktop instrument for manipulating a schematic. Its paper-white drawing plane holds graphite geometry; pale rails carry the library and properties; restrained blue identifies an action or the current selection. The drawing remains the largest and clearest part of the workspace.\n\nThe user-approved Mac system typography and familiar drawing-tool structure establish the character. Compact controls, visible field labels, fine separators, and modest corner rounding support sustained work. This is a desktop application: its smaller-window treatment preserves the workbench rather than introducing a phone layout.",
+    "keyCharacteristics": [
+      "White drawing plane and lightly toned surrounding controls.",
+      "Compact system typography with a separate monospace code surface.",
+      "Blue shared by primary actions, focus, and selection.",
+      "Flat panel construction with elevation reserved for overlays and inset state."
+    ],
+    "rules": [
+      {
+        "name": "The State Blue Rule",
+        "body": "Use blue to identify an available primary action, keyboard focus, or an active editing state; schematic content at rest stays graphite.",
+        "section": "colors"
+      },
+      {
+        "name": "The Working Type Rule",
+        "body": "Keep interface text in the approved system stack, and reserve monospace for source code. Preserve tabular numerals in position fields.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Workbench Rule",
+        "body": "Keep persistent drawing and editing surfaces flat; reserve shadows for the selected inset control and modal overlays.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** preserve the left library, central drawing plane, and right properties or export workbench structure.",
+      "**Do** reuse blue consistently for primary actions, keyboard focus, and selected editing state.",
+      "**Do** keep visible field labels, vector icons, and fine structural separators.",
+      "**Do** let working regions scroll independently and refit circuit content when the available canvas changes.",
+      "**Do** honor reduced motion and retain keyboard focus visibility."
+    ],
+    "donts": [
+      "**Don't** introduce a marketing hero or decorative display typography into the editing workspace.",
+      "**Don't** add shadows to persistent rails or convert them into floating cards.",
+      "**Don't** use blue as the default color of unselected circuit geometry.",
+      "**Don't** replace the established compact desktop behavior with an unverified phone layout."
+    ]
+  }
+}

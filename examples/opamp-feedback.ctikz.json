@@ -1,0 +1,271 @@
+{
+  "version": 1,
+  "title": "Inverting amplifier",
+  "components": [
+    {
+      "id": "60dd4ccd-d4ca-4dda-8aa5-622fcac9eebb",
+      "kind": "opamp",
+      "position": {
+        "x": 19,
+        "y": 12
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "U1",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "8ee3cc3d-a95a-4bbf-8e1c-21cc1505d94a",
+      "kind": "resistor",
+      "position": {
+        "x": 8,
+        "y": 10
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "R1",
+      "value": "10 kΩ",
+      "labelMode": "text"
+    },
+    {
+      "id": "bca313ba-9877-4518-b465-16cf6cff2ba8",
+      "kind": "resistor",
+      "position": {
+        "x": 19,
+        "y": 4
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "R2",
+      "value": "100 kΩ",
+      "labelMode": "text"
+    },
+    {
+      "id": "7dc59e47-795f-4e47-b8d2-e8e9054a091f",
+      "kind": "ground",
+      "position": {
+        "x": 11,
+        "y": 18
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "",
+      "value": "",
+      "labelMode": "text"
+    }
+  ],
+  "wires": [
+    {
+      "id": "fc184ebf-003e-4c95-990f-79ed69d1967c",
+      "start": {
+        "type": "terminal",
+        "componentId": "8ee3cc3d-a95a-4bbf-8e1c-21cc1505d94a",
+        "terminal": "b"
+      },
+      "end": {
+        "type": "junction",
+        "junctionId": "256220b5-222d-43a4-af5f-7ddfc6d2af06"
+      },
+      "bends": []
+    },
+    {
+      "id": "c30b15ad-cf1c-454a-8d22-24f75d66e5a1",
+      "start": {
+        "type": "junction",
+        "junctionId": "256220b5-222d-43a4-af5f-7ddfc6d2af06"
+      },
+      "end": {
+        "type": "terminal",
+        "componentId": "60dd4ccd-d4ca-4dda-8aa5-622fcac9eebb",
+        "terminal": "minus"
+      },
+      "bends": []
+    },
+    {
+      "id": "1bcca7b3-f9f5-498d-acc3-e23137bbe176",
+      "start": {
+        "type": "terminal",
+        "componentId": "60dd4ccd-d4ca-4dda-8aa5-622fcac9eebb",
+        "terminal": "plus"
+      },
+      "end": {
+        "type": "terminal",
+        "componentId": "7dc59e47-795f-4e47-b8d2-e8e9054a091f",
+        "terminal": "g"
+      },
+      "bends": [
+        {
+          "x": 11,
+          "y": 14
+        }
+      ]
+    },
+    {
+      "id": "a4e680b9-a64a-45c5-b630-6377b1bee24c",
+      "start": {
+        "type": "junction",
+        "junctionId": "256220b5-222d-43a4-af5f-7ddfc6d2af06"
+      },
+      "end": {
+        "type": "terminal",
+        "componentId": "bca313ba-9877-4518-b465-16cf6cff2ba8",
+        "terminal": "a"
+      },
+      "bends": [
+        {
+          "x": 13,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "id": "0c677639-5781-403b-b1ea-179e315e1466",
+      "start": {
+        "type": "terminal",
+        "componentId": "bca313ba-9877-4518-b465-16cf6cff2ba8",
+        "terminal": "b"
+      },
+      "end": {
+        "type": "junction",
+        "junctionId": "8a95c5f2-dd73-4b44-ac1b-bc3417e7e4b0"
+      },
+      "bends": [
+        {
+          "x": 27,
+          "y": 4
+        }
+      ]
+    },
+    {
+      "id": "fbe7a1fc-b94f-4e9b-844a-e6dca50ccaa6",
+      "start": {
+        "type": "junction",
+        "junctionId": "8a95c5f2-dd73-4b44-ac1b-bc3417e7e4b0"
+      },
+      "end": {
+        "type": "terminal",
+        "componentId": "60dd4ccd-d4ca-4dda-8aa5-622fcac9eebb",
+        "terminal": "out"
+      },
+      "bends": []
+    },
+    {
+      "id": "acebfa87-1ed2-47cc-8bee-c7ef20b6d7a6",
+      "start": {
+        "type": "junction",
+        "junctionId": "8a95c5f2-dd73-4b44-ac1b-bc3417e7e4b0"
+      },
+      "end": {
+        "type": "point",
+        "point": {
+          "x": 31,
+          "y": 12
+        }
+      },
+      "bends": []
+    },
+    {
+      "id": "db8dee62-ab23-495f-852b-a271d9bf53eb",
+      "start": {
+        "type": "terminal",
+        "componentId": "8ee3cc3d-a95a-4bbf-8e1c-21cc1505d94a",
+        "terminal": "a"
+      },
+      "end": {
+        "type": "point",
+        "point": {
+          "x": 2,
+          "y": 10
+        }
+      },
+      "bends": []
+    },
+    {
+      "id": "c3df2856-ba3a-4a00-9cf0-4b12737ccacb",
+      "start": {
+        "type": "terminal",
+        "componentId": "60dd4ccd-d4ca-4dda-8aa5-622fcac9eebb",
+        "terminal": "vplus"
+      },
+      "end": {
+        "type": "point",
+        "point": {
+          "x": 19,
+          "y": 7
+        }
+      },
+      "bends": []
+    },
+    {
+      "id": "63defcbe-4424-4dfa-9760-710a5e9479c1",
+      "start": {
+        "type": "terminal",
+        "componentId": "60dd4ccd-d4ca-4dda-8aa5-622fcac9eebb",
+        "terminal": "vminus"
+      },
+      "end": {
+        "type": "point",
+        "point": {
+          "x": 19,
+          "y": 18
+        }
+      },
+      "bends": []
+    }
+  ],
+  "junctions": [
+    {
+      "id": "256220b5-222d-43a4-af5f-7ddfc6d2af06",
+      "position": {
+        "x": 13,
+        "y": 10
+      }
+    },
+    {
+      "id": "8a95c5f2-dd73-4b44-ac1b-bc3417e7e4b0",
+      "position": {
+        "x": 27,
+        "y": 12
+      }
+    }
+  ],
+  "annotations": [
+    {
+      "id": "oa-in",
+      "position": {
+        "x": 1,
+        "y": 9
+      },
+      "text": "$v_{in}$",
+      "labelMode": "latex"
+    },
+    {
+      "id": "oa-out",
+      "position": {
+        "x": 30,
+        "y": 11
+      },
+      "text": "$v_{out}$",
+      "labelMode": "latex"
+    },
+    {
+      "id": "oa-vp",
+      "position": {
+        "x": 20,
+        "y": 7
+      },
+      "text": "+15 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "oa-vm",
+      "position": {
+        "x": 20,
+        "y": 18
+      },
+      "text": "−15 V",
+      "labelMode": "text"
+    }
+  ]
+}

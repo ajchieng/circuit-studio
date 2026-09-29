@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "title": "RC low-pass filter",
+  "components": [
+    {
+      "id": "216b271c-de80-4861-913e-ac3f991244b0",
+      "kind": "vdc",
+      "position": {
+        "x": 4,
+        "y": 10
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "V1",
+      "value": "5 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "9bbf35c1-b221-421a-b187-6eb203e58876",
+      "kind": "resistor",
+      "position": {
+        "x": 12,
+        "y": 5
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "R1",
+      "value": "1 kΩ",
+      "labelMode": "text"
+    },
+    {
+      "id": "f431bf6b-df22-4d0b-8ff6-b6f43a2468ff",
+      "kind": "capacitor",
+      "position": {
+        "x": 20,
+        "y": 10
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "C1",
+      "value": "100 nF",
+      "labelMode": "text"
+    },
+    {
+      "id": "6a8e5bf1-af74-476b-bd5b-f8bcbd93d4c7",
+      "kind": "ground",
+      "position": {
+        "x": 4,
+        "y": 17
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "",
+      "value": "",
+      "labelMode": "text"
+    }
+  ],
+  "wires": [
+    {
+      "id": "e5e30df3-52c1-4324-adb0-0b2851e06471",
+      "start": {
+        "type": "terminal",
+        "componentId": "216b271c-de80-4861-913e-ac3f991244b0",
+        "terminal": "a"
+      },
+      "end": {
+        "type": "terminal",
+        "componentId": "9bbf35c1-b221-421a-b187-6eb203e58876",
+        "terminal": "a"
+      },
+      "bends": [
+        {
+          "x": 4,
+          "y": 5
+        }
+      ]
+    },
+    {
+      "id": "9fdd54f8-9252-4928-aa7e-a87aec77f6bf",
+      "start": {
+        "type": "terminal",
+        "componentId": "9bbf35c1-b221-421a-b187-6eb203e58876",
+        "terminal": "b"
+      },
+      "end": {
+        "type": "junction",
+        "junctionId": "79cbdd84-6d9e-4f1c-9d0b-116424c4f23e"
+      },
+      "bends": []
+    },
+    {
+      "id": "286d5e0e-b231-458d-bdfe-6cdfcf339f30",
+      "start": {
+        "type": "junction",
+        "junctionId": "79cbdd84-6d9e-4f1c-9d0b-116424c4f23e"
+      },
+      "end": {
+        "type": "terminal",
+        "componentId": "f431bf6b-df22-4d0b-8ff6-b6f43a2468ff",
+        "terminal": "a"
+      },
+      "bends": []
+    },
+    {
+      "id": "6e6d8ca1-e6f1-42d8-8ebf-3112b830e62e",
+      "start": {
+        "type": "terminal",
+        "componentId": "216b271c-de80-4861-913e-ac3f991244b0",
+        "terminal": "b"
+      },
+      "end": {
+        "type": "junction",
+        "junctionId": "6344a52a-d548-4e08-b531-948540017fdc"
+      },
+      "bends": []
+    },
+    {
+      "id": "56582226-94db-4448-af01-94f8d0251909",
+      "start": {
+        "type": "junction",
+        "junctionId": "6344a52a-d548-4e08-b531-948540017fdc"
+      },
+      "end": {
+        "type": "terminal",
+        "componentId": "f431bf6b-df22-4d0b-8ff6-b6f43a2468ff",
+        "terminal": "b"
+      },
+      "bends": [
+        {
+          "x": 20,
+          "y": 15
+        }
+      ]
+    },
+    {
+      "id": "8f3a653b-807c-466c-98d5-a3236531b655",
+      "start": {
+        "type": "junction",
+        "junctionId": "6344a52a-d548-4e08-b531-948540017fdc"
+      },
+      "end": {
+        "type": "terminal",
+        "componentId": "6a8e5bf1-af74-476b-bd5b-f8bcbd93d4c7",
+        "terminal": "g"
+      },
+      "bends": []
+    },
+    {
+      "id": "79ff496c-a33e-473e-a667-16de4266bcfb",
+      "start": {
+        "type": "junction",
+        "junctionId": "79cbdd84-6d9e-4f1c-9d0b-116424c4f23e"
+      },
+      "end": {
+        "type": "point",
+        "point": {
+          "x": 26,
+          "y": 5
+        }
+      },
+      "bends": []
+    }
+  ],
+  "junctions": [
+    {
+      "id": "6344a52a-d548-4e08-b531-948540017fdc",
+      "position": {
+        "x": 4,
+        "y": 15
+      }
+    },
+    {
+      "id": "79cbdd84-6d9e-4f1c-9d0b-116424c4f23e",
+      "position": {
+        "x": 20,
+        "y": 5
+      }
+    }
+  ],
+  "annotations": [
+    {
+      "id": "rc-out",
+      "position": {
+        "x": 26,
+        "y": 4
+      },
+      "text": "$V_{out}$",
+      "labelMode": "latex"
+    }
+  ]
+}

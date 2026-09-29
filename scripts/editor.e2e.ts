@@ -1,0 +1,168 @@
+import { test, expect, type Page } from "@playwright/test";
+import { readFile, mkdir } from "node:fs/promises";
+import { resolve } from "node:path";
+const artifacts = resolve("test-results/qa");
+const clickGrid = async (page: Page, x: number, y: number) =>
+  page
+    .getByTestId("canvas")
+    .click({ position: { x: 75 + 20 * x, y: 65 + 20 * y } });
+async function wire(page: Page, points: [number, number][]) {
+  await page.getByRole("button", { name: "Wire (W)", exact: true }).click();
+  for (const [x, y] of points) await clickGrid(page, x, y);
+  await page.keyboard.press("Escape");
+}
+test.beforeEach(async ({ page }) => {
+  await page.goto("/");
+});
+test("draw an RC circuit, edit, save, reopen, and export through the interface", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "DC voltage", exact: true }).click();
+  await page.keyboard.press("r");
+  await clickGrid(page, 4, 10);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Resistor", exact: true }).click();
+  await clickGrid(page, 12, 5);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Capacitor", exact: true }).click();
+  await page.keyboard.press("r");
+  await clickGrid(page, 20, 10);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Ground", exact: true }).click();
+  await clickGrid(page, 4, 17);
+  await page.keyboard.press("Escape");
+  await wire(page, [
+    [4, 7],
+    [4, 5],
+    [9, 5],
+  ]);
+  await wire(page, [
+    [15, 5],
+    [20, 5],
+    [20, 7],
+  ]);
+  await wire(page, [
+    [4, 13],
+    [4, 15],
+    [20, 15],
+    [20, 13],
+  ]);
+  await wire(page, [
+    [4, 15],
+    [4, 17],
+  ]);
+  await expect(page.locator("[data-component]")).toHaveCount(4);
+  await page.getByRole("button", { name: "Select (V)", exact: true }).click();
+  await clickGrid(page, 12, 5);
+  await page.getByLabel("Component value", { exact: true }).fill("2.2 kΩ");
+  await page.getByLabel("Component value", { exact: true }).blur();
+  const downloadEvent = page.waitForEvent("download");
+  await page
+    .getByRole("button", { name: "Save project (⌘S)", exact: true })
+    .click();
+  const download = await downloadEvent;
+  const projectPath = (await download.path())!;
+  const data = JSON.parse(await readFile(projectPath, "utf8"));
+  expect(data.components).toHaveLength(4);
+  expect(data.wires.length).toBeGreaterThanOrEqual(4);
+  expect(data.junctions).toHaveLength(1);
+  expect(data.components[1].value).toBe("2.2 kΩ");
+  await page
+    .getByRole("button", { name: "New circuit (⌘N)", exact: true })
+    .click();
+  await expect(page.locator("[data-component]")).toHaveCount(0);
+  const chooserEvent = page.waitForEvent("filechooser");
+  await page
+    .getByRole("button", { name: "Open project (⌘O)", exact: true })
+    .click();
+  await (await chooserEvent).setFiles(projectPath);
+  await expect(page.locator("[data-component]")).toHaveCount(4);
+  await page.getByRole("button", { name: /Export LaTeX/ }).click();
+  const code = await page.getByLabel("Generated LaTeX").inputValue();
+  expect(code).toContain("2.2 k");
+  expect(code).toContain("\\fill");
+  await mkdir(artifacts, { recursive: true });
+  const exported = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Save .tex", exact: true }).click();
+  await (await exported).saveAs(resolve(artifacts, "ui-drawn-rc.tex"));
+});
+test("move, rotate, mirror, duplicate, undo and redo a component", async ({
+  page,
+}) => {
+  await page
+    .getByRole("button", { name: "NPN transistor", exact: true })
+    .click();
+  await clickGrid(page, 10, 10);
+  await page.keyboard.press("Escape");
+  await clickGrid(page, 10, 10);
+  await page.keyboard.press("r");
+  await expect(
+    page.getByRole("button", { name: "90°", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Mirror", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Mirror", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.getByLabel("Component X position").fill("13");
+  await page.getByLabel("Component X position").blur();
+  await page.getByRole("button", { name: "Duplicate", exact: true }).click();
+  await expect(page.locator("[data-component]")).toHaveCount(2);
+  await page.getByRole("button", { name: "Undo (⌘Z)", exact: true }).click();
+  await expect(page.locator("[data-component]")).toHaveCount(1);
+  await page.getByRole("button", { name: "Redo (⇧⌘Z)", exact: true }).click();
+  await expect(page.locator("[data-component]")).toHaveCount(2);
+});
+test("keeps the drawing when opening corrupt files and cancelling unsaved changes", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "Resistor", exact: true }).click();
+  await clickGrid(page, 8, 8);
+  await page.keyboard.press("Escape");
+  const event = page.waitForEvent("filechooser");
+  await page
+    .getByRole("button", { name: "Open project (⌘O)", exact: true })
+    .click();
+  await (
+    await event
+  ).setFiles({
+    name: "broken.ctikz.json",
+    mimeType: "application/json",
+    buffer: Buffer.from('{"version":900}'),
+  });
+  await expect(page.getByRole("alert")).toContainText(
+    "Unsupported project version",
+  );
+  await expect(page.locator("[data-component]")).toHaveCount(1);
+  await page
+    .getByRole("button", { name: "New circuit (⌘N)", exact: true })
+    .click();
+  await expect(page.getByRole("alertdialog")).toBeVisible();
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(page.locator("[data-component]")).toHaveCount(1);
+});
+test("examples and export fit large and minimum desktop windows", async ({
+  page,
+}) => {
+  await mkdir(artifacts, { recursive: true });
+  await page.screenshot({ path: resolve(artifacts, "empty.png") });
+  await page.getByRole("button", { name: "Examples", exact: true }).click();
+  await page
+    .getByRole("button", { name: /Inverting amplifier An op-amp/ })
+    .click();
+  await expect(page.locator("[data-component]")).toHaveCount(4);
+  await page.waitForTimeout(180);
+  await page.screenshot({ path: resolve(artifacts, "editor.png") });
+  await page.getByRole("button", { name: /Export LaTeX/ }).click();
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: resolve(artifacts, "export.png") });
+  await page.setViewportSize({ width: 1000, height: 640 });
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: resolve(artifacts, "compact.png") });
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > innerWidth,
+  );
+  expect(overflow).toBe(false);
+  await expect(
+    page.getByRole("button", { name: "Save .tex", exact: true }),
+  ).toBeVisible();
+});

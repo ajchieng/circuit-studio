@@ -1,0 +1,96 @@
+import { registry, resolveEndpoint, type Circuit } from "./model";
+const object = (v: unknown): v is Record<string, unknown> =>
+  !!v && typeof v === "object" && !Array.isArray(v);
+const text = (v: unknown) => typeof v === "string" && v.length <= 10000;
+const number = (v: unknown) =>
+  typeof v === "number" && Number.isFinite(v) && Math.abs(v) <= 100000;
+const point = (v: unknown) => object(v) && number(v.x) && number(v.y);
+const mode = (v: unknown) => v === "text" || v === "latex";
+export const serialize = (doc: Circuit) => JSON.stringify(doc, null, 2) + "\n";
+export function parseCircuit(source: string): Circuit {
+  if (source.length > 5_000_000)
+    throw new Error("This project exceeds the 5 MB file limit.");
+  let data: unknown;
+  try {
+    data = JSON.parse(source);
+  } catch {
+    throw new Error("This file is not valid JSON. Open a .ctikz.json project.");
+  }
+  if (!object(data) || data.version !== 1)
+    throw new Error(
+      "Unsupported project version. This app opens version 1 .ctikz.json projects.",
+    );
+  if (
+    !text(data.title) ||
+    !["components", "wires", "junctions", "annotations"].every(
+      (k) => Array.isArray(data[k]) && data[k].length <= 10000,
+    )
+  )
+    throw new Error("The project is missing required drawing data.");
+  const ids = new Set<string>();
+  const id = (item: unknown): item is Record<string, unknown> => {
+    if (
+      !object(item) ||
+      typeof item.id !== "string" ||
+      !item.id ||
+      item.id.length > 128 ||
+      ids.has(item.id)
+    )
+      return false;
+    ids.add(item.id);
+    return true;
+  };
+  for (const c of data.components as unknown[]) {
+    if (
+      !id(c) ||
+      typeof c.kind !== "string" ||
+      !Object.hasOwn(registry, c.kind)
+    )
+      throw new Error(
+        "The project contains an unknown component or a duplicate ID.",
+      );
+    if (
+      c.labelPosition !== undefined &&
+      !["auto", "above", "below", "left", "right"].includes(
+        c.labelPosition as string,
+      )
+    )
+      throw new Error("Invalid label position.");
+    if (
+      !point(c.position) ||
+      ![0, 90, 180, 270].includes(c.rotation as number) ||
+      typeof c.mirrored !== "boolean" ||
+      !text(c.reference) ||
+      !text(c.value) ||
+      !mode(c.labelMode)
+    )
+      throw new Error("A component has invalid placement or label data.");
+  }
+  for (const j of data.junctions as unknown[])
+    if (!id(j) || !point(j.position))
+      throw new Error("A junction has invalid data.");
+  for (const a of data.annotations as unknown[])
+    if (!id(a) || !point(a.position) || !text(a.text) || !mode(a.labelMode))
+      throw new Error("A label has invalid data.");
+  const endpoint = (e: unknown) =>
+    object(e) &&
+    ((e.type === "point" && point(e.point)) ||
+      (e.type === "terminal" && text(e.componentId) && text(e.terminal)) ||
+      (e.type === "junction" && text(e.junctionId)));
+  for (const w of data.wires as unknown[])
+    if (
+      !id(w) ||
+      !endpoint(w.start) ||
+      !endpoint(w.end) ||
+      !Array.isArray(w.bends) ||
+      w.bends.length > 10000 ||
+      !w.bends.every(point)
+    )
+      throw new Error("A wire has invalid connection data.");
+  const doc = data as Circuit;
+  for (const w of doc.wires) {
+    resolveEndpoint(doc, w.start);
+    resolveEndpoint(doc, w.end);
+  }
+  return doc;
+}

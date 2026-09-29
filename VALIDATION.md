@@ -1,0 +1,37 @@
+# Validation record
+
+Validated on an Apple Silicon Mac running macOS 26.6.2.
+
+| Check | Result |
+| --- | --- |
+| TypeScript and production frontend build | Pass |
+| Circuit model, geometry, file validation, history, and exporter tests | 26 passed |
+| Browser end-to-end editor workflows | 4 passed |
+| UI-drawn RC circuit: draw, wire, edit, save, reopen, export | Pass |
+| Exported UI-drawn RC circuit compiled with Tectonic 0.17.0 | Pass |
+| RC filter, LED limiter, transistor amplifier, op-amp feedback exports | All compiled |
+| 15 symbols × 4 rotations × 2 mirror states | All 120 compiled in a coverage sheet |
+| Rendered examples and symbol coverage | Visually inspected; DC polarity and label collisions corrected |
+| Desktop layout at 1380×900 and 1000×640 | Reviewed; circuit fits beside export panel |
+| Independent interface finish review | **ship**; both findings resolved, no remaining findings |
+| Native arm64 `.app` | Built and launched |
+| Native menus, built-in examples, Save dialog open/cancel | Verified through macOS accessibility UI |
+| Native close with unsaved changes | Save/Discard/Cancel prompt verified |
+| Native file-dialog save/reopen round trip | **Not fully verified**: desktop automation encountered capture/clipboard errors and could not reliably navigate the native destination picker. The browser-mode round trip passed. |
+| Dependency audit | Zero reported vulnerabilities after updating test dependencies |
+
+The native application has no bundled LaTeX compiler. Tectonic was used only for development verification. The build is locally ad-hoc signed; public notarization and non-arm64 packages are outside this release.
+
+## Review verdict
+
+| Finding | Final verdict |
+| --- | --- |
+| Circuit clipped beside the export panel | Resolved: settled desktop captures show the full circuit |
+| Design provenance absent from the direction contract | Resolved: recorded with the user-approved direction preserved |
+
+## Practical limits
+
+- A diagram can be electrically incomplete and still export: the editor does not simulate or validate electrical correctness.
+- Manually entered LaTeX must be valid. Plain-text labels are escaped automatically.
+- Routing preserves connections and right angles; it does not avoid obstacles automatically.
+- Symbols on the canvas approximate the final CircuiTikZ geometry. Native pin adapters preserve connections in the generated code.

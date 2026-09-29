@@ -1,0 +1,155 @@
+import { isTauri } from "@tauri-apps/api/core";
+export const native = isTauri();
+const projectFilters = [
+  { name: "Circuit Studio project", extensions: ["json"] },
+];
+export async function openProject(): Promise<{
+  text: string;
+  path: string;
+} | null> {
+  if (native) {
+    const { open } = await import("@tauri-apps/plugin-dialog");
+    const { readTextFile } = await import("@tauri-apps/plugin-fs");
+    const path = await open({
+      multiple: false,
+      directory: false,
+      filters: projectFilters,
+    });
+    return path ? { text: await readTextFile(path), path } : null;
+  }
+  return new Promise((resolve) => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".json";
+    input.onchange = async () => {
+      const file = input.files?.[0];
+      resolve(file ? { text: await file.text(), path: file.name } : null);
+    };
+    input.oncancel = () => resolve(null);
+    input.click();
+  });
+}
+export async function saveText(
+  text: string,
+  suggested: string,
+  path: string | null,
+  project: boolean,
+): Promise<string | null> {
+  if (native) {
+    const { save } = await import("@tauri-apps/plugin-dialog");
+    const { writeTextFile } = await import("@tauri-apps/plugin-fs");
+    const target =
+      path ??
+      (await save({
+        defaultPath: suggested,
+        filters: project
+          ? projectFilters
+          : [{ name: "LaTeX document", extensions: ["tex"] }],
+      }));
+    if (!target) return null;
+    await writeTextFile(target, text);
+    return target;
+  }
+  const blob = new Blob([text], {
+    type: project ? "application/json" : "text/plain",
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = suggested;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return suggested;
+}
+export async function copyText(text: string) {
+  if (native) {
+    const { writeText } = await import("@tauri-apps/plugin-clipboard-manager");
+    await writeText(text);
+  } else await navigator.clipboard.writeText(text);
+}
+export async function setupNativeMenu(
+  action: (name: string) => void,
+): Promise<() => void> {
+  if (!native) return () => {};
+  const { Menu } = await import("@tauri-apps/api/menu");
+  const item = (id: string, text: string, accelerator?: string) => ({
+    id,
+    text,
+    accelerator,
+    action: () => action(id),
+  });
+  const menu = await Menu.new({
+    items: [
+      {
+        text: "Circuit Studio",
+        items: [
+          {
+            item: {
+              About: {
+                name: "Circuit Studio",
+                version: "1.0.0",
+                comments: "Draw circuits. Export LaTeX.",
+              },
+            },
+            text: "About Circuit Studio",
+          },
+          { item: "Separator" },
+          { item: "Hide" },
+          { item: "HideOthers" },
+          { item: "ShowAll" },
+          { item: "Separator" },
+          item("quit", "Quit Circuit Studio", "CmdOrCtrl+Q"),
+        ],
+      },
+      {
+        text: "File",
+        items: [
+          item("new", "New Circuit", "CmdOrCtrl+N"),
+          item("open", "Open…", "CmdOrCtrl+O"),
+          { item: "Separator" },
+          item("save", "Save", "CmdOrCtrl+S"),
+          item("saveAs", "Save As…", "CmdOrCtrl+Shift+S"),
+          { item: "Separator" },
+          item("export", "Export LaTeX…", "CmdOrCtrl+E"),
+          item("close", "Close Window", "CmdOrCtrl+W"),
+        ],
+      },
+      {
+        text: "Edit",
+        items: [
+          item("undo", "Undo", "CmdOrCtrl+Z"),
+          item("redo", "Redo", "CmdOrCtrl+Shift+Z"),
+          { item: "Separator" },
+          { item: "Cut" },
+          { item: "Copy" },
+          { item: "Paste" },
+          { item: "SelectAll" },
+          { item: "Separator" },
+          item("duplicate", "Duplicate Selection", "CmdOrCtrl+D"),
+          item("rotate", "Rotate Component"),
+          item("mirror", "Mirror Component"),
+          item("delete", "Delete Selection"),
+        ],
+      },
+      {
+        text: "View",
+        items: [
+          item("fit", "Fit Circuit", "CmdOrCtrl+0"),
+          item("zoomIn", "Zoom In"),
+          item("zoomOut", "Zoom Out"),
+        ],
+      },
+      {
+        text: "Help",
+        items: [
+          item("help", "Drawing Guide"),
+          item("examples", "Example Circuits"),
+        ],
+      },
+    ],
+  });
+  await menu.setAsAppMenu();
+  return () => {
+    void menu.close();
+  };
+}

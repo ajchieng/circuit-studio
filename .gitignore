@@ -1,0 +1,10 @@
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+*.tsbuildinfo
+test-results/
+.DS_Store
+.env
+.env.*
+!.env.example

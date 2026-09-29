@@ -1,0 +1,1569 @@
+{
+  "version": 1,
+  "title": "Component orientation coverage",
+  "components": [
+    {
+      "id": "2f0d0f5c-6cca-4b22-9a78-6837624bf09d",
+      "kind": "resistor",
+      "position": {
+        "x": 5,
+        "y": 5
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "R1",
+      "value": "1 kΩ",
+      "labelMode": "text"
+    },
+    {
+      "id": "ae7ca75c-b1f0-412c-88e7-009fcf9a5767",
+      "kind": "resistor",
+      "position": {
+        "x": 17,
+        "y": 5
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "R2",
+      "value": "1 kΩ",
+      "labelMode": "text"
+    },
+    {
+      "id": "b0431704-db27-4b7e-bb6f-3c4a23248097",
+      "kind": "resistor",
+      "position": {
+        "x": 29,
+        "y": 5
+      },
+      "rotation": 180,
+      "mirrored": false,
+      "reference": "R3",
+      "value": "1 kΩ",
+      "labelMode": "text"
+    },
+    {
+      "id": "e4606e38-250e-4e6f-b388-453673af0722",
+      "kind": "resistor",
+      "position": {
+        "x": 41,
+        "y": 5
+      },
+      "rotation": 270,
+      "mirrored": false,
+      "reference": "R4",
+      "value": "1 kΩ",
+      "labelMode": "text"
+    },
+    {
+      "id": "59033f88-24d3-48e3-bb81-71014066c35d",
+      "kind": "resistor",
+      "position": {
+        "x": 53,
+        "y": 5
+      },
+      "rotation": 0,
+      "mirrored": true,
+      "reference": "R5",
+      "value": "1 kΩ",
+      "labelMode": "text"
+    },
+    {
+      "id": "273c9ddb-6d4b-454c-ab74-624e076d14b3",
+      "kind": "resistor",
+      "position": {
+        "x": 65,
+        "y": 5
+      },
+      "rotation": 90,
+      "mirrored": true,
+      "reference": "R6",
+      "value": "1 kΩ",
+      "labelMode": "text"
+    },
+    {
+      "id": "67a66263-5734-45fe-9e13-4f4d420e7bd3",
+      "kind": "resistor",
+      "position": {
+        "x": 77,
+        "y": 5
+      },
+      "rotation": 180,
+      "mirrored": true,
+      "reference": "R7",
+      "value": "1 kΩ",
+      "labelMode": "text"
+    },
+    {
+      "id": "663705ca-9058-4907-879d-f79449b6f747",
+      "kind": "resistor",
+      "position": {
+        "x": 89,
+        "y": 5
+      },
+      "rotation": 270,
+      "mirrored": true,
+      "reference": "R8",
+      "value": "1 kΩ",
+      "labelMode": "text"
+    },
+    {
+      "id": "bf69aae7-8f9f-4bf8-87dd-d879d1aa672c",
+      "kind": "capacitor",
+      "position": {
+        "x": 5,
+        "y": 18
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "C1",
+      "value": "100 nF",
+      "labelMode": "text"
+    },
+    {
+      "id": "b4f28367-49f3-49d0-8bf4-14e8fae8abce",
+      "kind": "capacitor",
+      "position": {
+        "x": 17,
+        "y": 18
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "C2",
+      "value": "100 nF",
+      "labelMode": "text"
+    },
+    {
+      "id": "94dbd4ef-917e-46df-a5d7-7e4f9d4da2ea",
+      "kind": "capacitor",
+      "position": {
+        "x": 29,
+        "y": 18
+      },
+      "rotation": 180,
+      "mirrored": false,
+      "reference": "C3",
+      "value": "100 nF",
+      "labelMode": "text"
+    },
+    {
+      "id": "433f4db4-8681-423c-b3c5-f82f5e2ae3e0",
+      "kind": "capacitor",
+      "position": {
+        "x": 41,
+        "y": 18
+      },
+      "rotation": 270,
+      "mirrored": false,
+      "reference": "C4",
+      "value": "100 nF",
+      "labelMode": "text"
+    },
+    {
+      "id": "4cfd9008-0377-4257-ad5f-2b785997065c",
+      "kind": "capacitor",
+      "position": {
+        "x": 53,
+        "y": 18
+      },
+      "rotation": 0,
+      "mirrored": true,
+      "reference": "C5",
+      "value": "100 nF",
+      "labelMode": "text"
+    },
+    {
+      "id": "5b2dd6f6-c487-4694-a363-20b541158491",
+      "kind": "capacitor",
+      "position": {
+        "x": 65,
+        "y": 18
+      },
+      "rotation": 90,
+      "mirrored": true,
+      "reference": "C6",
+      "value": "100 nF",
+      "labelMode": "text"
+    },
+    {
+      "id": "8bed2aff-3555-4f0e-8b38-e7b9f1bbe96b",
+      "kind": "capacitor",
+      "position": {
+        "x": 77,
+        "y": 18
+      },
+      "rotation": 180,
+      "mirrored": true,
+      "reference": "C7",
+      "value": "100 nF",
+      "labelMode": "text"
+    },
+    {
+      "id": "1a9b3307-d9c9-49fb-b0b9-d391b0ed6ea1",
+      "kind": "capacitor",
+      "position": {
+        "x": 89,
+        "y": 18
+      },
+      "rotation": 270,
+      "mirrored": true,
+      "reference": "C8",
+      "value": "100 nF",
+      "labelMode": "text"
+    },
+    {
+      "id": "b535a667-f2d2-4ac0-86c2-91e1cf3c59ca",
+      "kind": "inductor",
+      "position": {
+        "x": 5,
+        "y": 31
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "L1",
+      "value": "1 mH",
+      "labelMode": "text"
+    },
+    {
+      "id": "ec7af121-9cee-4be2-bb75-f6a9dddf0102",
+      "kind": "inductor",
+      "position": {
+        "x": 17,
+        "y": 31
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "L2",
+      "value": "1 mH",
+      "labelMode": "text"
+    },
+    {
+      "id": "469fc9f1-9a18-4d93-9303-7442f741e6db",
+      "kind": "inductor",
+      "position": {
+        "x": 29,
+        "y": 31
+      },
+      "rotation": 180,
+      "mirrored": false,
+      "reference": "L3",
+      "value": "1 mH",
+      "labelMode": "text"
+    },
+    {
+      "id": "c93cd4fe-bbe8-4be3-b8f9-9a1b4bdd0a00",
+      "kind": "inductor",
+      "position": {
+        "x": 41,
+        "y": 31
+      },
+      "rotation": 270,
+      "mirrored": false,
+      "reference": "L4",
+      "value": "1 mH",
+      "labelMode": "text"
+    },
+    {
+      "id": "c8c229c3-318b-4cf7-b2ab-d3fa15896671",
+      "kind": "inductor",
+      "position": {
+        "x": 53,
+        "y": 31
+      },
+      "rotation": 0,
+      "mirrored": true,
+      "reference": "L5",
+      "value": "1 mH",
+      "labelMode": "text"
+    },
+    {
+      "id": "4e43f472-0fd9-4f13-aa38-0a569d94eaad",
+      "kind": "inductor",
+      "position": {
+        "x": 65,
+        "y": 31
+      },
+      "rotation": 90,
+      "mirrored": true,
+      "reference": "L6",
+      "value": "1 mH",
+      "labelMode": "text"
+    },
+    {
+      "id": "f41d11f3-08dc-4de8-9235-7c5971e0085f",
+      "kind": "inductor",
+      "position": {
+        "x": 77,
+        "y": 31
+      },
+      "rotation": 180,
+      "mirrored": true,
+      "reference": "L7",
+      "value": "1 mH",
+      "labelMode": "text"
+    },
+    {
+      "id": "a11fe3fa-c7b1-428f-84c5-54a994e4647b",
+      "kind": "inductor",
+      "position": {
+        "x": 89,
+        "y": 31
+      },
+      "rotation": 270,
+      "mirrored": true,
+      "reference": "L8",
+      "value": "1 mH",
+      "labelMode": "text"
+    },
+    {
+      "id": "752cd690-595d-4fb6-986f-53fb354355eb",
+      "kind": "vdc",
+      "position": {
+        "x": 5,
+        "y": 44
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "V1",
+      "value": "5 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "2223dc83-7421-471e-8000-dbbf5dedd336",
+      "kind": "vdc",
+      "position": {
+        "x": 17,
+        "y": 44
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "V2",
+      "value": "5 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "0e48af77-2576-4e55-b52d-9becdd68cdd4",
+      "kind": "vdc",
+      "position": {
+        "x": 29,
+        "y": 44
+      },
+      "rotation": 180,
+      "mirrored": false,
+      "reference": "V3",
+      "value": "5 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "67a9529f-eba7-48fd-9b1b-7a108fcf8848",
+      "kind": "vdc",
+      "position": {
+        "x": 41,
+        "y": 44
+      },
+      "rotation": 270,
+      "mirrored": false,
+      "reference": "V4",
+      "value": "5 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "9bd8de98-8a44-42ca-8a0f-07fc85097527",
+      "kind": "vdc",
+      "position": {
+        "x": 53,
+        "y": 44
+      },
+      "rotation": 0,
+      "mirrored": true,
+      "reference": "V5",
+      "value": "5 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "4dda4b6d-ce25-4bdc-9b58-b0bc97e4dbce",
+      "kind": "vdc",
+      "position": {
+        "x": 65,
+        "y": 44
+      },
+      "rotation": 90,
+      "mirrored": true,
+      "reference": "V6",
+      "value": "5 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "304a2c65-3375-4158-8f5e-6a0f49251ee2",
+      "kind": "vdc",
+      "position": {
+        "x": 77,
+        "y": 44
+      },
+      "rotation": 180,
+      "mirrored": true,
+      "reference": "V7",
+      "value": "5 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "b0fb3765-cef6-412f-9686-2a17916e1966",
+      "kind": "vdc",
+      "position": {
+        "x": 89,
+        "y": 44
+      },
+      "rotation": 270,
+      "mirrored": true,
+      "reference": "V8",
+      "value": "5 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "7edf53cf-128f-4da1-aafb-9ce35f3ba293",
+      "kind": "vac",
+      "position": {
+        "x": 5,
+        "y": 57
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "V9",
+      "value": "1 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "628a14f8-d4b9-4f18-9fa8-3ffca0003d62",
+      "kind": "vac",
+      "position": {
+        "x": 17,
+        "y": 57
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "V10",
+      "value": "1 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "2003f6b3-626e-46e6-ac16-d716a5465de8",
+      "kind": "vac",
+      "position": {
+        "x": 29,
+        "y": 57
+      },
+      "rotation": 180,
+      "mirrored": false,
+      "reference": "V11",
+      "value": "1 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "7ab3d6a5-f4d9-476e-b4ac-ae55b13d2a17",
+      "kind": "vac",
+      "position": {
+        "x": 41,
+        "y": 57
+      },
+      "rotation": 270,
+      "mirrored": false,
+      "reference": "V12",
+      "value": "1 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "bdfa0ffb-3eb9-4164-b6d6-0efad4f73187",
+      "kind": "vac",
+      "position": {
+        "x": 53,
+        "y": 57
+      },
+      "rotation": 0,
+      "mirrored": true,
+      "reference": "V13",
+      "value": "1 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "4d760db3-d70c-4268-9ef9-b0fac329fe52",
+      "kind": "vac",
+      "position": {
+        "x": 65,
+        "y": 57
+      },
+      "rotation": 90,
+      "mirrored": true,
+      "reference": "V14",
+      "value": "1 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "6979b158-9f7e-4bde-9d46-f91547bac708",
+      "kind": "vac",
+      "position": {
+        "x": 77,
+        "y": 57
+      },
+      "rotation": 180,
+      "mirrored": true,
+      "reference": "V15",
+      "value": "1 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "584f255f-767c-46d5-bb07-2a72503d8085",
+      "kind": "vac",
+      "position": {
+        "x": 89,
+        "y": 57
+      },
+      "rotation": 270,
+      "mirrored": true,
+      "reference": "V16",
+      "value": "1 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "f5faf530-7586-4c97-876c-32624d063fab",
+      "kind": "current",
+      "position": {
+        "x": 5,
+        "y": 70
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "I1",
+      "value": "1 mA",
+      "labelMode": "text"
+    },
+    {
+      "id": "758f264e-7342-48b3-b0d1-b95b52a810ca",
+      "kind": "current",
+      "position": {
+        "x": 17,
+        "y": 70
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "I2",
+      "value": "1 mA",
+      "labelMode": "text"
+    },
+    {
+      "id": "77491880-15b8-4909-aa18-b05f8fb62bd5",
+      "kind": "current",
+      "position": {
+        "x": 29,
+        "y": 70
+      },
+      "rotation": 180,
+      "mirrored": false,
+      "reference": "I3",
+      "value": "1 mA",
+      "labelMode": "text"
+    },
+    {
+      "id": "493c5ec5-b1c8-4cdf-9cfc-b67e5bf2f327",
+      "kind": "current",
+      "position": {
+        "x": 41,
+        "y": 70
+      },
+      "rotation": 270,
+      "mirrored": false,
+      "reference": "I4",
+      "value": "1 mA",
+      "labelMode": "text"
+    },
+    {
+      "id": "3257a516-cf37-4d1e-825b-e7b144eb251d",
+      "kind": "current",
+      "position": {
+        "x": 53,
+        "y": 70
+      },
+      "rotation": 0,
+      "mirrored": true,
+      "reference": "I5",
+      "value": "1 mA",
+      "labelMode": "text"
+    },
+    {
+      "id": "0eafad2b-2649-4819-ba23-4cc62f30c35d",
+      "kind": "current",
+      "position": {
+        "x": 65,
+        "y": 70
+      },
+      "rotation": 90,
+      "mirrored": true,
+      "reference": "I6",
+      "value": "1 mA",
+      "labelMode": "text"
+    },
+    {
+      "id": "17abd60d-4025-4f63-836b-67206dd67c22",
+      "kind": "current",
+      "position": {
+        "x": 77,
+        "y": 70
+      },
+      "rotation": 180,
+      "mirrored": true,
+      "reference": "I7",
+      "value": "1 mA",
+      "labelMode": "text"
+    },
+    {
+      "id": "a2c30f3b-283b-44a8-9c24-3c36284700a3",
+      "kind": "current",
+      "position": {
+        "x": 89,
+        "y": 70
+      },
+      "rotation": 270,
+      "mirrored": true,
+      "reference": "I8",
+      "value": "1 mA",
+      "labelMode": "text"
+    },
+    {
+      "id": "c904cadd-972e-445f-8bb7-f35a59b59ac1",
+      "kind": "ground",
+      "position": {
+        "x": 5,
+        "y": 83
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "5f4a5957-5687-4573-b69d-144dc8911c55",
+      "kind": "ground",
+      "position": {
+        "x": 17,
+        "y": 83
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "3b4378d3-8070-44b6-a542-465a81993132",
+      "kind": "ground",
+      "position": {
+        "x": 29,
+        "y": 83
+      },
+      "rotation": 180,
+      "mirrored": false,
+      "reference": "",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "0909953a-36f2-4b27-ade1-5866cfe44d93",
+      "kind": "ground",
+      "position": {
+        "x": 41,
+        "y": 83
+      },
+      "rotation": 270,
+      "mirrored": false,
+      "reference": "",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "2252a506-dc13-4212-8c0e-6e7477194514",
+      "kind": "ground",
+      "position": {
+        "x": 53,
+        "y": 83
+      },
+      "rotation": 0,
+      "mirrored": true,
+      "reference": "",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "2bb4517f-3b0b-4cb5-b56f-ca4b3d12561e",
+      "kind": "ground",
+      "position": {
+        "x": 65,
+        "y": 83
+      },
+      "rotation": 90,
+      "mirrored": true,
+      "reference": "",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "a02e082d-1593-4e17-b25a-6569ad4fb3e8",
+      "kind": "ground",
+      "position": {
+        "x": 77,
+        "y": 83
+      },
+      "rotation": 180,
+      "mirrored": true,
+      "reference": "",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "057b0b9a-7dfd-4b43-bad4-c585bb2bdf27",
+      "kind": "ground",
+      "position": {
+        "x": 89,
+        "y": 83
+      },
+      "rotation": 270,
+      "mirrored": true,
+      "reference": "",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "e742b120-fffb-47ea-8e05-5ab933034bac",
+      "kind": "diode",
+      "position": {
+        "x": 5,
+        "y": 96
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "D1",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "f2db6dca-9076-464e-b730-94ccb6d7f9d9",
+      "kind": "diode",
+      "position": {
+        "x": 17,
+        "y": 96
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "D2",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "9843c134-7872-4934-808d-bec922ca9b06",
+      "kind": "diode",
+      "position": {
+        "x": 29,
+        "y": 96
+      },
+      "rotation": 180,
+      "mirrored": false,
+      "reference": "D3",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "42060b4d-f20a-4bed-919a-3590dfc179f8",
+      "kind": "diode",
+      "position": {
+        "x": 41,
+        "y": 96
+      },
+      "rotation": 270,
+      "mirrored": false,
+      "reference": "D4",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "9a31b0c6-73ab-4cf5-b369-d7f7ebea70e8",
+      "kind": "diode",
+      "position": {
+        "x": 53,
+        "y": 96
+      },
+      "rotation": 0,
+      "mirrored": true,
+      "reference": "D5",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "5118df9a-9535-485a-a780-3f19f6830ac0",
+      "kind": "diode",
+      "position": {
+        "x": 65,
+        "y": 96
+      },
+      "rotation": 90,
+      "mirrored": true,
+      "reference": "D6",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "1ce95e87-e6af-4f92-ae44-230e64605961",
+      "kind": "diode",
+      "position": {
+        "x": 77,
+        "y": 96
+      },
+      "rotation": 180,
+      "mirrored": true,
+      "reference": "D7",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "7030e15d-01f0-406d-b05a-79d0e0a31d21",
+      "kind": "diode",
+      "position": {
+        "x": 89,
+        "y": 96
+      },
+      "rotation": 270,
+      "mirrored": true,
+      "reference": "D8",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "7f3a4902-1c77-44ca-ad34-5a0136dbae44",
+      "kind": "zener",
+      "position": {
+        "x": 5,
+        "y": 109
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "D9",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "1b938c40-2b6d-4fad-80df-ef38b28d77f0",
+      "kind": "zener",
+      "position": {
+        "x": 17,
+        "y": 109
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "D10",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "882117cf-f8d7-4c5c-80d4-fd1411378217",
+      "kind": "zener",
+      "position": {
+        "x": 29,
+        "y": 109
+      },
+      "rotation": 180,
+      "mirrored": false,
+      "reference": "D11",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "742410c2-7f6e-4bf8-8865-089fa50e56e3",
+      "kind": "zener",
+      "position": {
+        "x": 41,
+        "y": 109
+      },
+      "rotation": 270,
+      "mirrored": false,
+      "reference": "D12",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "5d2468a8-83a9-40b9-bd90-ebdf15d5b941",
+      "kind": "zener",
+      "position": {
+        "x": 53,
+        "y": 109
+      },
+      "rotation": 0,
+      "mirrored": true,
+      "reference": "D13",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "45fa87df-4134-4ed6-96a7-a1e07d4473c0",
+      "kind": "zener",
+      "position": {
+        "x": 65,
+        "y": 109
+      },
+      "rotation": 90,
+      "mirrored": true,
+      "reference": "D14",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "1c84cae3-76da-41e0-9035-635dce4e535a",
+      "kind": "zener",
+      "position": {
+        "x": 77,
+        "y": 109
+      },
+      "rotation": 180,
+      "mirrored": true,
+      "reference": "D15",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "c7befe5d-9775-487a-a630-0a3440efff82",
+      "kind": "zener",
+      "position": {
+        "x": 89,
+        "y": 109
+      },
+      "rotation": 270,
+      "mirrored": true,
+      "reference": "D16",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "7fae8358-0230-4523-bb4e-adc9ed5b8aee",
+      "kind": "led",
+      "position": {
+        "x": 5,
+        "y": 122
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "D17",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "eb14faea-5543-4519-8e8f-38ddc65d3e2d",
+      "kind": "led",
+      "position": {
+        "x": 17,
+        "y": 122
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "D18",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "cd9d9991-734c-40c7-a538-27fe8d41cbc2",
+      "kind": "led",
+      "position": {
+        "x": 29,
+        "y": 122
+      },
+      "rotation": 180,
+      "mirrored": false,
+      "reference": "D19",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "f86e89b5-b83f-4df5-8ed0-177e5e393f25",
+      "kind": "led",
+      "position": {
+        "x": 41,
+        "y": 122
+      },
+      "rotation": 270,
+      "mirrored": false,
+      "reference": "D20",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "b770835c-e531-4132-9bd6-6327273b90ae",
+      "kind": "led",
+      "position": {
+        "x": 53,
+        "y": 122
+      },
+      "rotation": 0,
+      "mirrored": true,
+      "reference": "D21",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "0319519e-3757-4374-a244-a976c2913dab",
+      "kind": "led",
+      "position": {
+        "x": 65,
+        "y": 122
+      },
+      "rotation": 90,
+      "mirrored": true,
+      "reference": "D22",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "b262c321-fc1b-46a9-bdaf-b5ca1963dd6b",
+      "kind": "led",
+      "position": {
+        "x": 77,
+        "y": 122
+      },
+      "rotation": 180,
+      "mirrored": true,
+      "reference": "D23",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "33e724ca-8271-4be4-aadb-af73bd9a3655",
+      "kind": "led",
+      "position": {
+        "x": 89,
+        "y": 122
+      },
+      "rotation": 270,
+      "mirrored": true,
+      "reference": "D24",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "587db7d4-5095-4296-85ce-3246f08f3af6",
+      "kind": "npn",
+      "position": {
+        "x": 5,
+        "y": 135
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "Q1",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "d0130aae-bc5a-43d4-a20b-48468ea19ce3",
+      "kind": "npn",
+      "position": {
+        "x": 17,
+        "y": 135
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "Q2",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "5bf223d5-d412-4bbe-a710-163370f35bec",
+      "kind": "npn",
+      "position": {
+        "x": 29,
+        "y": 135
+      },
+      "rotation": 180,
+      "mirrored": false,
+      "reference": "Q3",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "32995105-7dfb-4c51-adda-9f1158782cff",
+      "kind": "npn",
+      "position": {
+        "x": 41,
+        "y": 135
+      },
+      "rotation": 270,
+      "mirrored": false,
+      "reference": "Q4",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "01b8ec17-2e0f-435c-94e9-fb3e4751fc7c",
+      "kind": "npn",
+      "position": {
+        "x": 53,
+        "y": 135
+      },
+      "rotation": 0,
+      "mirrored": true,
+      "reference": "Q5",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "a16487c9-848f-42e4-bf36-125e36d8313d",
+      "kind": "npn",
+      "position": {
+        "x": 65,
+        "y": 135
+      },
+      "rotation": 90,
+      "mirrored": true,
+      "reference": "Q6",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "8db38dc1-15d3-468c-bc56-41ba65f3250f",
+      "kind": "npn",
+      "position": {
+        "x": 77,
+        "y": 135
+      },
+      "rotation": 180,
+      "mirrored": true,
+      "reference": "Q7",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "7b86dd4f-4f21-49b9-b83f-e6929fbbaf97",
+      "kind": "npn",
+      "position": {
+        "x": 89,
+        "y": 135
+      },
+      "rotation": 270,
+      "mirrored": true,
+      "reference": "Q8",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "bbde7d29-da6b-4e83-a7ff-90464bf057d3",
+      "kind": "pnp",
+      "position": {
+        "x": 5,
+        "y": 148
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "Q9",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "fe9f527d-1ebd-423f-b985-0bb1d5102e53",
+      "kind": "pnp",
+      "position": {
+        "x": 17,
+        "y": 148
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "Q10",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "2bbbb73d-3880-4da4-8f72-97aa36855271",
+      "kind": "pnp",
+      "position": {
+        "x": 29,
+        "y": 148
+      },
+      "rotation": 180,
+      "mirrored": false,
+      "reference": "Q11",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "945bb0eb-7d86-4640-91cc-29c69155d7bf",
+      "kind": "pnp",
+      "position": {
+        "x": 41,
+        "y": 148
+      },
+      "rotation": 270,
+      "mirrored": false,
+      "reference": "Q12",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "fee48218-8743-4cd9-a86b-b2e4cf6e88ac",
+      "kind": "pnp",
+      "position": {
+        "x": 53,
+        "y": 148
+      },
+      "rotation": 0,
+      "mirrored": true,
+      "reference": "Q13",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "6d5bb2f2-ee8a-4fc3-8fdf-3b4da0542c48",
+      "kind": "pnp",
+      "position": {
+        "x": 65,
+        "y": 148
+      },
+      "rotation": 90,
+      "mirrored": true,
+      "reference": "Q14",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "12225bab-796f-4fdf-8d31-96cc35c2f40c",
+      "kind": "pnp",
+      "position": {
+        "x": 77,
+        "y": 148
+      },
+      "rotation": 180,
+      "mirrored": true,
+      "reference": "Q15",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "e7710556-c709-45e1-9a0e-85c7ffabe1ab",
+      "kind": "pnp",
+      "position": {
+        "x": 89,
+        "y": 148
+      },
+      "rotation": 270,
+      "mirrored": true,
+      "reference": "Q16",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "81283ac3-4926-46d4-8c68-4ae890c0c40c",
+      "kind": "nmos",
+      "position": {
+        "x": 5,
+        "y": 161
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "M1",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "6caad802-a19b-4f7d-be87-1b4acdabeff6",
+      "kind": "nmos",
+      "position": {
+        "x": 17,
+        "y": 161
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "M2",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "7b506a54-5f59-4fcc-92a0-f46bb4bccae6",
+      "kind": "nmos",
+      "position": {
+        "x": 29,
+        "y": 161
+      },
+      "rotation": 180,
+      "mirrored": false,
+      "reference": "M3",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "6a910fc9-a3b6-44e7-8fb4-704e3f8a3a2b",
+      "kind": "nmos",
+      "position": {
+        "x": 41,
+        "y": 161
+      },
+      "rotation": 270,
+      "mirrored": false,
+      "reference": "M4",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "ba6b22cb-e519-4f76-adee-20de724b5bdc",
+      "kind": "nmos",
+      "position": {
+        "x": 53,
+        "y": 161
+      },
+      "rotation": 0,
+      "mirrored": true,
+      "reference": "M5",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "f13f00b9-d196-480d-a397-8dd4d10a430f",
+      "kind": "nmos",
+      "position": {
+        "x": 65,
+        "y": 161
+      },
+      "rotation": 90,
+      "mirrored": true,
+      "reference": "M6",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "b0dbe862-d3e4-40c0-859a-b33c6f55b18d",
+      "kind": "nmos",
+      "position": {
+        "x": 77,
+        "y": 161
+      },
+      "rotation": 180,
+      "mirrored": true,
+      "reference": "M7",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "fb5f07f0-64c3-49af-ab8c-ade5abcc7d22",
+      "kind": "nmos",
+      "position": {
+        "x": 89,
+        "y": 161
+      },
+      "rotation": 270,
+      "mirrored": true,
+      "reference": "M8",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "5717de67-3dd7-45bb-aaa5-81a4cce3e1ec",
+      "kind": "pmos",
+      "position": {
+        "x": 5,
+        "y": 174
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "M9",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "2a38bec8-0da3-4ed5-80f4-89a835e4013b",
+      "kind": "pmos",
+      "position": {
+        "x": 17,
+        "y": 174
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "M10",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "2569b65c-03c1-4c7f-ab48-b070c322ea79",
+      "kind": "pmos",
+      "position": {
+        "x": 29,
+        "y": 174
+      },
+      "rotation": 180,
+      "mirrored": false,
+      "reference": "M11",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "99814211-6a87-4808-8031-e12d85b71f68",
+      "kind": "pmos",
+      "position": {
+        "x": 41,
+        "y": 174
+      },
+      "rotation": 270,
+      "mirrored": false,
+      "reference": "M12",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "4cc207a9-54a2-49c5-841b-3b4314b47d04",
+      "kind": "pmos",
+      "position": {
+        "x": 53,
+        "y": 174
+      },
+      "rotation": 0,
+      "mirrored": true,
+      "reference": "M13",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "4e6729e1-077c-40ad-8459-e3b44f67a5c0",
+      "kind": "pmos",
+      "position": {
+        "x": 65,
+        "y": 174
+      },
+      "rotation": 90,
+      "mirrored": true,
+      "reference": "M14",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "8ae2f3e2-d8e0-4a51-a215-5656ef4ad21e",
+      "kind": "pmos",
+      "position": {
+        "x": 77,
+        "y": 174
+      },
+      "rotation": 180,
+      "mirrored": true,
+      "reference": "M15",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "b99f834b-fc96-45b6-baee-3ee4a6d168da",
+      "kind": "pmos",
+      "position": {
+        "x": 89,
+        "y": 174
+      },
+      "rotation": 270,
+      "mirrored": true,
+      "reference": "M16",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "08129b4c-e424-4cd5-bd36-c446f09f100b",
+      "kind": "opamp",
+      "position": {
+        "x": 5,
+        "y": 187
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "U1",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "e258ae0f-a320-4c51-b928-f0b3f9ed7802",
+      "kind": "opamp",
+      "position": {
+        "x": 17,
+        "y": 187
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "U2",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "de71b5e2-c246-489c-bd75-49f223366b4b",
+      "kind": "opamp",
+      "position": {
+        "x": 29,
+        "y": 187
+      },
+      "rotation": 180,
+      "mirrored": false,
+      "reference": "U3",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "20bcb910-c0ca-4c2e-a965-6daa1e13b081",
+      "kind": "opamp",
+      "position": {
+        "x": 41,
+        "y": 187
+      },
+      "rotation": 270,
+      "mirrored": false,
+      "reference": "U4",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "78dfa1a2-14ad-4155-a486-2f2fb92d2616",
+      "kind": "opamp",
+      "position": {
+        "x": 53,
+        "y": 187
+      },
+      "rotation": 0,
+      "mirrored": true,
+      "reference": "U5",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "8f0578de-047c-46b1-950a-04ba1258a6c6",
+      "kind": "opamp",
+      "position": {
+        "x": 65,
+        "y": 187
+      },
+      "rotation": 90,
+      "mirrored": true,
+      "reference": "U6",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "15484b0f-28fe-428c-bfcc-391e16e48645",
+      "kind": "opamp",
+      "position": {
+        "x": 77,
+        "y": 187
+      },
+      "rotation": 180,
+      "mirrored": true,
+      "reference": "U7",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "af1c4bed-5d7a-4c0b-8dc4-714e64bab55f",
+      "kind": "opamp",
+      "position": {
+        "x": 89,
+        "y": 187
+      },
+      "rotation": 270,
+      "mirrored": true,
+      "reference": "U8",
+      "value": "",
+      "labelMode": "text"
+    }
+  ],
+  "wires": [],
+  "junctions": [],
+  "annotations": []
+}
