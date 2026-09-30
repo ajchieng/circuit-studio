@@ -18,7 +18,8 @@ Validated on an Apple Silicon Mac running macOS 26.6.2.
 | Rendered examples and symbol coverage | Visually inspected; DC polarity and label collisions corrected |
 | Desktop layout at 1380×900 and 1000×640 | Reviewed; circuit fits beside export panel |
 | Original v1.0 interface finish review | **ship**; both findings resolved, no remaining findings |
-| Native arm64 `.app` | Built and launched |
+| Native arm64 `.app` | v1.1.0 built, ad-hoc signature verified, and launched |
+| Native wire insertion | Drew a wire, inserted a resistor (1 wire → 2), verified exported LaTeX has no bypass, and restored the unbroken wire with one undo |
 | Native menus, built-in examples, Save dialog open/cancel | Verified through macOS accessibility UI |
 | Native close with unsaved changes | Save/Discard/Cancel prompt verified |
 | Native file-dialog save/reopen round trip | **Not fully verified**: desktop automation encountered capture/clipboard errors and could not reliably navigate the native destination picker. The browser-mode round trip passed. |
