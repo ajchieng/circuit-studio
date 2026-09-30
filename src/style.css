@@ -472,6 +472,16 @@ button svg {
   fill: #e9effb80;
   pointer-events: none;
 }
+.insertion-terminal {
+  stroke: var(--accent);
+  stroke-width: 2;
+  fill: none;
+  pointer-events: none;
+}
+.drawing-canvas.insertion-blocked,
+.drawing-canvas.insertion-blocked .wire-hit {
+  cursor: not-allowed;
+}
 .bend-handle {
   fill: white;
   stroke: var(--accent);

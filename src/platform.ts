@@ -1,4 +1,5 @@
 import { isTauri } from "@tauri-apps/api/core";
+import { version } from "../package.json";
 export const native = isTauri();
 const projectFilters = [
   { name: "Circuit Studio project", extensions: ["json"] },
@@ -87,7 +88,7 @@ export async function setupNativeMenu(
             item: {
               About: {
                 name: "Circuit Studio",
-                version: "1.0.0",
+                version,
                 comments: "Draw circuits. Export LaTeX.",
               },
             },

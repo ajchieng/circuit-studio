@@ -19,6 +19,12 @@ Choose **Examples** to open an editable circuit, or start with the blank canvas.
 
 The canvas is a schematic preview. CircuiTikZ controls final symbol proportions and typography; named pin adapters connect its native symbols to the editor's grid. Labels stay upright when components rotate. You can choose a different label position if a wire or neighboring component overlaps one.
 
+### Insert a component into a wire
+
+Place a two-terminal component on an existing straight wire, or drag an unconnected component onto it. Use **R** to align it with the wire; orientation and polarity are never changed automatically. Two blue rings show the terminal connections, and the preview removes the wire between them. Click or release to insert. **Escape** cancels, and one **Undo** restores the original component and wire.
+
+This works with resistors, capacitors, inductors, voltage/current sources, and diodes. Both terminals must fit inside one straight segment with wire left on each side. A junction, another terminal, a bend/end inside the gap, or overlapping wires blocks insertion with an explanation. An independent crossing stays separate. Connected components retain their existing attachments when moved. Deleting an inserted component leaves two free wire ends.
+
 ## Shortcuts
 
 | Shortcut | Action |
@@ -64,6 +70,7 @@ npm run build             # Type-check and build the interface
 npm test                  # Circuit model, file validation, and exporter tests
 npx playwright test      # Interactive editor workflows
 npm run fixtures         # Regenerate example projects and LaTeX
+npm run fixtures:insertion # Regenerate just the wire-insertion example
 npm run package          # Build a Mac .app for the current architecture
 ```
 
@@ -84,13 +91,14 @@ tectonic examples/led-limiter.tex --outdir examples
 tectonic examples/transistor-amplifier.tex --outdir examples
 tectonic examples/opamp-feedback.tex --outdir examples
 tectonic examples/all-components.tex --outdir examples
+tectonic examples/wire-insertion.tex --outdir examples
 ```
 
 Full documents require `standalone`, `fontenc`, and `circuitikz`. Snippets require `\usepackage{circuitikz}` in the host document. Explicit LaTeX labels must be valid LaTeX; the app preserves them and does not compile or repair them. Plain-text escaping covers LaTeX special characters and common electrical notation including Ω, µ, μ, ±, and degrees. Unusual scripts or fonts may require a Unicode-capable TeX setup in the receiving document.
 
 ## Project structure
 
-- `src/core/`: document types, shared component definitions and geometry, routing, history, validation, examples, and deterministic LaTeX exporter.
+- `src/core/`: document types, shared component definitions and geometry, routing, wire insertion, history, validation, examples, and deterministic LaTeX exporter.
 - `src/components/`: SVG symbols and interactive drawing canvas.
 - `src/App.tsx` and `src/platform.ts`: editor panels, commands, file protection, and native/browser integration.
 - `src-tauri/`: desktop shell, native plugins, capabilities, and packaging configuration.

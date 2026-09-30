@@ -1,6 +1,6 @@
 [package]
 name = "circuit-studio"
-version = "1.0.0"
+version = "1.1.0"
 description = "Draw circuits and export CircuiTikZ"
 edition = "2021"
 

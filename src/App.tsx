@@ -1153,6 +1153,13 @@ export default function App() {
                   junction. Pinch to zoom, or use the canvas controls.
                 </p>
                 <p className="help-note">
+                  <strong>Insert into a wire:</strong> Place a two-terminal
+                  component on a straight wire, or drag an unconnected one onto
+                  it. Press R to align it. Two blue rings preview the
+                  connections; click or release to make the gap. Leave room on
+                  both sides, clear of bends and junctions. Escape cancels.
+                </p>
+                <p className="help-note">
                   <strong>Labels:</strong> Plain text is escaped for LaTeX. In
                   LaTeX mode, include math delimiters such as $R_1$. The
                   exported figure uses CircuiTikZ’s typesetting.

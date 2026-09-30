@@ -5,15 +5,19 @@ Validated on an Apple Silicon Mac running macOS 26.6.2.
 | Check | Result |
 | --- | --- |
 | TypeScript and production frontend build | Pass |
-| Circuit model, geometry, file validation, history, and exporter tests | 26 passed |
-| Browser end-to-end editor workflows | 4 passed |
+| Circuit model, geometry, file validation, history, insertion, and exporter tests | 103 passed |
+| Browser end-to-end editor workflows | 10 passed |
+| Wire insertion | All 9 two-terminal types × 4 rotations × 2 mirror states; reversed paths, crossings, bends, endpoint references, blocked drops, connected movement, undo/redo, and serialization verified |
+| Insertion through the interface | Placement, dragging, cancellation, rotation/mirroring during drag, rejection feedback, undo/redo, save/reopen, and export passed |
+| Insertion preview at 1380×900 and 1000×640 | Visually inspected; gap and both terminal targets visible |
+| Inserted-component fixture and UI-exported inserted resistor | Both compiled with Tectonic 0.17.0; rendered PDFs inspected |
 | UI-drawn RC circuit: draw, wire, edit, save, reopen, export | Pass |
 | Exported UI-drawn RC circuit compiled with Tectonic 0.17.0 | Pass |
 | RC filter, LED limiter, transistor amplifier, op-amp feedback exports | All compiled |
 | 15 symbols × 4 rotations × 2 mirror states | All 120 compiled in a coverage sheet |
 | Rendered examples and symbol coverage | Visually inspected; DC polarity and label collisions corrected |
 | Desktop layout at 1380×900 and 1000×640 | Reviewed; circuit fits beside export panel |
-| Independent interface finish review | **ship**; both findings resolved, no remaining findings |
+| Original v1.0 interface finish review | **ship**; both findings resolved, no remaining findings |
 | Native arm64 `.app` | Built and launched |
 | Native menus, built-in examples, Save dialog open/cancel | Verified through macOS accessibility UI |
 | Native close with unsaved changes | Save/Discard/Cancel prompt verified |

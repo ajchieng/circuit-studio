@@ -1,7 +1,7 @@
 {
   "name": "circuit-studio",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
@@ -10,7 +10,8 @@
     "tauri": "tauri",
     "desktop": "tauri dev",
     "package": "tauri build --bundles app",
-    "fixtures": "tsx scripts/fixtures.ts"
+    "fixtures": "tsx scripts/fixtures.ts && tsx scripts/insertion-fixture.ts",
+    "fixtures:insertion": "tsx scripts/insertion-fixture.ts"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.0.0",

@@ -7,6 +7,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { ComponentDrawing } from "./Symbol";
+import { placeComponent } from "../core/insertion";
 import {
   GRID,
   connectionDots,
@@ -58,6 +59,8 @@ type Drag =
       start: Point;
       origin: Point;
       base: Circuit;
+      rotation?: number;
+      mirrored?: boolean;
     }
   | { type: "bend"; id: string; index: number; base: Circuit };
 export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
@@ -87,7 +90,8 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
   const previewRef = useRef<Circuit | null>(null);
   const drag = useRef<Drag | null>(null);
   const space = useRef(false);
-  const shown = preview ?? doc;
+  const [previewIds] = useState(() => ({ component: uid(), wire: uid() }));
+  const baseShown = preview ?? doc;
   function fit() {
     const bounds = svg.current?.getBoundingClientRect();
     if (!bounds) return;
@@ -168,6 +172,7 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
   useEffect(() => {
     setDraft([]);
     setPreview(null);
+    previewRef.current = null;
     drag.current = null;
   }, [tool, placing]);
   useEffect(() => {
@@ -195,7 +200,7 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
   function magnetic(p: Point): Point {
     let nearest = snap(p),
       best = Math.max(0.5, 9 / view.scale / GRID);
-    for (const c of shown.components)
+    for (const c of baseShown.components)
       for (const t of registry[c.kind].terminals) {
         const q = terminalPoint(c, t.id),
           d = distance(q, p);
@@ -204,7 +209,7 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
           best = d;
         }
       }
-    for (const j of shown.junctions)
+    for (const j of baseShown.junctions)
       if (distance(j.position, p) < best) {
         nearest = j.position;
         best = distance(j.position, p);
@@ -246,10 +251,15 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
         rotation: placementRotation,
         mirrored: placementMirror,
       };
-      onCommit({ ...doc, components: [...doc.components, c] });
+      const result = placeComponent(doc, c);
+      if (result.insertion.status === "blocked") {
+        onStatus(result.insertion.reason);
+        return;
+      }
+      onCommit(result.doc);
       onSelect({ type: "component", id: c.id });
       onStatus(
-        `${registry[placing].name} placed. Click to place another, or Escape to select.`,
+        `${registry[placing].name} ${result.insertion.status === "ready" ? "inserted into wire" : "placed"}. Click to place another, or Escape to select.`,
       );
       return;
     }
@@ -328,6 +338,8 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
         start: world(e),
         origin: c.position,
         base: doc,
+        rotation: c.rotation,
+        mirrored: c.mirrored,
       };
       svg.current!.setPointerCapture(e.pointerId);
       return;
@@ -394,7 +406,11 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
       });
       next =
         d.type === "component"
-          ? moveComponent(d.base, d.id, { position })
+          ? moveComponent(d.base, d.id, {
+              position,
+              rotation: d.rotation,
+              mirrored: d.mirrored,
+            })
           : {
               ...d.base,
               annotations: d.base.annotations.map((a) =>
@@ -406,7 +422,25 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
     setPreview(next);
   }
   function pointerUp(e: ReactPointerEvent<SVGSVGElement>) {
-    if (previewRef.current) onCommit(previewRef.current);
+    const next = previewRef.current;
+    if (next) {
+      const d = drag.current;
+      if (d?.type === "component") {
+        const result = placeComponent(
+          next,
+          next.components.find((c) => c.id === d.id)!,
+        );
+        if (result.insertion.status === "blocked")
+          onStatus(result.insertion.reason);
+        else {
+          onCommit(result.doc);
+          if (result.insertion.status === "ready")
+            onStatus(
+              "Component inserted into wire. Both terminals are connected.",
+            );
+        }
+      } else onCommit(next);
+    }
     previewRef.current = null;
     setPreview(null);
     drag.current = null;
@@ -425,18 +459,38 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
     placing && cursor
       ? {
           ...makeComponent(doc, placing, cursor),
-          id: "ghost",
+          id: previewIds.component,
           rotation: placementRotation,
           mirrored: placementMirror,
         }
       : null;
+  const activeDrag = drag.current;
+  const draggedComponent =
+    activeDrag?.type === "component" && preview
+      ? preview.components.find((c) => c.id === activeDrag.id)
+      : undefined;
+  const insertionPreview =
+    ghost && hovered
+      ? placeComponent(doc, ghost, () => previewIds.wire)
+      : draggedComponent
+        ? placeComponent(baseShown, draggedComponent, () => previewIds.wire)
+        : null;
+  const insertion = insertionPreview?.insertion;
+  const shown =
+    insertion?.status === "ready" ? insertionPreview!.doc : baseShown;
+  const insertionHint =
+    insertion?.status === "blocked"
+      ? insertion.reason
+      : insertion?.status === "ready"
+        ? `${placing ? "Click" : "Release"} to insert into wire · Both terminals connect · Esc to cancel`
+        : null;
   const empty =
     !doc.components.length && !doc.wires.length && !doc.annotations.length;
   return (
     <div className="canvas-shell">
       <svg
         ref={svg}
-        className={`drawing-canvas tool-${placing ? "place" : tool}`}
+        className={`drawing-canvas tool-${placing ? "place" : tool} ${insertion?.status === "blocked" ? "insertion-blocked" : ""}`}
         tabIndex={0}
         role="application"
         aria-label="Circuit drawing canvas"
@@ -456,6 +510,30 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
           onCancel();
         }}
         onKeyDown={(e) => {
+          const d = drag.current;
+          const key = e.key.toLowerCase();
+          if (
+            d?.type === "component" &&
+            !e.metaKey &&
+            !e.ctrlKey &&
+            !e.altKey &&
+            (key === "r" || key === "m")
+          ) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (key === "r") d.rotation = ((d.rotation ?? 0) + 90) % 360;
+            else d.mirrored = !d.mirrored;
+            const position =
+              previewRef.current?.components.find((c) => c.id === d.id)
+                ?.position ?? d.origin;
+            const next = moveComponent(d.base, d.id, {
+              position,
+              rotation: d.rotation,
+              mirrored: d.mirrored,
+            });
+            previewRef.current = next;
+            setPreview(next);
+          }
           if (e.key === " ") {
             e.preventDefault();
             space.current = true;
@@ -501,14 +579,18 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
               <path d={path(wirePoints(shown, w))} className="wire-line" />
             </g>
           ))}
-          {shown.components.map((c) => (
-            <ComponentDrawing
-              key={c.id}
-              component={c}
-              selected={selection?.id === c.id}
-              terminals={tool === "wire" || selection?.id === c.id || !!placing}
-            />
-          ))}
+          {shown.components
+            .filter((c) => c.id !== ghost?.id)
+            .map((c) => (
+              <ComponentDrawing
+                key={c.id}
+                component={c}
+                selected={selection?.id === c.id}
+                terminals={
+                  tool === "wire" || selection?.id === c.id || !!placing
+                }
+              />
+            ))}
           {shown.junctions.map((j) => (
             <g
               key={j.id}
@@ -575,6 +657,17 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
           {ghost && hovered && (
             <ComponentDrawing component={ghost} ghost terminals />
           )}
+          {insertion?.status === "ready" &&
+            insertion.terminals.map((p, i) => (
+              <circle
+                key={i}
+                data-insertion-terminal={i}
+                className="insertion-terminal"
+                cx={p.x * GRID}
+                cy={p.y * GRID}
+                r="7"
+              />
+            ))}
           {cursor && hovered && tool === "wire" && (
             <circle
               className="snap-target"
@@ -608,12 +701,13 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
           </button>
         </div>
       )}
-      <div className="canvas-hint">
-        {placing
-          ? `${registry[placing].name} · Click to place · R to rotate · Esc to finish`
-          : draft.length
-            ? "Click to bend · Enter to finish · Tab to flip bend"
-            : "Space + drag to pan · Pinch to zoom"}
+      <div className="canvas-hint" role="status" aria-live="polite">
+        {insertionHint ??
+          (placing
+            ? `${registry[placing].name} · Click to place · R to rotate · Esc to finish`
+            : draft.length
+              ? "Click to bend · Enter to finish · Tab to flip bend"
+              : "Space + drag to pan · Pinch to zoom")}
       </div>
     </div>
   );

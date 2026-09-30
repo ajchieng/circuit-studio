@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "title": "Components inserted into an existing wire",
+  "components": [
+    {
+      "id": "efaf09dd-5d5d-42ed-9add-db46d81e0505",
+      "kind": "vdc",
+      "position": {
+        "x": 0,
+        "y": 8
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "V1",
+      "value": "5 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "31fea82a-a57a-45a8-b659-e87d937e000f",
+      "kind": "resistor",
+      "position": {
+        "x": 8,
+        "y": 0
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "R1",
+      "value": "1 kΩ",
+      "labelMode": "text"
+    },
+    {
+      "id": "8c042654-510a-4892-b753-73f24437db11",
+      "kind": "diode",
+      "position": {
+        "x": 16,
+        "y": 0
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "D1",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "6d8942e0-d10c-4763-ae8f-a63fe05e1a83",
+      "kind": "capacitor",
+      "position": {
+        "x": 24,
+        "y": 8
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "C1",
+      "value": "100 nF",
+      "labelMode": "text"
+    }
+  ],
+  "wires": [
+    {
+      "id": "64091148-1c58-4c75-98b0-2f61fa96bc01",
+      "start": {
+        "type": "terminal",
+        "componentId": "efaf09dd-5d5d-42ed-9add-db46d81e0505",
+        "terminal": "a"
+      },
+      "end": {
+        "type": "terminal",
+        "componentId": "31fea82a-a57a-45a8-b659-e87d937e000f",
+        "terminal": "a"
+      },
+      "bends": [
+        {
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "48f225ef-1bdd-4c5a-9ff0-59e076bb9760",
+      "start": {
+        "type": "terminal",
+        "componentId": "31fea82a-a57a-45a8-b659-e87d937e000f",
+        "terminal": "b"
+      },
+      "end": {
+        "type": "terminal",
+        "componentId": "8c042654-510a-4892-b753-73f24437db11",
+        "terminal": "a"
+      },
+      "bends": []
+    },
+    {
+      "id": "f4cec754-5de1-401a-ade9-9c18296d7bab",
+      "start": {
+        "type": "terminal",
+        "componentId": "8c042654-510a-4892-b753-73f24437db11",
+        "terminal": "b"
+      },
+      "end": {
+        "type": "terminal",
+        "componentId": "6d8942e0-d10c-4763-ae8f-a63fe05e1a83",
+        "terminal": "a"
+      },
+      "bends": [
+        {
+          "x": 24,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "7356bef9-b612-4e21-a6c0-e071828e8ea8",
+      "start": {
+        "type": "terminal",
+        "componentId": "6d8942e0-d10c-4763-ae8f-a63fe05e1a83",
+        "terminal": "b"
+      },
+      "end": {
+        "type": "terminal",
+        "componentId": "efaf09dd-5d5d-42ed-9add-db46d81e0505",
+        "terminal": "b"
+      },
+      "bends": [
+        {
+          "x": 24,
+          "y": 16
+        },
+        {
+          "x": 0,
+          "y": 16
+        }
+      ]
+    }
+  ],
+  "junctions": [],
+  "annotations": []
+}
