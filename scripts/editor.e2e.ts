@@ -366,3 +366,28 @@ test("drag a wire segment sideways", async ({ page }) => {
   await page.keyboard.press("ControlOrMeta+Z");
   await expect(page.locator(".bend-handle")).toHaveCount(1);
 });
+test("new parts place, connect, and export voltage and current labels", async ({
+  page,
+}) => {
+  await page.getByPlaceholder("Find a component…").fill("pot");
+  await place(page, "Potentiometer", 10, 8);
+  await page.getByPlaceholder("Find a component…").fill("");
+  await place(page, "VCC rail", 10, 2);
+  await wire(page, [
+    [10, 2],
+    [10, 6],
+  ]);
+  await expect(page.locator("[data-wire]")).toHaveCount(1);
+  await clickGrid(page, 10, 8);
+  await page.getByLabel("Voltage label").fill("v_R");
+  await page.getByLabel("Current label").fill("i_R");
+  await page.getByRole("button", { name: "Reverse current direction" }).click();
+  await expect(page.locator(".flow-labels text")).toHaveCount(4);
+  await page.getByRole("button", { name: /Export LaTeX/ }).click();
+  const latex = page.getByLabel("Generated LaTeX");
+  await expect(latex).toHaveValue(
+    /to\[pR, v_<=\{v\\_R\}, i<\^=\{i\\_R\}, name=RV1\]/,
+  );
+  await expect(latex).toHaveValue(/\\draw \(RV1\.wiper\) \|- \(3,-1\.8\);/);
+  await expect(latex).toHaveValue(/\\node\[vcc, rotate=0\]/);
+});

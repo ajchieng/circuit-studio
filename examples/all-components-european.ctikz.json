@@ -3,7 +3,7 @@
   "title": "Component orientation coverage (European symbols)",
   "components": [
     {
-      "id": "cfaa5302-276b-4be4-aa12-7ed4bf08b5b7",
+      "id": "ada61952-0d23-4d79-99c4-94058324fa83",
       "kind": "resistor",
       "position": {
         "x": 5,
@@ -16,7 +16,7 @@
       "labelMode": "text"
     },
     {
-      "id": "e4109808-a18b-4cb6-be39-9dd8f3b17044",
+      "id": "345eb436-8feb-4129-9bfe-c91ef3ae7b14",
       "kind": "resistor",
       "position": {
         "x": 17,
@@ -29,7 +29,7 @@
       "labelMode": "text"
     },
     {
-      "id": "64cf439c-195f-48c9-9303-257c8bdea39c",
+      "id": "f8ee3bee-1c74-4e48-8507-aad799777f47",
       "kind": "resistor",
       "position": {
         "x": 29,
@@ -42,7 +42,7 @@
       "labelMode": "text"
     },
     {
-      "id": "0e76dec8-1213-4f48-82f0-2e0e253999b2",
+      "id": "0b4ca37f-fdeb-4227-b5b9-95c9a1417105",
       "kind": "resistor",
       "position": {
         "x": 41,
@@ -55,7 +55,7 @@
       "labelMode": "text"
     },
     {
-      "id": "50c83adc-a07c-40ec-98b7-400d70a8bde4",
+      "id": "9f3e50fe-816a-4875-b85d-67b4f4c8c66c",
       "kind": "resistor",
       "position": {
         "x": 53,
@@ -68,7 +68,7 @@
       "labelMode": "text"
     },
     {
-      "id": "3c8703ae-7498-4931-8e9a-40e0a1c941d7",
+      "id": "cabd42b1-a646-4b81-a7ce-08c9e922485d",
       "kind": "resistor",
       "position": {
         "x": 65,
@@ -81,7 +81,7 @@
       "labelMode": "text"
     },
     {
-      "id": "ee5d3de0-3c27-4428-9f12-b64e45e8780e",
+      "id": "8b9f5438-2657-4b01-91f1-16023aff904e",
       "kind": "resistor",
       "position": {
         "x": 77,
@@ -94,7 +94,7 @@
       "labelMode": "text"
     },
     {
-      "id": "10e041b7-e1c5-4d4d-8602-0b075dfe6135",
+      "id": "7f099571-60c7-4d2a-98ea-9d1ae1a2935f",
       "kind": "resistor",
       "position": {
         "x": 89,
@@ -107,11 +107,115 @@
       "labelMode": "text"
     },
     {
-      "id": "598f6ebf-af7c-489f-84ad-5473a70de07e",
-      "kind": "capacitor",
+      "id": "87c022f5-2957-41e0-8d46-0a13b8c82328",
+      "kind": "pot",
       "position": {
         "x": 5,
         "y": 18
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "RV1",
+      "value": "10 kΩ",
+      "labelMode": "text"
+    },
+    {
+      "id": "3301258e-b1ac-4e50-a16d-36ce4194fada",
+      "kind": "pot",
+      "position": {
+        "x": 17,
+        "y": 18
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "RV2",
+      "value": "10 kΩ",
+      "labelMode": "text"
+    },
+    {
+      "id": "d3bbcc4d-548f-406d-a94e-38bebc523ea7",
+      "kind": "pot",
+      "position": {
+        "x": 29,
+        "y": 18
+      },
+      "rotation": 180,
+      "mirrored": false,
+      "reference": "RV3",
+      "value": "10 kΩ",
+      "labelMode": "text"
+    },
+    {
+      "id": "773a80d0-37e1-4631-b587-533ca1087620",
+      "kind": "pot",
+      "position": {
+        "x": 41,
+        "y": 18
+      },
+      "rotation": 270,
+      "mirrored": false,
+      "reference": "RV4",
+      "value": "10 kΩ",
+      "labelMode": "text"
+    },
+    {
+      "id": "11f038cc-9311-44bd-9aa1-0d3e4368f89c",
+      "kind": "pot",
+      "position": {
+        "x": 53,
+        "y": 18
+      },
+      "rotation": 0,
+      "mirrored": true,
+      "reference": "RV5",
+      "value": "10 kΩ",
+      "labelMode": "text"
+    },
+    {
+      "id": "edefaa04-6def-4c89-bcd5-33d64df9f9aa",
+      "kind": "pot",
+      "position": {
+        "x": 65,
+        "y": 18
+      },
+      "rotation": 90,
+      "mirrored": true,
+      "reference": "RV6",
+      "value": "10 kΩ",
+      "labelMode": "text"
+    },
+    {
+      "id": "7f9b1ad3-964f-451f-b4aa-a62c9eac7808",
+      "kind": "pot",
+      "position": {
+        "x": 77,
+        "y": 18
+      },
+      "rotation": 180,
+      "mirrored": true,
+      "reference": "RV7",
+      "value": "10 kΩ",
+      "labelMode": "text"
+    },
+    {
+      "id": "552a0490-39a8-4f79-a4c2-811de1082e89",
+      "kind": "pot",
+      "position": {
+        "x": 89,
+        "y": 18
+      },
+      "rotation": 270,
+      "mirrored": true,
+      "reference": "RV8",
+      "value": "10 kΩ",
+      "labelMode": "text"
+    },
+    {
+      "id": "c195328c-b3bd-43ce-8679-118351e5970b",
+      "kind": "capacitor",
+      "position": {
+        "x": 5,
+        "y": 31
       },
       "rotation": 0,
       "mirrored": false,
@@ -120,11 +224,11 @@
       "labelMode": "text"
     },
     {
-      "id": "ef2abbb8-9dbf-43b3-bf39-b206affca1a6",
+      "id": "da2e8405-f6c4-4cda-a3e2-d92ead466a09",
       "kind": "capacitor",
       "position": {
         "x": 17,
-        "y": 18
+        "y": 31
       },
       "rotation": 90,
       "mirrored": false,
@@ -133,11 +237,11 @@
       "labelMode": "text"
     },
     {
-      "id": "21b50e06-4263-4ca8-a897-e2b775e8ccd3",
+      "id": "0897ce5c-84a9-4877-9399-0d61d9f50a74",
       "kind": "capacitor",
       "position": {
         "x": 29,
-        "y": 18
+        "y": 31
       },
       "rotation": 180,
       "mirrored": false,
@@ -146,11 +250,11 @@
       "labelMode": "text"
     },
     {
-      "id": "51816c32-14d8-4a80-ad24-b8a9d5eb6cdb",
+      "id": "553a72b0-c2a4-4f6b-93c6-08c086fc70ac",
       "kind": "capacitor",
       "position": {
         "x": 41,
-        "y": 18
+        "y": 31
       },
       "rotation": 270,
       "mirrored": false,
@@ -159,11 +263,11 @@
       "labelMode": "text"
     },
     {
-      "id": "c2b78701-dea5-40e7-940b-ce8dd56bbec6",
+      "id": "e24831d4-2750-42d9-9492-6aaa3381433c",
       "kind": "capacitor",
       "position": {
         "x": 53,
-        "y": 18
+        "y": 31
       },
       "rotation": 0,
       "mirrored": true,
@@ -172,11 +276,11 @@
       "labelMode": "text"
     },
     {
-      "id": "c3f9a9aa-c187-4348-890d-572c3c63d2a1",
+      "id": "bcb16614-6bf1-474a-8223-3624932c62ed",
       "kind": "capacitor",
       "position": {
         "x": 65,
-        "y": 18
+        "y": 31
       },
       "rotation": 90,
       "mirrored": true,
@@ -185,11 +289,11 @@
       "labelMode": "text"
     },
     {
-      "id": "1840c8a2-0247-4456-818c-be150de49d0c",
+      "id": "38519fbc-92c2-45cd-9c48-c4316ac03527",
       "kind": "capacitor",
       "position": {
         "x": 77,
-        "y": 18
+        "y": 31
       },
       "rotation": 180,
       "mirrored": true,
@@ -198,11 +302,11 @@
       "labelMode": "text"
     },
     {
-      "id": "89bdbd49-6163-41fd-acdb-3f552745f548",
+      "id": "35f8f344-e961-4576-8b10-cae25769b3c1",
       "kind": "capacitor",
       "position": {
         "x": 89,
-        "y": 18
+        "y": 31
       },
       "rotation": 270,
       "mirrored": true,
@@ -211,11 +315,11 @@
       "labelMode": "text"
     },
     {
-      "id": "ef9854bb-670d-46f5-ad24-979dc7375631",
+      "id": "c8b9f8b7-89fb-4585-9561-85405c663dc1",
       "kind": "inductor",
       "position": {
         "x": 5,
-        "y": 31
+        "y": 44
       },
       "rotation": 0,
       "mirrored": false,
@@ -224,11 +328,11 @@
       "labelMode": "text"
     },
     {
-      "id": "a1817d5c-2d48-4106-a670-c33067e96db1",
+      "id": "f157d0dd-747c-4350-aeea-10cc8d8c6a25",
       "kind": "inductor",
       "position": {
         "x": 17,
-        "y": 31
+        "y": 44
       },
       "rotation": 90,
       "mirrored": false,
@@ -237,11 +341,11 @@
       "labelMode": "text"
     },
     {
-      "id": "c782a82a-825f-427f-a3b9-c09a9177de65",
+      "id": "7aaddda7-51a7-411f-9a43-97c1378fa625",
       "kind": "inductor",
       "position": {
         "x": 29,
-        "y": 31
+        "y": 44
       },
       "rotation": 180,
       "mirrored": false,
@@ -250,11 +354,11 @@
       "labelMode": "text"
     },
     {
-      "id": "0ce1cc47-3120-49c9-b60e-8061ddf43d57",
+      "id": "d715603f-754f-4dc7-955d-dc265e6009cd",
       "kind": "inductor",
       "position": {
         "x": 41,
-        "y": 31
+        "y": 44
       },
       "rotation": 270,
       "mirrored": false,
@@ -263,11 +367,11 @@
       "labelMode": "text"
     },
     {
-      "id": "cdfd2b1a-1860-4dde-85e4-153f12dc5290",
+      "id": "800c38e1-ac57-44c3-922c-6fbe9f79d82f",
       "kind": "inductor",
       "position": {
         "x": 53,
-        "y": 31
+        "y": 44
       },
       "rotation": 0,
       "mirrored": true,
@@ -276,11 +380,11 @@
       "labelMode": "text"
     },
     {
-      "id": "6af6c7ef-dede-41e0-95b2-975c0fdcef0c",
+      "id": "7e258348-5bac-4c21-bbfd-96d61be828c9",
       "kind": "inductor",
       "position": {
         "x": 65,
-        "y": 31
+        "y": 44
       },
       "rotation": 90,
       "mirrored": true,
@@ -289,11 +393,11 @@
       "labelMode": "text"
     },
     {
-      "id": "0baebf7b-ff63-44e6-bbd6-1d45da126c3b",
+      "id": "0e4e3cca-1c62-4977-9998-5beed304ef4b",
       "kind": "inductor",
       "position": {
         "x": 77,
-        "y": 31
+        "y": 44
       },
       "rotation": 180,
       "mirrored": true,
@@ -302,11 +406,11 @@
       "labelMode": "text"
     },
     {
-      "id": "59872519-1247-4aad-8cf7-1c858ee84cef",
+      "id": "00f48ebb-5dc4-4698-bf64-2534e5eede37",
       "kind": "inductor",
       "position": {
         "x": 89,
-        "y": 31
+        "y": 44
       },
       "rotation": 270,
       "mirrored": true,
@@ -315,11 +419,219 @@
       "labelMode": "text"
     },
     {
-      "id": "d9a48c64-a239-4b3f-ad1b-f724af86124d",
+      "id": "cf8c3349-58dd-4f50-b304-b4b9c5317cd6",
+      "kind": "transformer",
+      "position": {
+        "x": 5,
+        "y": 57
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "T1",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "b74c1997-7838-4deb-a81c-9479544265dd",
+      "kind": "transformer",
+      "position": {
+        "x": 17,
+        "y": 57
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "T2",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "48fd4a3f-1ae2-4baf-880b-0b059b84d908",
+      "kind": "transformer",
+      "position": {
+        "x": 29,
+        "y": 57
+      },
+      "rotation": 180,
+      "mirrored": false,
+      "reference": "T3",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "592de223-ddc5-4773-9262-7da03a9cfdcc",
+      "kind": "transformer",
+      "position": {
+        "x": 41,
+        "y": 57
+      },
+      "rotation": 270,
+      "mirrored": false,
+      "reference": "T4",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "bde53085-c422-42c9-b9ba-9eedaf41834d",
+      "kind": "transformer",
+      "position": {
+        "x": 53,
+        "y": 57
+      },
+      "rotation": 0,
+      "mirrored": true,
+      "reference": "T5",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "2321faec-aa36-41a2-9bf6-a03b1cdee538",
+      "kind": "transformer",
+      "position": {
+        "x": 65,
+        "y": 57
+      },
+      "rotation": 90,
+      "mirrored": true,
+      "reference": "T6",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "1cf46aaf-2b22-4967-995b-383e91578e49",
+      "kind": "transformer",
+      "position": {
+        "x": 77,
+        "y": 57
+      },
+      "rotation": 180,
+      "mirrored": true,
+      "reference": "T7",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "fc4345c4-5528-41d9-8ec3-545e05af2ba7",
+      "kind": "transformer",
+      "position": {
+        "x": 89,
+        "y": 57
+      },
+      "rotation": 270,
+      "mirrored": true,
+      "reference": "T8",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "d2c6a2d1-1d63-4563-9981-782bca5ee1a1",
+      "kind": "fuse",
+      "position": {
+        "x": 5,
+        "y": 70
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "F1",
+      "value": "1 A",
+      "labelMode": "text"
+    },
+    {
+      "id": "1063d51e-ebd5-448f-ae9c-3fa323a9de34",
+      "kind": "fuse",
+      "position": {
+        "x": 17,
+        "y": 70
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "F2",
+      "value": "1 A",
+      "labelMode": "text"
+    },
+    {
+      "id": "a337bda9-c35c-468f-b8f3-1a4cfcde9021",
+      "kind": "fuse",
+      "position": {
+        "x": 29,
+        "y": 70
+      },
+      "rotation": 180,
+      "mirrored": false,
+      "reference": "F3",
+      "value": "1 A",
+      "labelMode": "text"
+    },
+    {
+      "id": "dbfe69a8-04da-4e23-9b81-7b769f0c51fd",
+      "kind": "fuse",
+      "position": {
+        "x": 41,
+        "y": 70
+      },
+      "rotation": 270,
+      "mirrored": false,
+      "reference": "F4",
+      "value": "1 A",
+      "labelMode": "text"
+    },
+    {
+      "id": "40a5c30d-c9f8-4a2c-94e7-50545ec5e8d7",
+      "kind": "fuse",
+      "position": {
+        "x": 53,
+        "y": 70
+      },
+      "rotation": 0,
+      "mirrored": true,
+      "reference": "F5",
+      "value": "1 A",
+      "labelMode": "text"
+    },
+    {
+      "id": "cd34c71a-ea33-40a3-a404-f9e07d4a3178",
+      "kind": "fuse",
+      "position": {
+        "x": 65,
+        "y": 70
+      },
+      "rotation": 90,
+      "mirrored": true,
+      "reference": "F6",
+      "value": "1 A",
+      "labelMode": "text"
+    },
+    {
+      "id": "24de8f35-4a7a-4670-85bf-5dfa9a860949",
+      "kind": "fuse",
+      "position": {
+        "x": 77,
+        "y": 70
+      },
+      "rotation": 180,
+      "mirrored": true,
+      "reference": "F7",
+      "value": "1 A",
+      "labelMode": "text"
+    },
+    {
+      "id": "af8955c1-358e-4dfa-8f8e-ceb38c9a78eb",
+      "kind": "fuse",
+      "position": {
+        "x": 89,
+        "y": 70
+      },
+      "rotation": 270,
+      "mirrored": true,
+      "reference": "F8",
+      "value": "1 A",
+      "labelMode": "text"
+    },
+    {
+      "id": "31c6a503-5f9b-4012-bbd1-ce0a052b4906",
       "kind": "vdc",
       "position": {
         "x": 5,
-        "y": 44
+        "y": 83
       },
       "rotation": 0,
       "mirrored": false,
@@ -328,11 +640,11 @@
       "labelMode": "text"
     },
     {
-      "id": "834cb254-cd6c-467a-8875-92681665b741",
+      "id": "f7ff8e35-83bd-4983-a9cd-e2e4bf2a53b6",
       "kind": "vdc",
       "position": {
         "x": 17,
-        "y": 44
+        "y": 83
       },
       "rotation": 90,
       "mirrored": false,
@@ -341,11 +653,11 @@
       "labelMode": "text"
     },
     {
-      "id": "bb9f160a-8770-4e4f-a290-f8bb9ca6b934",
+      "id": "33faa862-f69a-4c4b-9cd3-7edd58c083d4",
       "kind": "vdc",
       "position": {
         "x": 29,
-        "y": 44
+        "y": 83
       },
       "rotation": 180,
       "mirrored": false,
@@ -354,11 +666,11 @@
       "labelMode": "text"
     },
     {
-      "id": "89a6ee87-6319-4386-8b70-ef738b3ec29d",
+      "id": "8bf07c9f-eb08-424b-9dad-6eaac757542f",
       "kind": "vdc",
       "position": {
         "x": 41,
-        "y": 44
+        "y": 83
       },
       "rotation": 270,
       "mirrored": false,
@@ -367,11 +679,11 @@
       "labelMode": "text"
     },
     {
-      "id": "8e305530-b295-45ef-9d06-4c3634823013",
+      "id": "10aa91ab-2d52-47dd-a5d0-7d21a6ee7e77",
       "kind": "vdc",
       "position": {
         "x": 53,
-        "y": 44
+        "y": 83
       },
       "rotation": 0,
       "mirrored": true,
@@ -380,11 +692,11 @@
       "labelMode": "text"
     },
     {
-      "id": "6a7b3127-c175-4e96-bb1c-91956fb73843",
+      "id": "816a225c-cf9b-47e1-803f-febb9200af70",
       "kind": "vdc",
       "position": {
         "x": 65,
-        "y": 44
+        "y": 83
       },
       "rotation": 90,
       "mirrored": true,
@@ -393,11 +705,11 @@
       "labelMode": "text"
     },
     {
-      "id": "8bfe9f67-268d-4a53-bd19-d8d77bd50fe3",
+      "id": "72ffa548-3c20-44c1-af7d-a90544cfc43b",
       "kind": "vdc",
       "position": {
         "x": 77,
-        "y": 44
+        "y": 83
       },
       "rotation": 180,
       "mirrored": true,
@@ -406,11 +718,11 @@
       "labelMode": "text"
     },
     {
-      "id": "00451444-f297-46d9-b250-27f424e8a598",
+      "id": "50bfc82a-00b1-48cc-b42a-d09f4ff3e7b0",
       "kind": "vdc",
       "position": {
         "x": 89,
-        "y": 44
+        "y": 83
       },
       "rotation": 270,
       "mirrored": true,
@@ -419,11 +731,11 @@
       "labelMode": "text"
     },
     {
-      "id": "2e39f232-d68a-46b2-a2d0-f8c15a3de014",
+      "id": "b39694db-d7f2-4aab-8eed-a4907f11696d",
       "kind": "vac",
       "position": {
         "x": 5,
-        "y": 57
+        "y": 96
       },
       "rotation": 0,
       "mirrored": false,
@@ -432,11 +744,11 @@
       "labelMode": "text"
     },
     {
-      "id": "21050c91-ef9e-49ae-a11a-c8776191ae8c",
+      "id": "a279ebcd-1b2e-4259-8c87-eeb0edb2f6a1",
       "kind": "vac",
       "position": {
         "x": 17,
-        "y": 57
+        "y": 96
       },
       "rotation": 90,
       "mirrored": false,
@@ -445,11 +757,11 @@
       "labelMode": "text"
     },
     {
-      "id": "7807743a-f771-46dc-8c2c-616658968ae2",
+      "id": "910a5585-6df9-4e34-9e48-d3c126c726ae",
       "kind": "vac",
       "position": {
         "x": 29,
-        "y": 57
+        "y": 96
       },
       "rotation": 180,
       "mirrored": false,
@@ -458,11 +770,11 @@
       "labelMode": "text"
     },
     {
-      "id": "4db65173-9194-4cc2-9523-19e68aba4651",
+      "id": "50f2cdca-901f-435c-95d3-f7b437d9bfdb",
       "kind": "vac",
       "position": {
         "x": 41,
-        "y": 57
+        "y": 96
       },
       "rotation": 270,
       "mirrored": false,
@@ -471,11 +783,11 @@
       "labelMode": "text"
     },
     {
-      "id": "cd337a26-9c93-48f3-8bf9-1569acb0be81",
+      "id": "532c8ade-dfff-4956-9bcf-e5368d6dc8f4",
       "kind": "vac",
       "position": {
         "x": 53,
-        "y": 57
+        "y": 96
       },
       "rotation": 0,
       "mirrored": true,
@@ -484,11 +796,11 @@
       "labelMode": "text"
     },
     {
-      "id": "bee7554a-bdab-45e2-86fc-6b22ee1c15e1",
+      "id": "2214194b-4d2f-4669-a753-751f7b5d78b0",
       "kind": "vac",
       "position": {
         "x": 65,
-        "y": 57
+        "y": 96
       },
       "rotation": 90,
       "mirrored": true,
@@ -497,11 +809,11 @@
       "labelMode": "text"
     },
     {
-      "id": "6a2bdf31-cf25-4e6b-b011-6608b1a1a730",
+      "id": "0eb420ea-d42b-4371-85ff-b9a1c748767c",
       "kind": "vac",
       "position": {
         "x": 77,
-        "y": 57
+        "y": 96
       },
       "rotation": 180,
       "mirrored": true,
@@ -510,11 +822,11 @@
       "labelMode": "text"
     },
     {
-      "id": "514a3a22-95e4-4a3a-aaf8-2e33850ba296",
+      "id": "81a8b108-4368-4a8a-8404-4364de5ea79c",
       "kind": "vac",
       "position": {
         "x": 89,
-        "y": 57
+        "y": 96
       },
       "rotation": 270,
       "mirrored": true,
@@ -523,11 +835,11 @@
       "labelMode": "text"
     },
     {
-      "id": "7dca08ce-40e4-4f5f-9201-fd9ccd154000",
+      "id": "372f3f12-04d0-4298-8339-4e3984e2333f",
       "kind": "current",
       "position": {
         "x": 5,
-        "y": 70
+        "y": 109
       },
       "rotation": 0,
       "mirrored": false,
@@ -536,11 +848,11 @@
       "labelMode": "text"
     },
     {
-      "id": "13fba063-3d73-4cef-b250-aa8020aa2e54",
+      "id": "a267b39c-15c7-4cb2-b841-93c34c70e534",
       "kind": "current",
       "position": {
         "x": 17,
-        "y": 70
+        "y": 109
       },
       "rotation": 90,
       "mirrored": false,
@@ -549,11 +861,11 @@
       "labelMode": "text"
     },
     {
-      "id": "166a54cc-9d61-4831-9c65-04ae45c95c3f",
+      "id": "1112e053-5903-4b6d-8bea-ff84a42d9102",
       "kind": "current",
       "position": {
         "x": 29,
-        "y": 70
+        "y": 109
       },
       "rotation": 180,
       "mirrored": false,
@@ -562,11 +874,11 @@
       "labelMode": "text"
     },
     {
-      "id": "a148ba83-faa8-4c57-abed-b646efc2a117",
+      "id": "5d8331aa-b533-440f-bfd5-a231b91e0f2d",
       "kind": "current",
       "position": {
         "x": 41,
-        "y": 70
+        "y": 109
       },
       "rotation": 270,
       "mirrored": false,
@@ -575,11 +887,11 @@
       "labelMode": "text"
     },
     {
-      "id": "4e356b90-3845-45b4-a01b-b6dd9cfef41c",
+      "id": "04d4316d-df4a-43ea-afc1-1a4038e59328",
       "kind": "current",
       "position": {
         "x": 53,
-        "y": 70
+        "y": 109
       },
       "rotation": 0,
       "mirrored": true,
@@ -588,11 +900,11 @@
       "labelMode": "text"
     },
     {
-      "id": "5585ece4-c648-41e3-811a-b0eb46fbf616",
+      "id": "14afa7f6-e762-46e1-bd02-4ece957f873c",
       "kind": "current",
       "position": {
         "x": 65,
-        "y": 70
+        "y": 109
       },
       "rotation": 90,
       "mirrored": true,
@@ -601,11 +913,11 @@
       "labelMode": "text"
     },
     {
-      "id": "9c69cf0d-a788-44c2-948e-12ba11a42e12",
+      "id": "beade5b6-96af-4c88-8684-c51bf1d8c3b3",
       "kind": "current",
       "position": {
         "x": 77,
-        "y": 70
+        "y": 109
       },
       "rotation": 180,
       "mirrored": true,
@@ -614,11 +926,11 @@
       "labelMode": "text"
     },
     {
-      "id": "2e985876-807d-496c-92fd-ec298a4b58d4",
+      "id": "3d63816e-72a1-49c8-bacf-1e77d429eb67",
       "kind": "current",
       "position": {
         "x": 89,
-        "y": 70
+        "y": 109
       },
       "rotation": 270,
       "mirrored": true,
@@ -627,11 +939,115 @@
       "labelMode": "text"
     },
     {
-      "id": "afd1148b-6004-457a-9d49-7629a199da6e",
+      "id": "61e3c43f-fa82-470d-ab8a-024e8c073639",
+      "kind": "battery",
+      "position": {
+        "x": 5,
+        "y": 122
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "BT1",
+      "value": "9 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "c75b511a-441b-45b3-a05e-ede6e459a76b",
+      "kind": "battery",
+      "position": {
+        "x": 17,
+        "y": 122
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "BT2",
+      "value": "9 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "34b9de73-8b25-430a-b74f-b9746c2c3b46",
+      "kind": "battery",
+      "position": {
+        "x": 29,
+        "y": 122
+      },
+      "rotation": 180,
+      "mirrored": false,
+      "reference": "BT3",
+      "value": "9 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "6fe0bf42-ecec-41ed-9648-af3d2b6d9f42",
+      "kind": "battery",
+      "position": {
+        "x": 41,
+        "y": 122
+      },
+      "rotation": 270,
+      "mirrored": false,
+      "reference": "BT4",
+      "value": "9 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "2125f1f9-00f2-472f-a1a4-afb6270a2d3f",
+      "kind": "battery",
+      "position": {
+        "x": 53,
+        "y": 122
+      },
+      "rotation": 0,
+      "mirrored": true,
+      "reference": "BT5",
+      "value": "9 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "b0fda2f7-b801-4b03-80d0-1dbbf4f82b2c",
+      "kind": "battery",
+      "position": {
+        "x": 65,
+        "y": 122
+      },
+      "rotation": 90,
+      "mirrored": true,
+      "reference": "BT6",
+      "value": "9 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "ba729bd4-c24e-4fe1-ae62-2e06f70e14db",
+      "kind": "battery",
+      "position": {
+        "x": 77,
+        "y": 122
+      },
+      "rotation": 180,
+      "mirrored": true,
+      "reference": "BT7",
+      "value": "9 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "850db5f1-c461-4a10-9b3f-446bf1013e6a",
+      "kind": "battery",
+      "position": {
+        "x": 89,
+        "y": 122
+      },
+      "rotation": 270,
+      "mirrored": true,
+      "reference": "BT8",
+      "value": "9 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "6919fa86-a750-4c97-873a-3ba20c2dc4a7",
       "kind": "ground",
       "position": {
         "x": 5,
-        "y": 83
+        "y": 135
       },
       "rotation": 0,
       "mirrored": false,
@@ -640,11 +1056,11 @@
       "labelMode": "text"
     },
     {
-      "id": "94f4efe8-be6f-4c14-aee6-d8d59d1b0e93",
+      "id": "3c548d4b-08b3-4ab4-813b-c2b3a8465229",
       "kind": "ground",
       "position": {
         "x": 17,
-        "y": 83
+        "y": 135
       },
       "rotation": 90,
       "mirrored": false,
@@ -653,11 +1069,11 @@
       "labelMode": "text"
     },
     {
-      "id": "315e034f-6782-4a07-809a-cdd8c49bcdb8",
+      "id": "6f28a67f-619f-448e-8d23-b2071bc7740a",
       "kind": "ground",
       "position": {
         "x": 29,
-        "y": 83
+        "y": 135
       },
       "rotation": 180,
       "mirrored": false,
@@ -666,11 +1082,11 @@
       "labelMode": "text"
     },
     {
-      "id": "8400d889-e3c3-4c8e-8401-77970f2c217d",
+      "id": "15e8def8-954c-4ac3-ac01-31f304ac3849",
       "kind": "ground",
       "position": {
         "x": 41,
-        "y": 83
+        "y": 135
       },
       "rotation": 270,
       "mirrored": false,
@@ -679,11 +1095,11 @@
       "labelMode": "text"
     },
     {
-      "id": "8f9e8ce3-648a-42b8-937c-97ac7f35c9af",
+      "id": "133fb868-b0eb-417f-b0fb-cedae2b0e476",
       "kind": "ground",
       "position": {
         "x": 53,
-        "y": 83
+        "y": 135
       },
       "rotation": 0,
       "mirrored": true,
@@ -692,11 +1108,11 @@
       "labelMode": "text"
     },
     {
-      "id": "743e0dec-ce27-419c-9ff3-7919c1c77959",
+      "id": "c6001f9b-bc50-4df6-abe6-088245c77cb1",
       "kind": "ground",
       "position": {
         "x": 65,
-        "y": 83
+        "y": 135
       },
       "rotation": 90,
       "mirrored": true,
@@ -705,11 +1121,11 @@
       "labelMode": "text"
     },
     {
-      "id": "c14ec09d-16c8-4f78-aca8-26c7bcb7c89a",
+      "id": "3d49d228-bfed-4bf6-ab74-016e21337c01",
       "kind": "ground",
       "position": {
         "x": 77,
-        "y": 83
+        "y": 135
       },
       "rotation": 180,
       "mirrored": true,
@@ -718,11 +1134,11 @@
       "labelMode": "text"
     },
     {
-      "id": "57765190-fed2-414a-9825-53b331f8da81",
+      "id": "9296206a-504a-4d52-8a54-f7f89539e74f",
       "kind": "ground",
       "position": {
         "x": 89,
-        "y": 83
+        "y": 135
       },
       "rotation": 270,
       "mirrored": true,
@@ -731,11 +1147,219 @@
       "labelMode": "text"
     },
     {
-      "id": "0a6715aa-e859-462a-b677-36909b81c2e3",
+      "id": "13f65701-70ad-4164-abc8-acf44af689ec",
+      "kind": "vcc",
+      "position": {
+        "x": 5,
+        "y": 148
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "",
+      "value": "+5 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "d66c2370-4290-4b02-91b4-7bc1c7fe0cb4",
+      "kind": "vcc",
+      "position": {
+        "x": 17,
+        "y": 148
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "",
+      "value": "+5 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "917fe5c9-b3c1-4411-83f8-e258ca4dc790",
+      "kind": "vcc",
+      "position": {
+        "x": 29,
+        "y": 148
+      },
+      "rotation": 180,
+      "mirrored": false,
+      "reference": "",
+      "value": "+5 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "179fabb5-e6b3-47ce-9e2f-6f3708d18299",
+      "kind": "vcc",
+      "position": {
+        "x": 41,
+        "y": 148
+      },
+      "rotation": 270,
+      "mirrored": false,
+      "reference": "",
+      "value": "+5 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "9a360c35-813c-4796-b491-075cd1ed6c16",
+      "kind": "vcc",
+      "position": {
+        "x": 53,
+        "y": 148
+      },
+      "rotation": 0,
+      "mirrored": true,
+      "reference": "",
+      "value": "+5 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "0f43658b-b43e-424b-ba4d-a4c80aceca18",
+      "kind": "vcc",
+      "position": {
+        "x": 65,
+        "y": 148
+      },
+      "rotation": 90,
+      "mirrored": true,
+      "reference": "",
+      "value": "+5 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "3b2cd458-5b7c-4a1d-b30b-c5e061d49c7f",
+      "kind": "vcc",
+      "position": {
+        "x": 77,
+        "y": 148
+      },
+      "rotation": 180,
+      "mirrored": true,
+      "reference": "",
+      "value": "+5 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "3fc13c22-b72d-4a88-8234-7b9f1e643f24",
+      "kind": "vcc",
+      "position": {
+        "x": 89,
+        "y": 148
+      },
+      "rotation": 270,
+      "mirrored": true,
+      "reference": "",
+      "value": "+5 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "422c3fab-dadf-4be7-8a30-e2966490a8bd",
+      "kind": "vee",
+      "position": {
+        "x": 5,
+        "y": 161
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "",
+      "value": "-5 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "1181778b-06e1-45fa-b915-3eea8a28275b",
+      "kind": "vee",
+      "position": {
+        "x": 17,
+        "y": 161
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "",
+      "value": "-5 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "7fc78f67-55a6-415c-bcbb-1efee1e69538",
+      "kind": "vee",
+      "position": {
+        "x": 29,
+        "y": 161
+      },
+      "rotation": 180,
+      "mirrored": false,
+      "reference": "",
+      "value": "-5 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "67bd8af1-105f-453b-aaa2-5932eaa5ccbd",
+      "kind": "vee",
+      "position": {
+        "x": 41,
+        "y": 161
+      },
+      "rotation": 270,
+      "mirrored": false,
+      "reference": "",
+      "value": "-5 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "6f160ffc-e572-404c-b878-d4f1511651e9",
+      "kind": "vee",
+      "position": {
+        "x": 53,
+        "y": 161
+      },
+      "rotation": 0,
+      "mirrored": true,
+      "reference": "",
+      "value": "-5 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "ce6a59d7-d30a-48ce-89ef-938590ac8acf",
+      "kind": "vee",
+      "position": {
+        "x": 65,
+        "y": 161
+      },
+      "rotation": 90,
+      "mirrored": true,
+      "reference": "",
+      "value": "-5 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "00aa12b9-9b9c-4b32-8742-a4ef403abe14",
+      "kind": "vee",
+      "position": {
+        "x": 77,
+        "y": 161
+      },
+      "rotation": 180,
+      "mirrored": true,
+      "reference": "",
+      "value": "-5 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "e5d46850-4d3b-4f02-91f2-1b210845bc37",
+      "kind": "vee",
+      "position": {
+        "x": 89,
+        "y": 161
+      },
+      "rotation": 270,
+      "mirrored": true,
+      "reference": "",
+      "value": "-5 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "40679b9e-0401-4d33-990b-cc2ed5e3fd9d",
       "kind": "diode",
       "position": {
         "x": 5,
-        "y": 96
+        "y": 174
       },
       "rotation": 0,
       "mirrored": false,
@@ -744,11 +1368,11 @@
       "labelMode": "text"
     },
     {
-      "id": "f9f9aec5-304f-40eb-b4fb-943f8790c5a3",
+      "id": "f918a385-7fa8-411a-b53f-47af0adde711",
       "kind": "diode",
       "position": {
         "x": 17,
-        "y": 96
+        "y": 174
       },
       "rotation": 90,
       "mirrored": false,
@@ -757,11 +1381,11 @@
       "labelMode": "text"
     },
     {
-      "id": "6396f59e-826b-4968-9621-625077634c4d",
+      "id": "fc416350-c2dd-4b61-b857-a86bdaa2564c",
       "kind": "diode",
       "position": {
         "x": 29,
-        "y": 96
+        "y": 174
       },
       "rotation": 180,
       "mirrored": false,
@@ -770,11 +1394,11 @@
       "labelMode": "text"
     },
     {
-      "id": "7c4b6fec-bf0c-4f18-9cbc-ca79b83355a2",
+      "id": "fd5a261e-8f92-4878-9c0d-13b7a054acf8",
       "kind": "diode",
       "position": {
         "x": 41,
-        "y": 96
+        "y": 174
       },
       "rotation": 270,
       "mirrored": false,
@@ -783,11 +1407,11 @@
       "labelMode": "text"
     },
     {
-      "id": "5ebf399b-3549-4feb-b672-116b97d2cc13",
+      "id": "cbcaa7c0-95f1-4b2f-84bc-001568125760",
       "kind": "diode",
       "position": {
         "x": 53,
-        "y": 96
+        "y": 174
       },
       "rotation": 0,
       "mirrored": true,
@@ -796,11 +1420,11 @@
       "labelMode": "text"
     },
     {
-      "id": "59a64e63-ec25-4dde-94ad-d40ba968a9c7",
+      "id": "06bd23b8-d294-4c2d-97b4-3731c7cb228d",
       "kind": "diode",
       "position": {
         "x": 65,
-        "y": 96
+        "y": 174
       },
       "rotation": 90,
       "mirrored": true,
@@ -809,11 +1433,11 @@
       "labelMode": "text"
     },
     {
-      "id": "4f4b6e1d-4c90-4349-81a9-8cc8d01f6fca",
+      "id": "33e49116-a4de-4959-af2b-952d3d0326d5",
       "kind": "diode",
       "position": {
         "x": 77,
-        "y": 96
+        "y": 174
       },
       "rotation": 180,
       "mirrored": true,
@@ -822,11 +1446,11 @@
       "labelMode": "text"
     },
     {
-      "id": "a934d3c9-d235-4c8a-a631-04a1db22b99f",
+      "id": "edbba96a-baa7-4869-abff-7d9ff9bf118b",
       "kind": "diode",
       "position": {
         "x": 89,
-        "y": 96
+        "y": 174
       },
       "rotation": 270,
       "mirrored": true,
@@ -835,11 +1459,11 @@
       "labelMode": "text"
     },
     {
-      "id": "e05661dd-c24a-43a4-be0d-c22aea5d3ee4",
+      "id": "73633d0e-7cc0-4556-9b22-722f5b9085eb",
       "kind": "zener",
       "position": {
         "x": 5,
-        "y": 109
+        "y": 187
       },
       "rotation": 0,
       "mirrored": false,
@@ -848,11 +1472,11 @@
       "labelMode": "text"
     },
     {
-      "id": "35ff2b2c-e1b3-4dfb-9fde-73d81cfe9e20",
+      "id": "958bd5a8-fa3f-4246-9699-f271e931bc87",
       "kind": "zener",
       "position": {
         "x": 17,
-        "y": 109
+        "y": 187
       },
       "rotation": 90,
       "mirrored": false,
@@ -861,11 +1485,11 @@
       "labelMode": "text"
     },
     {
-      "id": "2aa20ea0-caa1-4367-b978-018022c20827",
+      "id": "dcceb022-4371-4cab-94d7-85ed6eeef8ad",
       "kind": "zener",
       "position": {
         "x": 29,
-        "y": 109
+        "y": 187
       },
       "rotation": 180,
       "mirrored": false,
@@ -874,11 +1498,11 @@
       "labelMode": "text"
     },
     {
-      "id": "b9800f2e-a32c-4c2f-9f3b-b6ab4819642b",
+      "id": "836b2767-5fc7-4129-a551-a53d86e15809",
       "kind": "zener",
       "position": {
         "x": 41,
-        "y": 109
+        "y": 187
       },
       "rotation": 270,
       "mirrored": false,
@@ -887,11 +1511,11 @@
       "labelMode": "text"
     },
     {
-      "id": "514bf850-d5f0-4edb-b054-1863b7ab9ca6",
+      "id": "74fbcbbc-0409-4180-8050-4bc97f233230",
       "kind": "zener",
       "position": {
         "x": 53,
-        "y": 109
+        "y": 187
       },
       "rotation": 0,
       "mirrored": true,
@@ -900,11 +1524,11 @@
       "labelMode": "text"
     },
     {
-      "id": "0943b327-687d-41b4-a797-78c26fa2ffab",
+      "id": "58e42e34-c263-4bb5-a206-788d619525bc",
       "kind": "zener",
       "position": {
         "x": 65,
-        "y": 109
+        "y": 187
       },
       "rotation": 90,
       "mirrored": true,
@@ -913,11 +1537,11 @@
       "labelMode": "text"
     },
     {
-      "id": "1b7d90ce-18fc-4d75-8324-26981865a2d5",
+      "id": "477d86d0-230b-4d7e-bd4b-1a2ccfad4b01",
       "kind": "zener",
       "position": {
         "x": 77,
-        "y": 109
+        "y": 187
       },
       "rotation": 180,
       "mirrored": true,
@@ -926,11 +1550,11 @@
       "labelMode": "text"
     },
     {
-      "id": "991a111d-b8ff-4edf-9eee-2ce65c3e067f",
+      "id": "51bd69f6-9bc1-4db6-8ac3-bed644341079",
       "kind": "zener",
       "position": {
         "x": 89,
-        "y": 109
+        "y": 187
       },
       "rotation": 270,
       "mirrored": true,
@@ -939,11 +1563,11 @@
       "labelMode": "text"
     },
     {
-      "id": "c82fd90c-cf0b-42a0-afbd-372770657213",
-      "kind": "led",
+      "id": "652ee242-beb7-4577-9448-af7d0a04ec4f",
+      "kind": "schottky",
       "position": {
         "x": 5,
-        "y": 122
+        "y": 200
       },
       "rotation": 0,
       "mirrored": false,
@@ -952,11 +1576,11 @@
       "labelMode": "text"
     },
     {
-      "id": "3051a076-4051-46b3-99de-df2b0bf64e95",
-      "kind": "led",
+      "id": "34b28a04-8a2d-45c1-a27a-dce27629c81e",
+      "kind": "schottky",
       "position": {
         "x": 17,
-        "y": 122
+        "y": 200
       },
       "rotation": 90,
       "mirrored": false,
@@ -965,11 +1589,11 @@
       "labelMode": "text"
     },
     {
-      "id": "ce42ab03-1f90-4197-9b2f-b32708b3f793",
-      "kind": "led",
+      "id": "edb4d6ea-8944-4fd7-aede-7bc4887e9cfc",
+      "kind": "schottky",
       "position": {
         "x": 29,
-        "y": 122
+        "y": 200
       },
       "rotation": 180,
       "mirrored": false,
@@ -978,11 +1602,11 @@
       "labelMode": "text"
     },
     {
-      "id": "96d78ed5-2ea3-4c53-9e2b-62517d16e2e6",
-      "kind": "led",
+      "id": "62ecd5e3-196b-4d57-aa5e-89073583513d",
+      "kind": "schottky",
       "position": {
         "x": 41,
-        "y": 122
+        "y": 200
       },
       "rotation": 270,
       "mirrored": false,
@@ -991,11 +1615,11 @@
       "labelMode": "text"
     },
     {
-      "id": "c7476bb1-004c-4246-905f-973abbf88570",
-      "kind": "led",
+      "id": "5b05c16e-1d45-47cb-a8cc-bb8fb7e95676",
+      "kind": "schottky",
       "position": {
         "x": 53,
-        "y": 122
+        "y": 200
       },
       "rotation": 0,
       "mirrored": true,
@@ -1004,11 +1628,11 @@
       "labelMode": "text"
     },
     {
-      "id": "ccd1cba7-37ce-4513-a042-ca70a5f4404b",
-      "kind": "led",
+      "id": "8d5daa15-1673-40cb-b795-3414a04d23e8",
+      "kind": "schottky",
       "position": {
         "x": 65,
-        "y": 122
+        "y": 200
       },
       "rotation": 90,
       "mirrored": true,
@@ -1017,11 +1641,11 @@
       "labelMode": "text"
     },
     {
-      "id": "7bff0ec0-0e51-4eac-b0f6-31c2053ebde8",
-      "kind": "led",
+      "id": "f5c81702-d298-48da-a79b-561f694a6de6",
+      "kind": "schottky",
       "position": {
         "x": 77,
-        "y": 122
+        "y": 200
       },
       "rotation": 180,
       "mirrored": true,
@@ -1030,11 +1654,11 @@
       "labelMode": "text"
     },
     {
-      "id": "10f41dd1-2419-4f43-b9c3-4be89922da51",
-      "kind": "led",
+      "id": "b90dc7ba-497c-4d3c-b159-b9a3da11924d",
+      "kind": "schottky",
       "position": {
         "x": 89,
-        "y": 122
+        "y": 200
       },
       "rotation": 270,
       "mirrored": true,
@@ -1043,11 +1667,115 @@
       "labelMode": "text"
     },
     {
-      "id": "b6f8960c-23f8-4250-acb8-d3d09d2f0754",
+      "id": "c2d93f3b-28fa-48b6-8c45-1b31bbb6e61e",
+      "kind": "led",
+      "position": {
+        "x": 5,
+        "y": 213
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "D25",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "6f8b0019-b67e-4951-ba01-6c28f0bb4269",
+      "kind": "led",
+      "position": {
+        "x": 17,
+        "y": 213
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "D26",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "3ae0d749-00bb-40f4-9f8e-b64d14a0638e",
+      "kind": "led",
+      "position": {
+        "x": 29,
+        "y": 213
+      },
+      "rotation": 180,
+      "mirrored": false,
+      "reference": "D27",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "6a6584c3-f848-4ee0-8495-f21c1ec285ca",
+      "kind": "led",
+      "position": {
+        "x": 41,
+        "y": 213
+      },
+      "rotation": 270,
+      "mirrored": false,
+      "reference": "D28",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "c51833c8-2673-4146-9373-cc9614871f70",
+      "kind": "led",
+      "position": {
+        "x": 53,
+        "y": 213
+      },
+      "rotation": 0,
+      "mirrored": true,
+      "reference": "D29",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "71afcb51-a791-44c4-a271-2ad3f10937c8",
+      "kind": "led",
+      "position": {
+        "x": 65,
+        "y": 213
+      },
+      "rotation": 90,
+      "mirrored": true,
+      "reference": "D30",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "285a1c56-2270-405d-ba45-6a4bfd937166",
+      "kind": "led",
+      "position": {
+        "x": 77,
+        "y": 213
+      },
+      "rotation": 180,
+      "mirrored": true,
+      "reference": "D31",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "9ebe01d5-be4b-4f61-bc20-3e6215f28963",
+      "kind": "led",
+      "position": {
+        "x": 89,
+        "y": 213
+      },
+      "rotation": 270,
+      "mirrored": true,
+      "reference": "D32",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "da744624-e854-4c8f-b1e0-0ae25fed8e4f",
       "kind": "npn",
       "position": {
         "x": 5,
-        "y": 135
+        "y": 226
       },
       "rotation": 0,
       "mirrored": false,
@@ -1056,11 +1784,11 @@
       "labelMode": "text"
     },
     {
-      "id": "d1c90eee-cf13-4a5c-894a-7243619d6183",
+      "id": "7eea27dd-80eb-48a3-b8a1-af21f9665ffc",
       "kind": "npn",
       "position": {
         "x": 17,
-        "y": 135
+        "y": 226
       },
       "rotation": 90,
       "mirrored": false,
@@ -1069,11 +1797,11 @@
       "labelMode": "text"
     },
     {
-      "id": "32ffd003-6e99-4b19-80fe-66aec29869fd",
+      "id": "f8e8aa6d-6b05-4301-b092-4006016b9b38",
       "kind": "npn",
       "position": {
         "x": 29,
-        "y": 135
+        "y": 226
       },
       "rotation": 180,
       "mirrored": false,
@@ -1082,11 +1810,11 @@
       "labelMode": "text"
     },
     {
-      "id": "c71f7a9e-5c91-434b-9e48-b1d6b1d9fd35",
+      "id": "158a546c-eb19-4281-86c8-a809f793fb45",
       "kind": "npn",
       "position": {
         "x": 41,
-        "y": 135
+        "y": 226
       },
       "rotation": 270,
       "mirrored": false,
@@ -1095,11 +1823,11 @@
       "labelMode": "text"
     },
     {
-      "id": "7ddc161e-096d-482f-a0f3-a50b9ba9aae8",
+      "id": "ea6ff6d3-10d1-458f-a99a-438a29d08fe8",
       "kind": "npn",
       "position": {
         "x": 53,
-        "y": 135
+        "y": 226
       },
       "rotation": 0,
       "mirrored": true,
@@ -1108,11 +1836,11 @@
       "labelMode": "text"
     },
     {
-      "id": "343a99a5-dca7-4363-8d58-a87359c2736f",
+      "id": "170a3815-0978-4e1a-9f28-592f0b6ad2e3",
       "kind": "npn",
       "position": {
         "x": 65,
-        "y": 135
+        "y": 226
       },
       "rotation": 90,
       "mirrored": true,
@@ -1121,11 +1849,11 @@
       "labelMode": "text"
     },
     {
-      "id": "58dd2ae9-1c42-4502-be10-a44f4e50f4a9",
+      "id": "cabe74dd-bc41-49bc-8e74-a24d27f894db",
       "kind": "npn",
       "position": {
         "x": 77,
-        "y": 135
+        "y": 226
       },
       "rotation": 180,
       "mirrored": true,
@@ -1134,11 +1862,11 @@
       "labelMode": "text"
     },
     {
-      "id": "0222c622-caef-4c0f-a2ce-01494d410b8c",
+      "id": "943afee8-0f45-4a2c-a952-c25d28c505ec",
       "kind": "npn",
       "position": {
         "x": 89,
-        "y": 135
+        "y": 226
       },
       "rotation": 270,
       "mirrored": true,
@@ -1147,11 +1875,11 @@
       "labelMode": "text"
     },
     {
-      "id": "3c046f2f-41e3-4e0d-9d7d-e9c520611562",
+      "id": "e15d1b33-d4ac-441e-b1dd-d4a901657f3e",
       "kind": "pnp",
       "position": {
         "x": 5,
-        "y": 148
+        "y": 239
       },
       "rotation": 0,
       "mirrored": false,
@@ -1160,11 +1888,11 @@
       "labelMode": "text"
     },
     {
-      "id": "c199e3db-07c4-4cb3-839d-d91d73346dcc",
+      "id": "e192e710-9866-4882-b084-89fed32c8d3a",
       "kind": "pnp",
       "position": {
         "x": 17,
-        "y": 148
+        "y": 239
       },
       "rotation": 90,
       "mirrored": false,
@@ -1173,11 +1901,11 @@
       "labelMode": "text"
     },
     {
-      "id": "e54c03ab-7318-4319-8d59-201ac768d5c0",
+      "id": "b4f2ccbb-6db2-4491-b200-1c29fd2f7b44",
       "kind": "pnp",
       "position": {
         "x": 29,
-        "y": 148
+        "y": 239
       },
       "rotation": 180,
       "mirrored": false,
@@ -1186,11 +1914,11 @@
       "labelMode": "text"
     },
     {
-      "id": "4dcde131-9642-4b96-b5f9-ecacc92709f0",
+      "id": "21008f52-3320-42bb-a852-20267947ff39",
       "kind": "pnp",
       "position": {
         "x": 41,
-        "y": 148
+        "y": 239
       },
       "rotation": 270,
       "mirrored": false,
@@ -1199,11 +1927,11 @@
       "labelMode": "text"
     },
     {
-      "id": "d2f8dcf2-7228-427b-831a-53f7c990218b",
+      "id": "340d930f-8672-4a6f-a449-043db6b9ce94",
       "kind": "pnp",
       "position": {
         "x": 53,
-        "y": 148
+        "y": 239
       },
       "rotation": 0,
       "mirrored": true,
@@ -1212,11 +1940,11 @@
       "labelMode": "text"
     },
     {
-      "id": "e7714d27-4e3d-4397-bcd2-ddca8890e602",
+      "id": "2d161b15-835f-4592-b1ce-d4f2cd49accb",
       "kind": "pnp",
       "position": {
         "x": 65,
-        "y": 148
+        "y": 239
       },
       "rotation": 90,
       "mirrored": true,
@@ -1225,11 +1953,11 @@
       "labelMode": "text"
     },
     {
-      "id": "c4755efb-94f5-4128-b2a3-922d7c1f5d0a",
+      "id": "d84c8c94-0881-4f24-9c2c-88b71646392c",
       "kind": "pnp",
       "position": {
         "x": 77,
-        "y": 148
+        "y": 239
       },
       "rotation": 180,
       "mirrored": true,
@@ -1238,11 +1966,11 @@
       "labelMode": "text"
     },
     {
-      "id": "100c22a4-7c1a-4533-9897-9d4b20a6989f",
+      "id": "9d411886-e167-4aee-8dd6-9cd7d1826379",
       "kind": "pnp",
       "position": {
         "x": 89,
-        "y": 148
+        "y": 239
       },
       "rotation": 270,
       "mirrored": true,
@@ -1251,11 +1979,11 @@
       "labelMode": "text"
     },
     {
-      "id": "5d2568b1-5f51-4db1-b82c-e0f1db2a0eeb",
+      "id": "fc9bacbc-c558-4f15-86b7-bb94d4c661e6",
       "kind": "nmos",
       "position": {
         "x": 5,
-        "y": 161
+        "y": 252
       },
       "rotation": 0,
       "mirrored": false,
@@ -1264,11 +1992,11 @@
       "labelMode": "text"
     },
     {
-      "id": "411561d8-0c46-4630-8f88-456a3a50fb63",
+      "id": "a0a1a570-e2f2-4bc2-975a-ccff0145d7f9",
       "kind": "nmos",
       "position": {
         "x": 17,
-        "y": 161
+        "y": 252
       },
       "rotation": 90,
       "mirrored": false,
@@ -1277,11 +2005,11 @@
       "labelMode": "text"
     },
     {
-      "id": "d60b740f-720c-4d56-9529-3298ee9f0d8b",
+      "id": "9c920501-2476-45ff-b9df-c7278f447d04",
       "kind": "nmos",
       "position": {
         "x": 29,
-        "y": 161
+        "y": 252
       },
       "rotation": 180,
       "mirrored": false,
@@ -1290,11 +2018,11 @@
       "labelMode": "text"
     },
     {
-      "id": "d51da26c-abdc-4342-82bf-63a4a15740cd",
+      "id": "eb5f8596-5182-42c5-b743-10e2e16ba53a",
       "kind": "nmos",
       "position": {
         "x": 41,
-        "y": 161
+        "y": 252
       },
       "rotation": 270,
       "mirrored": false,
@@ -1303,11 +2031,11 @@
       "labelMode": "text"
     },
     {
-      "id": "ddb0361e-95b2-4eea-9076-b02350865b15",
+      "id": "f7211cb0-47ac-403a-b38b-663116c83fee",
       "kind": "nmos",
       "position": {
         "x": 53,
-        "y": 161
+        "y": 252
       },
       "rotation": 0,
       "mirrored": true,
@@ -1316,11 +2044,11 @@
       "labelMode": "text"
     },
     {
-      "id": "f34c6760-0f02-4ccf-9631-63ab3bef4467",
+      "id": "b24fdddc-47c8-48b7-9ea2-ce52439307fa",
       "kind": "nmos",
       "position": {
         "x": 65,
-        "y": 161
+        "y": 252
       },
       "rotation": 90,
       "mirrored": true,
@@ -1329,11 +2057,11 @@
       "labelMode": "text"
     },
     {
-      "id": "d542cc17-6758-4401-a5f0-f5b5bace93c8",
+      "id": "27fdd1d6-f3e0-44b4-a17b-655e8a1f624f",
       "kind": "nmos",
       "position": {
         "x": 77,
-        "y": 161
+        "y": 252
       },
       "rotation": 180,
       "mirrored": true,
@@ -1342,11 +2070,11 @@
       "labelMode": "text"
     },
     {
-      "id": "17f9b530-58c5-4c03-8b9b-cdf69b33ebe8",
+      "id": "1998ec4e-7135-484e-851b-7e0d388defd7",
       "kind": "nmos",
       "position": {
         "x": 89,
-        "y": 161
+        "y": 252
       },
       "rotation": 270,
       "mirrored": true,
@@ -1355,11 +2083,11 @@
       "labelMode": "text"
     },
     {
-      "id": "42d1a333-81db-460c-976f-e1d7b1f2fa08",
+      "id": "ca6b189c-46af-4440-831a-a0d371e9244c",
       "kind": "pmos",
       "position": {
         "x": 5,
-        "y": 174
+        "y": 265
       },
       "rotation": 0,
       "mirrored": false,
@@ -1368,11 +2096,11 @@
       "labelMode": "text"
     },
     {
-      "id": "387eb86e-d17a-4c3c-b537-62d365ec2c01",
+      "id": "a79aa2d0-dd6c-4a2d-a7d6-b8dba07b28c1",
       "kind": "pmos",
       "position": {
         "x": 17,
-        "y": 174
+        "y": 265
       },
       "rotation": 90,
       "mirrored": false,
@@ -1381,11 +2109,11 @@
       "labelMode": "text"
     },
     {
-      "id": "192a7d59-5ad4-4af0-9273-3266d688d8ce",
+      "id": "f319cacc-5e07-47a4-9aeb-1228c14c0456",
       "kind": "pmos",
       "position": {
         "x": 29,
-        "y": 174
+        "y": 265
       },
       "rotation": 180,
       "mirrored": false,
@@ -1394,11 +2122,11 @@
       "labelMode": "text"
     },
     {
-      "id": "4008fa9b-4981-44e0-8be3-b5424211e3d4",
+      "id": "e0caf7cf-8fc1-42f9-97ca-3e9a6aa33b50",
       "kind": "pmos",
       "position": {
         "x": 41,
-        "y": 174
+        "y": 265
       },
       "rotation": 270,
       "mirrored": false,
@@ -1407,11 +2135,11 @@
       "labelMode": "text"
     },
     {
-      "id": "dca4593e-32b0-4840-adbf-4150ee461f1a",
+      "id": "2aad1c65-5a65-4e2b-9970-d42e7d2d07f6",
       "kind": "pmos",
       "position": {
         "x": 53,
-        "y": 174
+        "y": 265
       },
       "rotation": 0,
       "mirrored": true,
@@ -1420,11 +2148,11 @@
       "labelMode": "text"
     },
     {
-      "id": "8ba8a8a5-f588-4da8-9cc0-1b1dd8be20b3",
+      "id": "c52bfebd-37c6-4430-b72c-0619916273e1",
       "kind": "pmos",
       "position": {
         "x": 65,
-        "y": 174
+        "y": 265
       },
       "rotation": 90,
       "mirrored": true,
@@ -1433,11 +2161,11 @@
       "labelMode": "text"
     },
     {
-      "id": "bba5a8d3-4cfd-472a-ae23-96e5da78b957",
+      "id": "63b6ed3c-5634-455f-a34a-17271335ee20",
       "kind": "pmos",
       "position": {
         "x": 77,
-        "y": 174
+        "y": 265
       },
       "rotation": 180,
       "mirrored": true,
@@ -1446,11 +2174,11 @@
       "labelMode": "text"
     },
     {
-      "id": "17533dd8-ffcf-45ab-b02c-8ed97244a0d8",
+      "id": "d53b1184-e599-4e94-9f95-ed8c7930bc10",
       "kind": "pmos",
       "position": {
         "x": 89,
-        "y": 174
+        "y": 265
       },
       "rotation": 270,
       "mirrored": true,
@@ -1459,11 +2187,219 @@
       "labelMode": "text"
     },
     {
-      "id": "aa3ccb59-0dd2-4dcd-9271-43eedea1094d",
+      "id": "4c53a58a-9260-4f26-a504-bfe18d3be9b9",
+      "kind": "switch",
+      "position": {
+        "x": 5,
+        "y": 278
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "S1",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "0f92aebd-df3a-4daa-822f-422d0d66b2f6",
+      "kind": "switch",
+      "position": {
+        "x": 17,
+        "y": 278
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "S2",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "b169bebf-fc54-4748-8bdf-c7ff1e7acc0b",
+      "kind": "switch",
+      "position": {
+        "x": 29,
+        "y": 278
+      },
+      "rotation": 180,
+      "mirrored": false,
+      "reference": "S3",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "8e519d91-70f9-4027-b411-a4337e755fe7",
+      "kind": "switch",
+      "position": {
+        "x": 41,
+        "y": 278
+      },
+      "rotation": 270,
+      "mirrored": false,
+      "reference": "S4",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "5bbf3af7-dc89-47d4-bcca-473b8ced8626",
+      "kind": "switch",
+      "position": {
+        "x": 53,
+        "y": 278
+      },
+      "rotation": 0,
+      "mirrored": true,
+      "reference": "S5",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "94ef2a97-0d91-497e-a86e-e4053f3c5826",
+      "kind": "switch",
+      "position": {
+        "x": 65,
+        "y": 278
+      },
+      "rotation": 90,
+      "mirrored": true,
+      "reference": "S6",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "7a71b9a4-741f-42c6-b069-43d2b1743b68",
+      "kind": "switch",
+      "position": {
+        "x": 77,
+        "y": 278
+      },
+      "rotation": 180,
+      "mirrored": true,
+      "reference": "S7",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "3416dfd7-60cd-4a93-875c-00ea135fc478",
+      "kind": "switch",
+      "position": {
+        "x": 89,
+        "y": 278
+      },
+      "rotation": 270,
+      "mirrored": true,
+      "reference": "S8",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "547bccfb-24f0-413c-b20b-8b78e9de2c9b",
+      "kind": "lamp",
+      "position": {
+        "x": 5,
+        "y": 291
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "LP1",
+      "value": "12 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "9c4396b3-0658-4568-8047-ae0e92724720",
+      "kind": "lamp",
+      "position": {
+        "x": 17,
+        "y": 291
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "LP2",
+      "value": "12 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "d000faea-c70b-4d8c-b6ad-0ceb89521367",
+      "kind": "lamp",
+      "position": {
+        "x": 29,
+        "y": 291
+      },
+      "rotation": 180,
+      "mirrored": false,
+      "reference": "LP3",
+      "value": "12 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "77571529-f1b8-4de0-b507-dffe59aee270",
+      "kind": "lamp",
+      "position": {
+        "x": 41,
+        "y": 291
+      },
+      "rotation": 270,
+      "mirrored": false,
+      "reference": "LP4",
+      "value": "12 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "51187db1-c17f-4171-89a8-030c103566f3",
+      "kind": "lamp",
+      "position": {
+        "x": 53,
+        "y": 291
+      },
+      "rotation": 0,
+      "mirrored": true,
+      "reference": "LP5",
+      "value": "12 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "1942c282-03a4-4d7b-ba77-e0501619a829",
+      "kind": "lamp",
+      "position": {
+        "x": 65,
+        "y": 291
+      },
+      "rotation": 90,
+      "mirrored": true,
+      "reference": "LP6",
+      "value": "12 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "802e87c7-df41-4763-a80f-e552dc3a91ae",
+      "kind": "lamp",
+      "position": {
+        "x": 77,
+        "y": 291
+      },
+      "rotation": 180,
+      "mirrored": true,
+      "reference": "LP7",
+      "value": "12 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "306bedf8-3e00-4c40-89ea-ea796169cf1a",
+      "kind": "lamp",
+      "position": {
+        "x": 89,
+        "y": 291
+      },
+      "rotation": 270,
+      "mirrored": true,
+      "reference": "LP8",
+      "value": "12 V",
+      "labelMode": "text"
+    },
+    {
+      "id": "ccf00cb4-1529-4351-bdd6-9bd4145643d5",
       "kind": "opamp",
       "position": {
         "x": 5,
-        "y": 187
+        "y": 304
       },
       "rotation": 0,
       "mirrored": false,
@@ -1472,11 +2408,11 @@
       "labelMode": "text"
     },
     {
-      "id": "6b3d1f0f-34bd-48be-8ccd-1ec0348d0953",
+      "id": "5e709cbd-c93c-48a2-85fe-29741175db58",
       "kind": "opamp",
       "position": {
         "x": 17,
-        "y": 187
+        "y": 304
       },
       "rotation": 90,
       "mirrored": false,
@@ -1485,11 +2421,11 @@
       "labelMode": "text"
     },
     {
-      "id": "037912d6-b78d-437d-a85e-c09fde907bab",
+      "id": "b14c3eae-5ff4-47a8-97c0-e1b7a9a56592",
       "kind": "opamp",
       "position": {
         "x": 29,
-        "y": 187
+        "y": 304
       },
       "rotation": 180,
       "mirrored": false,
@@ -1498,11 +2434,11 @@
       "labelMode": "text"
     },
     {
-      "id": "ffcf189d-b2d1-4048-bdce-0106937ed92c",
+      "id": "4dcbf560-1774-4163-a2ba-fb1a0db17897",
       "kind": "opamp",
       "position": {
         "x": 41,
-        "y": 187
+        "y": 304
       },
       "rotation": 270,
       "mirrored": false,
@@ -1511,11 +2447,11 @@
       "labelMode": "text"
     },
     {
-      "id": "98b7a8c2-849f-4386-8e2e-ee20fd430291",
+      "id": "0542afde-c764-4c0f-94ee-7ac344f4f918",
       "kind": "opamp",
       "position": {
         "x": 53,
-        "y": 187
+        "y": 304
       },
       "rotation": 0,
       "mirrored": true,
@@ -1524,11 +2460,11 @@
       "labelMode": "text"
     },
     {
-      "id": "9a726c36-8e97-4f7f-b71d-9deaf6840bd4",
+      "id": "012f705b-bc43-457c-8716-3cce9b72dd63",
       "kind": "opamp",
       "position": {
         "x": 65,
-        "y": 187
+        "y": 304
       },
       "rotation": 90,
       "mirrored": true,
@@ -1537,11 +2473,11 @@
       "labelMode": "text"
     },
     {
-      "id": "bd563160-61c1-4f68-a2a2-ed4763c31884",
+      "id": "0a422f7c-13f4-4378-9b37-06eeb04b52dd",
       "kind": "opamp",
       "position": {
         "x": 77,
-        "y": 187
+        "y": 304
       },
       "rotation": 180,
       "mirrored": true,
@@ -1550,16 +2486,120 @@
       "labelMode": "text"
     },
     {
-      "id": "d031ee8d-c6dc-4d93-9bfe-c9cc9934f862",
+      "id": "cce8fd58-79d2-491e-8a77-82a42b7c69f8",
       "kind": "opamp",
       "position": {
         "x": 89,
-        "y": 187
+        "y": 304
       },
       "rotation": 270,
       "mirrored": true,
       "reference": "U8",
       "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "0784d5b9-21f6-4f38-b682-a2f99ee79867",
+      "kind": "ic8",
+      "position": {
+        "x": 5,
+        "y": 317
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "U9",
+      "value": "NE555",
+      "labelMode": "text"
+    },
+    {
+      "id": "e9761662-5a23-4b1b-8099-4b6c69b487db",
+      "kind": "ic8",
+      "position": {
+        "x": 17,
+        "y": 317
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "U10",
+      "value": "NE555",
+      "labelMode": "text"
+    },
+    {
+      "id": "95808740-e5b5-4855-9356-3b525e5c3eb5",
+      "kind": "ic8",
+      "position": {
+        "x": 29,
+        "y": 317
+      },
+      "rotation": 180,
+      "mirrored": false,
+      "reference": "U11",
+      "value": "NE555",
+      "labelMode": "text"
+    },
+    {
+      "id": "b09dcbe1-18d8-4b16-a832-e38edbb98380",
+      "kind": "ic8",
+      "position": {
+        "x": 41,
+        "y": 317
+      },
+      "rotation": 270,
+      "mirrored": false,
+      "reference": "U12",
+      "value": "NE555",
+      "labelMode": "text"
+    },
+    {
+      "id": "0ac793b9-07c9-45d9-9cdf-f26bfe81798a",
+      "kind": "ic8",
+      "position": {
+        "x": 53,
+        "y": 317
+      },
+      "rotation": 0,
+      "mirrored": true,
+      "reference": "U13",
+      "value": "NE555",
+      "labelMode": "text"
+    },
+    {
+      "id": "cb656510-925e-4a08-831f-7f280da2ac12",
+      "kind": "ic8",
+      "position": {
+        "x": 65,
+        "y": 317
+      },
+      "rotation": 90,
+      "mirrored": true,
+      "reference": "U14",
+      "value": "NE555",
+      "labelMode": "text"
+    },
+    {
+      "id": "0558a9eb-b450-42e8-ae45-f80dc3996ace",
+      "kind": "ic8",
+      "position": {
+        "x": 77,
+        "y": 317
+      },
+      "rotation": 180,
+      "mirrored": true,
+      "reference": "U15",
+      "value": "NE555",
+      "labelMode": "text"
+    },
+    {
+      "id": "a439e7fc-325b-459c-8d85-60d48fd606d7",
+      "kind": "ic8",
+      "position": {
+        "x": 89,
+        "y": 317
+      },
+      "rotation": 270,
+      "mirrored": true,
+      "reference": "U16",
+      "value": "NE555",
       "labelMode": "text"
     }
   ],

@@ -79,16 +79,12 @@ export function transistorExample(): Circuit {
   b.wire([13, 13], [15, 13]);
   b.wire([20, 8], [20, 10]);
   b.wire([20, 16], [20, 19]);
+  const vcc = b.add("vcc", 20, 0, 0, "$V_{CC}$");
+  vcc.labelMode = "latex";
   b.wire([20, 2], [20, 0]);
   b.wire([7, 13], [3, 13]);
   b.wire([20, 10], [27, 10]);
   b.doc.annotations = [
-    {
-      id: "bjt-vcc",
-      position: { x: 21, y: 0 },
-      text: "VCC",
-      labelMode: "text",
-    },
     {
       id: "bjt-in",
       position: { x: 1, y: 12 },
@@ -146,6 +142,31 @@ export function opampExample(): Circuit {
   ];
   return b.doc;
 }
+export function rectifierExample(): Circuit {
+  const b = builder("Full-wave rectifier");
+  b.add("vac", 4, 11, 90, "120 V").labelPosition = "left";
+  b.add("transformer", 12, 11);
+  // Two diode legs; each midpoint takes one end of the secondary.
+  for (const x of [20, 44]) {
+    b.add("diode", x, 4, 270);
+    b.add("diode", x, 12, 270);
+    b.wire([x, 7], [x, 9]);
+  }
+  b.add("capacitor", 26, 8, 90, "470 µF");
+  b.add("resistor", 35, 8, 90, "1 kΩ");
+  b.wire([4, 8], [9, 8]);
+  b.wire([4, 14], [9, 14]);
+  b.wire([15, 8], [20, 8]);
+  b.wire([15, 14], [17, 14], [17, 18], [50, 18], [50, 8], [44, 8]);
+  // Output rails: cathodes on top, anodes below, with the load between.
+  b.wire([20, 1], [44, 1]);
+  b.wire([20, 15], [44, 15]);
+  for (const x of [26, 35]) {
+    b.wire([x, 1], [x, 5]);
+    b.wire([x, 11], [x, 15]);
+  }
+  return b.doc;
+}
 export const examples = [
   {
     name: "RC low-pass filter",
@@ -166,5 +187,10 @@ export const examples = [
     name: "Inverting amplifier",
     description: "An op-amp with negative feedback",
     build: opampExample,
+  },
+  {
+    name: "Full-wave rectifier",
+    description: "A transformer, diode bridge, and smoothing capacitor",
+    build: rectifierExample,
   },
 ];

@@ -5,6 +5,7 @@ import {
   connectionDots,
   deleteSelection,
   emptyCircuit,
+  flowLayout,
   makeComponent,
   moveComponent,
   orthogonal,
@@ -205,6 +206,38 @@ describe("history and file validation", () => {
   });
 });
 describe("CircuiTikZ exporter", () => {
+  it("states voltage and current directions and sides explicitly", () => {
+    const doc = emptyCircuit();
+    const r = makeComponent(doc, "resistor", { x: 8, y: 8 });
+    r.voltageLabel = "v";
+    r.currentLabel = "i";
+    doc.components.push(r);
+    // Label above, so the voltage goes below (right of a left-to-right path).
+    expect(exportLatex(doc)).toContain("to[R, v_<={v}, i^>={i}, name=R1]");
+    r.voltageReversed = true;
+    r.currentReversed = true;
+    expect(exportLatex(doc)).toContain("to[R, v_>={v}, i<^={i}, name=R1]");
+    // A label placed below moves the voltage above.
+    r.labelPosition = "below";
+    expect(exportLatex(doc)).toContain("to[R, v^>={v}, i<_={i}, name=R1]");
+  });
+  it("puts a battery's + on its long plate, and a pot's voltage away from the wiper", () => {
+    const doc = emptyCircuit();
+    const bt = makeComponent(doc, "battery", { x: 8, y: 8 });
+    expect(flowLayout(bt).plusAtStart).toBe(false);
+    bt.voltageReversed = true;
+    expect(flowLayout(bt).plusAtStart).toBe(true);
+    const pot = makeComponent(doc, "pot", { x: 8, y: 8 });
+    for (const rotation of [0, 90, 180, 270])
+      for (const mirrored of [false, true]) {
+        Object.assign(pot, { rotation, mirrored });
+        const flow = flowLayout(pot);
+        expect(flow.voltageSide).toBe(1);
+        expect(flow.currentSide).toBe(-1);
+        // A mirrored pot runs b to a; + stays on terminal a.
+        expect(flow.plusAtStart).toBe(!mirrored);
+      }
+  });
   it("escapes plain labels while preserving explicit LaTeX source", () => {
     expect(escapeLatex("R_1 & 10 Ω")).toBe(
       "R\\_1 \\& 10 \\ensuremath{\\Omega}",
@@ -230,9 +263,18 @@ describe("CircuiTikZ exporter", () => {
           expect(code).toContain("\\usepackage{circuitikz}");
           expect(code).toContain(registry[kind].tikz);
           expect(code).not.toMatch(/NaN|undefined/);
-          if (registry[kind].node && kind !== "ground")
-            for (const t of registry[kind].terminals)
-              expect(code).toContain(`${c.reference}.${t.anchor}`);
+          // Every pin without a path end or a rail anchor gets an adapter.
+          const def = registry[kind];
+          const adapted = def.node
+            ? def.rail || def.windings
+              ? []
+              : def.terminals
+            : def.terminals.slice(2);
+          // Windings run between their pins' grid points instead.
+          for (const t of def.windings ? def.terminals : [])
+            expect(code).toContain(coordinate(terminalPoint(c, t.id)));
+          for (const t of adapted)
+            expect(code).toContain(`${c.reference}.${t.anchor}`);
         }
     },
   );

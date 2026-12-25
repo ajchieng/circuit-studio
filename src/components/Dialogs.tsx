@@ -62,7 +62,8 @@ export function Dialog({
         {dialog === "examples" ? (
           <>
             <p className="modal-intro">
-              Four editable circuits to explore the tools and LaTeX export.
+              {examples.length} editable circuits to explore the tools and LaTeX
+              export.
             </p>
             <div className="example-list">
               {examples.map((ex) => (
