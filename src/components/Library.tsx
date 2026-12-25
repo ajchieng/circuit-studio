@@ -5,7 +5,14 @@ import { native } from "../platform";
 import { SymbolPreview } from "./Symbol";
 
 const kinds = Object.keys(registry) as Kind[];
-const groups = ["Passives", "Sources", "Semiconductors", "Amplifiers"];
+const groups = [
+  "Passives",
+  "Sources",
+  "Semiconductors",
+  "Switches & indicators",
+  "Amplifiers",
+  "ICs",
+];
 
 export function Library({
   placing,

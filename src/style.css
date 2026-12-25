@@ -441,6 +441,26 @@ button svg {
 .component-value {
   font-weight: 400;
 }
+.pin-numbers {
+  font-size: 9px;
+  fill: currentColor;
+  pointer-events: none;
+}
+.flow-labels {
+  pointer-events: none;
+}
+.flow-sign {
+  font-size: 14px;
+  fill: currentColor;
+}
+.flow-mark {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+.flow-arrow {
+  fill: currentColor;
+}
 .math-error {
   text-decoration: underline wavy #c0392b;
   text-decoration-thickness: 1px;
@@ -656,6 +676,15 @@ button svg {
   font-weight: 400;
   color: #28374e;
   resize: vertical;
+}
+.flow-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.flow-field input {
+  flex: 1;
+  min-width: 0;
 }
 .properties-form input:hover,
 .properties-form select:hover {

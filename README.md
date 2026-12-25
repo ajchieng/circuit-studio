@@ -27,6 +27,9 @@ Choose **Examples** to open an editable circuit, or start with the blank canvas.
 6. Click **Export LaTeX**. Copy a snippet into an existing document, or save a full `.tex` document and compile it in Overleaf or a local LaTeX editor. Exported parts are named after their references (`R1`, `Q1`) when a reference is unique and contains only letters and digits, so your own TikZ code can use anchors such as `(Q1.B)`. Other parts are named `c1`, `c2`, and so on.
 7. To work with several items, Shift-click them or drag a box on empty canvas; items fully inside the box are selected, and **Command + A** selects everything. Drag any selected item, or press the arrow keys, to move them together; wires to parts outside the selection stay attached. **Command + C**, **X**, and **V** copy, cut, and paste, and **Command + D** duplicates. Wires between copied parts come along.
 8. Choose **American** or **European** symbols in the Document panel or the status bar. The choice is saved with the project and used in the export.
+9. To mark a voltage or current on a two-terminal part, fill in its **Voltage label** or **Current label**. The canvas draws + and − (an arrow in European style) or a current arrow, as CircuiTikZ will. By default + is at the part's first terminal (a battery's long plate) and current flows from the first terminal to the second; the button beside each field reverses it. The voltage label goes on the side away from the part's own label.
+
+The library has 25 parts in six groups: passives (including a potentiometer, transformer, and fuse), sources and supply rails, semiconductors, switches and indicators, amplifiers, and an 8-pin IC. A potentiometer's wiper is a third pin; an IC shows its pin numbers, as CircuiTikZ prints them.
 
 The canvas is a schematic preview. CircuiTikZ controls final symbol proportions and typography; named pin adapters connect its native symbols to the editor's grid. Labels stay upright when components rotate. You can choose a different label position if a wire or neighboring component overlaps one.
 
@@ -34,7 +37,7 @@ The canvas is a schematic preview. CircuiTikZ controls final symbol proportions 
 
 Place a two-terminal component on an existing straight wire, or drag an unconnected component onto it. Use **R** to align it with the wire; orientation and polarity are never changed automatically. Two blue rings show the terminal connections, and the preview removes the wire between them. Click or release to insert. **Escape** cancels, and one **Undo** restores the original component and wire.
 
-This works with resistors, capacitors, inductors, voltage/current sources, and diodes. Both terminals must fit inside one straight segment with wire left on each side. A junction, another terminal, a bend/end inside the gap, or overlapping wires blocks insertion with an explanation. An independent crossing stays separate. Connected components retain their existing attachments when moved. Deleting an inserted component leaves two free wire ends.
+This works with every two-terminal part: resistors, capacitors, inductors, fuses, sources, batteries, diodes, switches, and lamps. Both terminals must fit inside one straight segment with wire left on each side. A junction, another terminal, a bend/end inside the gap, or overlapping wires blocks insertion with an explanation. An independent crossing stays separate. Connected components retain their existing attachments when moved. Deleting an inserted component leaves two free wire ends.
 
 ## Shortcuts
 
@@ -62,7 +65,8 @@ This works with resistors, capacitors, inductors, voltage/current sources, and d
 
 - Editable projects use **`.ctikz.json`**, schema version 1. Geometry uses grid units with positive Y downward; exports map each unit to 0.3 cm and invert Y.
 - An optional `symbolStyle` of `"european"` selects European symbols; when it is absent, symbols are American.
-- Components have stable IDs, kind, position, quarter-turn rotation, mirror state, reference, value, label mode, and optional label position.
+- Components have stable IDs, kind, position, quarter-turn rotation, mirror state, reference, value, label mode, and optional label position. Two-terminal parts may also have `voltageLabel` and `currentLabel`, each with an optional `voltageReversed` or `currentReversed` flag.
+- Circuit Studio 1.1 rejects files that use parts added later, such as the potentiometer or IC. It opens files with voltage or current labels but neither shows nor exports them.
 - A wire stores two endpoints and intermediate bends. Endpoints reference a named component terminal, an explicit junction, or a free coordinate. Pan/zoom and undo history are session state, not document content.
 - Invalid files, unsupported schemas/components, duplicate IDs, and dangling references are rejected before replacing the active drawing. Files are limited to 5 MB.
 - Typing into a field undoes as one step; the next field, a blur, or a canvas edit starts a new step. Undo keeps the selection while the selected item still exists.
@@ -101,7 +105,7 @@ Tauri normally places the app under `src-tauri/target/release/bundle/macos/`. A 
 
 ## LaTeX verification
 
-The examples and all 120 combinations of component type, rotation, and mirroring were compiled using Tectonic 0.17.0. A separate RC circuit was drawn through the interface, saved, reopened, and exported for compilation. The application does not bundle Tectonic or a TeX distribution.
+The examples, all 200 combinations of component type, rotation, and mirroring in both symbol styles, and sheets of voltage and current labels in every orientation compile with Tectonic 0.17.0; CI compiles them again on every change. A separate RC circuit was drawn through the interface, saved, reopened, and exported for compilation. The application does not bundle Tectonic or a TeX distribution.
 
 To reproduce with an installed Tectonic compiler:
 
@@ -111,7 +115,11 @@ tectonic examples/rc-filter.tex --outdir examples
 tectonic examples/led-limiter.tex --outdir examples
 tectonic examples/transistor-amplifier.tex --outdir examples
 tectonic examples/opamp-feedback.tex --outdir examples
+tectonic examples/full-wave-rectifier.tex --outdir examples
 tectonic examples/all-components.tex --outdir examples
+tectonic examples/all-components-european.tex --outdir examples
+tectonic examples/flow-labels.tex --outdir examples
+tectonic examples/flow-labels-european.tex --outdir examples
 tectonic examples/wire-insertion.tex --outdir examples
 ```
 
@@ -125,7 +133,7 @@ Full documents require `standalone`, `fontenc`, and `circuitikz`. Snippets requi
 - `src-tauri/`: desktop shell, native plugins, capabilities, and packaging configuration.
 - `scripts/`: sample generation and end-to-end workflow tests.
 
-Version 1 supports the 15 components in the library. It does not include simulation, automatic obstacle routing, LTspice `.asc` import, LaTeX import, a compiled preview, digital logic, or cloud storage. Intel and Windows packages have not been built or validated.
+Version 1 supports the 25 components in the library. It does not include simulation, automatic obstacle routing, LTspice `.asc` import, LaTeX import, a compiled preview, digital logic, or cloud storage. Intel and Windows packages have not been built or validated.
 
 ## License
 

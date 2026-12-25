@@ -1,4 +1,5 @@
 import {
+  ArrowLeftRight,
   ArrowUpRight,
   Copy,
   FlipHorizontal2,
@@ -184,6 +185,24 @@ export function Inspector({
                   <option value="right">Right</option>
                 </select>
               </label>
+              {!registry[component.kind].node && (
+                <>
+                  <FlowField
+                    doc={doc}
+                    component={component}
+                    flow="voltage"
+                    onCommit={onCommit}
+                    onEndEdit={onEndEdit}
+                  />
+                  <FlowField
+                    doc={doc}
+                    component={component}
+                    flow="current"
+                    onCommit={onCommit}
+                    onEndEdit={onEndEdit}
+                  />
+                </>
+              )}
               <div className="position-fields">
                 {(["x", "y"] as const).map((axis) => (
                   <label key={axis}>
@@ -422,5 +441,70 @@ function MultipleSelection({
         </button>
       </div>
     </>
+  );
+}
+
+/** A voltage or current label for a two-terminal part, with its direction. */
+function FlowField({
+  doc,
+  component: c,
+  flow,
+  onCommit,
+  onEndEdit,
+}: {
+  doc: Circuit;
+  component: Component;
+  flow: "voltage" | "current";
+  onCommit: (doc: Circuit, group?: string) => void;
+  onEndEdit: () => void;
+}) {
+  const voltage = flow === "voltage";
+  const text = (voltage ? c.voltageLabel : c.currentLabel) ?? "";
+  const reversed = !!(voltage ? c.voltageReversed : c.currentReversed);
+  const name = voltage ? "Voltage" : "Current";
+  const example =
+    c.labelMode === "latex"
+      ? voltage
+        ? "$v_1$"
+        : "$i_1$"
+      : voltage
+        ? "v1"
+        : "i1";
+  return (
+    <label>
+      {name} label
+      <div className="flow-field">
+        <input
+          aria-label={`${name} label`}
+          value={text}
+          placeholder={`e.g. ${example}`}
+          onBlur={onEndEdit}
+          onChange={(e) =>
+            onCommit(
+              updateComponent(doc, c.id, {
+                [voltage ? "voltageLabel" : "currentLabel"]:
+                  e.target.value || undefined,
+              }),
+              `${c.id}:${flow}`,
+            )
+          }
+        />
+        <IconButton
+          title={`Reverse ${flow} direction`}
+          active={reversed}
+          disabled={!text}
+          onClick={() =>
+            onCommit(
+              updateComponent(doc, c.id, {
+                [voltage ? "voltageReversed" : "currentReversed"]:
+                  !reversed || undefined,
+              }),
+            )
+          }
+        >
+          <ArrowLeftRight />
+        </IconButton>
+      </div>
+    </label>
   );
 }

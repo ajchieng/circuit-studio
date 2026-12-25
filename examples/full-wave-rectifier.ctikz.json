@@ -1,0 +1,409 @@
+{
+  "version": 1,
+  "title": "Full-wave rectifier",
+  "components": [
+    {
+      "id": "657f77f6-5d5e-4327-b9b8-783d0ac45c02",
+      "kind": "vac",
+      "position": {
+        "x": 4,
+        "y": 11
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "V1",
+      "value": "120 V",
+      "labelMode": "text",
+      "labelPosition": "left"
+    },
+    {
+      "id": "4c916fc5-dfb6-43f7-b9ad-837fd27ad687",
+      "kind": "transformer",
+      "position": {
+        "x": 12,
+        "y": 11
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "T1",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "d9de8161-c092-4ac9-890c-cbb2afbf746a",
+      "kind": "diode",
+      "position": {
+        "x": 20,
+        "y": 4
+      },
+      "rotation": 270,
+      "mirrored": false,
+      "reference": "D1",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "47c39bb3-67c3-408b-836a-d41020521f25",
+      "kind": "diode",
+      "position": {
+        "x": 20,
+        "y": 12
+      },
+      "rotation": 270,
+      "mirrored": false,
+      "reference": "D2",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "8a099582-b06b-4c5d-96b5-390f51852db0",
+      "kind": "diode",
+      "position": {
+        "x": 44,
+        "y": 4
+      },
+      "rotation": 270,
+      "mirrored": false,
+      "reference": "D3",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "16756aa6-cb50-4c30-9e98-ccdd8df7b961",
+      "kind": "diode",
+      "position": {
+        "x": 44,
+        "y": 12
+      },
+      "rotation": 270,
+      "mirrored": false,
+      "reference": "D4",
+      "value": "",
+      "labelMode": "text"
+    },
+    {
+      "id": "8f5003e4-74a4-4947-998f-e94ed017944b",
+      "kind": "capacitor",
+      "position": {
+        "x": 26,
+        "y": 8
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "C1",
+      "value": "470 µF",
+      "labelMode": "text"
+    },
+    {
+      "id": "88996127-b8de-4a79-b60f-df52922c91ca",
+      "kind": "resistor",
+      "position": {
+        "x": 35,
+        "y": 8
+      },
+      "rotation": 90,
+      "mirrored": false,
+      "reference": "R1",
+      "value": "1 kΩ",
+      "labelMode": "text"
+    }
+  ],
+  "wires": [
+    {
+      "id": "6ef835e3-04e3-4576-9fe0-98ea75251b4c",
+      "start": {
+        "type": "terminal",
+        "componentId": "d9de8161-c092-4ac9-890c-cbb2afbf746a",
+        "terminal": "a"
+      },
+      "end": {
+        "type": "junction",
+        "junctionId": "fab0196a-1f09-4145-98ef-3f91aee8bc6c"
+      },
+      "bends": []
+    },
+    {
+      "id": "7aae5564-98a4-41a9-8518-5da7f67b82ed",
+      "start": {
+        "type": "junction",
+        "junctionId": "fab0196a-1f09-4145-98ef-3f91aee8bc6c"
+      },
+      "end": {
+        "type": "terminal",
+        "componentId": "47c39bb3-67c3-408b-836a-d41020521f25",
+        "terminal": "b"
+      },
+      "bends": []
+    },
+    {
+      "id": "fb45db94-38a0-4662-ab11-1ce8467d53fd",
+      "start": {
+        "type": "terminal",
+        "componentId": "8a099582-b06b-4c5d-96b5-390f51852db0",
+        "terminal": "a"
+      },
+      "end": {
+        "type": "junction",
+        "junctionId": "e90ff797-3a99-46d1-93e4-1dc1476288c0"
+      },
+      "bends": []
+    },
+    {
+      "id": "815b4335-c06d-4375-a45b-274c7ef31bbf",
+      "start": {
+        "type": "junction",
+        "junctionId": "e90ff797-3a99-46d1-93e4-1dc1476288c0"
+      },
+      "end": {
+        "type": "terminal",
+        "componentId": "16756aa6-cb50-4c30-9e98-ccdd8df7b961",
+        "terminal": "b"
+      },
+      "bends": []
+    },
+    {
+      "id": "89ef6c28-96dc-454e-824d-dcf1fb4d0a5e",
+      "start": {
+        "type": "terminal",
+        "componentId": "657f77f6-5d5e-4327-b9b8-783d0ac45c02",
+        "terminal": "a"
+      },
+      "end": {
+        "type": "terminal",
+        "componentId": "4c916fc5-dfb6-43f7-b9ad-837fd27ad687",
+        "terminal": "A1"
+      },
+      "bends": []
+    },
+    {
+      "id": "947931b5-0294-4b9c-8ccd-612fc0279c8e",
+      "start": {
+        "type": "terminal",
+        "componentId": "657f77f6-5d5e-4327-b9b8-783d0ac45c02",
+        "terminal": "b"
+      },
+      "end": {
+        "type": "terminal",
+        "componentId": "4c916fc5-dfb6-43f7-b9ad-837fd27ad687",
+        "terminal": "A2"
+      },
+      "bends": []
+    },
+    {
+      "id": "4b29051c-3c0b-41b0-8978-7c7f5c185b8e",
+      "start": {
+        "type": "terminal",
+        "componentId": "4c916fc5-dfb6-43f7-b9ad-837fd27ad687",
+        "terminal": "B1"
+      },
+      "end": {
+        "type": "junction",
+        "junctionId": "fab0196a-1f09-4145-98ef-3f91aee8bc6c"
+      },
+      "bends": []
+    },
+    {
+      "id": "2067bc68-0e06-4820-ad74-30a9319d7cb6",
+      "start": {
+        "type": "terminal",
+        "componentId": "4c916fc5-dfb6-43f7-b9ad-837fd27ad687",
+        "terminal": "B2"
+      },
+      "end": {
+        "type": "junction",
+        "junctionId": "e90ff797-3a99-46d1-93e4-1dc1476288c0"
+      },
+      "bends": [
+        {
+          "x": 17,
+          "y": 14
+        },
+        {
+          "x": 17,
+          "y": 18
+        },
+        {
+          "x": 50,
+          "y": 18
+        },
+        {
+          "x": 50,
+          "y": 8
+        }
+      ]
+    },
+    {
+      "id": "974e50a4-8462-4fb5-b419-a8a2d632a240",
+      "start": {
+        "type": "terminal",
+        "componentId": "d9de8161-c092-4ac9-890c-cbb2afbf746a",
+        "terminal": "b"
+      },
+      "end": {
+        "type": "junction",
+        "junctionId": "d8429296-363b-4527-ac48-22216e1dce44"
+      },
+      "bends": []
+    },
+    {
+      "id": "18bb0681-57fe-4b19-961e-8db1c0118204",
+      "start": {
+        "type": "junction",
+        "junctionId": "d8429296-363b-4527-ac48-22216e1dce44"
+      },
+      "end": {
+        "type": "junction",
+        "junctionId": "b67333c6-fb01-4340-987f-628b0f61f887"
+      },
+      "bends": []
+    },
+    {
+      "id": "de3c13f0-d967-4d33-9f7a-185694a0c1ab",
+      "start": {
+        "type": "junction",
+        "junctionId": "b67333c6-fb01-4340-987f-628b0f61f887"
+      },
+      "end": {
+        "type": "terminal",
+        "componentId": "8a099582-b06b-4c5d-96b5-390f51852db0",
+        "terminal": "b"
+      },
+      "bends": []
+    },
+    {
+      "id": "582da035-0d09-4e82-ae25-24c1b69388b4",
+      "start": {
+        "type": "terminal",
+        "componentId": "47c39bb3-67c3-408b-836a-d41020521f25",
+        "terminal": "a"
+      },
+      "end": {
+        "type": "junction",
+        "junctionId": "09d56f95-6446-4e93-880d-ce958c411b77"
+      },
+      "bends": []
+    },
+    {
+      "id": "570c9d3f-2a64-402a-9772-5621bbc68bdd",
+      "start": {
+        "type": "junction",
+        "junctionId": "09d56f95-6446-4e93-880d-ce958c411b77"
+      },
+      "end": {
+        "type": "junction",
+        "junctionId": "05d78700-4385-44ba-9fbe-3db29d53082b"
+      },
+      "bends": []
+    },
+    {
+      "id": "fb5d99f6-0939-4e82-a927-6e2392247dd3",
+      "start": {
+        "type": "junction",
+        "junctionId": "05d78700-4385-44ba-9fbe-3db29d53082b"
+      },
+      "end": {
+        "type": "terminal",
+        "componentId": "16756aa6-cb50-4c30-9e98-ccdd8df7b961",
+        "terminal": "a"
+      },
+      "bends": []
+    },
+    {
+      "id": "609edc78-b3fa-4304-9729-6efadcd3d289",
+      "start": {
+        "type": "junction",
+        "junctionId": "d8429296-363b-4527-ac48-22216e1dce44"
+      },
+      "end": {
+        "type": "terminal",
+        "componentId": "8f5003e4-74a4-4947-998f-e94ed017944b",
+        "terminal": "a"
+      },
+      "bends": []
+    },
+    {
+      "id": "31d6a9c6-bd01-40cf-8a0a-471582503d75",
+      "start": {
+        "type": "terminal",
+        "componentId": "8f5003e4-74a4-4947-998f-e94ed017944b",
+        "terminal": "b"
+      },
+      "end": {
+        "type": "junction",
+        "junctionId": "09d56f95-6446-4e93-880d-ce958c411b77"
+      },
+      "bends": []
+    },
+    {
+      "id": "41afe322-b528-4597-b518-3b91b72a2d5d",
+      "start": {
+        "type": "junction",
+        "junctionId": "b67333c6-fb01-4340-987f-628b0f61f887"
+      },
+      "end": {
+        "type": "terminal",
+        "componentId": "88996127-b8de-4a79-b60f-df52922c91ca",
+        "terminal": "a"
+      },
+      "bends": []
+    },
+    {
+      "id": "e45b93cc-30cb-46d0-9bec-9c25cb0da93c",
+      "start": {
+        "type": "terminal",
+        "componentId": "88996127-b8de-4a79-b60f-df52922c91ca",
+        "terminal": "b"
+      },
+      "end": {
+        "type": "junction",
+        "junctionId": "05d78700-4385-44ba-9fbe-3db29d53082b"
+      },
+      "bends": []
+    }
+  ],
+  "junctions": [
+    {
+      "id": "fab0196a-1f09-4145-98ef-3f91aee8bc6c",
+      "position": {
+        "x": 20,
+        "y": 8
+      }
+    },
+    {
+      "id": "e90ff797-3a99-46d1-93e4-1dc1476288c0",
+      "position": {
+        "x": 44,
+        "y": 8
+      }
+    },
+    {
+      "id": "d8429296-363b-4527-ac48-22216e1dce44",
+      "position": {
+        "x": 26,
+        "y": 1
+      }
+    },
+    {
+      "id": "09d56f95-6446-4e93-880d-ce958c411b77",
+      "position": {
+        "x": 26,
+        "y": 15
+      }
+    },
+    {
+      "id": "b67333c6-fb01-4340-987f-628b0f61f887",
+      "position": {
+        "x": 35,
+        "y": 1
+      }
+    },
+    {
+      "id": "05d78700-4385-44ba-9fbe-3db29d53082b",
+      "position": {
+        "x": 35,
+        "y": 15
+      }
+    }
+  ],
+  "annotations": []
+}

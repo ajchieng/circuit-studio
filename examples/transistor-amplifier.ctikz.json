@@ -3,7 +3,7 @@
   "title": "Common-emitter amplifier",
   "components": [
     {
-      "id": "8eb184c6-769c-488d-b8d4-c5e775f840ef",
+      "id": "8462aa31-64d0-491e-9009-c0fdebfe22ce",
       "kind": "npn",
       "position": {
         "x": 18,
@@ -16,7 +16,7 @@
       "labelMode": "text"
     },
     {
-      "id": "92ce2b82-7699-4a24-8927-baa54a4458d3",
+      "id": "489b452b-439e-4f2c-ad9d-3c15787c8b09",
       "kind": "resistor",
       "position": {
         "x": 10,
@@ -29,7 +29,7 @@
       "labelMode": "text"
     },
     {
-      "id": "3335823e-32bf-4cf3-99f6-d24a66cdfcc8",
+      "id": "f8d32ec9-d98d-4681-a2ef-96e33721754f",
       "kind": "resistor",
       "position": {
         "x": 20,
@@ -42,7 +42,7 @@
       "labelMode": "text"
     },
     {
-      "id": "7bca156b-ae33-4a16-bd07-4a520ee0d544",
+      "id": "4b61414e-eb2e-46c8-9e63-6f775cc8f269",
       "kind": "ground",
       "position": {
         "x": 20,
@@ -53,72 +53,83 @@
       "reference": "",
       "value": "",
       "labelMode": "text"
+    },
+    {
+      "id": "cb6e2078-509e-4dc7-a204-ce7d73cd0cde",
+      "kind": "vcc",
+      "position": {
+        "x": 20,
+        "y": 0
+      },
+      "rotation": 0,
+      "mirrored": false,
+      "reference": "",
+      "value": "$V_{CC}$",
+      "labelMode": "latex"
     }
   ],
   "wires": [
     {
-      "id": "208acaa7-726b-448a-bb99-34bf6fa8e67e",
+      "id": "27f8431f-1797-4dcd-8e78-88f3039fbdcf",
       "start": {
         "type": "terminal",
-        "componentId": "92ce2b82-7699-4a24-8927-baa54a4458d3",
+        "componentId": "489b452b-439e-4f2c-ad9d-3c15787c8b09",
         "terminal": "b"
       },
       "end": {
         "type": "terminal",
-        "componentId": "8eb184c6-769c-488d-b8d4-c5e775f840ef",
+        "componentId": "8462aa31-64d0-491e-9009-c0fdebfe22ce",
         "terminal": "B"
       },
       "bends": []
     },
     {
-      "id": "ee42fc99-30b3-4543-b45d-6e0d7941d2a3",
+      "id": "cc5c2826-671c-43c4-9ca2-3aaf5c41a331",
       "start": {
         "type": "terminal",
-        "componentId": "3335823e-32bf-4cf3-99f6-d24a66cdfcc8",
+        "componentId": "f8d32ec9-d98d-4681-a2ef-96e33721754f",
         "terminal": "b"
       },
       "end": {
         "type": "terminal",
-        "componentId": "8eb184c6-769c-488d-b8d4-c5e775f840ef",
+        "componentId": "8462aa31-64d0-491e-9009-c0fdebfe22ce",
         "terminal": "C"
       },
       "bends": []
     },
     {
-      "id": "57db8d35-c974-4543-96f1-d5903a654638",
+      "id": "bbdd8b1e-c790-4cfe-9e4a-0efbd05c5b44",
       "start": {
         "type": "terminal",
-        "componentId": "8eb184c6-769c-488d-b8d4-c5e775f840ef",
+        "componentId": "8462aa31-64d0-491e-9009-c0fdebfe22ce",
         "terminal": "E"
       },
       "end": {
         "type": "terminal",
-        "componentId": "7bca156b-ae33-4a16-bd07-4a520ee0d544",
+        "componentId": "4b61414e-eb2e-46c8-9e63-6f775cc8f269",
         "terminal": "g"
       },
       "bends": []
     },
     {
-      "id": "eb40c225-8ee1-4a94-b9a3-864c77e8287b",
+      "id": "f9dd4360-5f6b-4e31-adf6-3f4ed79c0ebf",
       "start": {
         "type": "terminal",
-        "componentId": "3335823e-32bf-4cf3-99f6-d24a66cdfcc8",
+        "componentId": "f8d32ec9-d98d-4681-a2ef-96e33721754f",
         "terminal": "a"
       },
       "end": {
-        "type": "point",
-        "point": {
-          "x": 20,
-          "y": 0
-        }
+        "type": "terminal",
+        "componentId": "cb6e2078-509e-4dc7-a204-ce7d73cd0cde",
+        "terminal": "v"
       },
       "bends": []
     },
     {
-      "id": "0380d93a-b0d2-4be3-bc01-6b1a98046bf7",
+      "id": "50c508e7-73c0-4e52-9d31-b60beabfacc7",
       "start": {
         "type": "terminal",
-        "componentId": "92ce2b82-7699-4a24-8927-baa54a4458d3",
+        "componentId": "489b452b-439e-4f2c-ad9d-3c15787c8b09",
         "terminal": "a"
       },
       "end": {
@@ -131,10 +142,10 @@
       "bends": []
     },
     {
-      "id": "bf42afeb-3fb4-49bf-bd94-b94ecf5211c2",
+      "id": "d2d89040-7214-41c3-8256-f55d2202e933",
       "start": {
         "type": "terminal",
-        "componentId": "8eb184c6-769c-488d-b8d4-c5e775f840ef",
+        "componentId": "8462aa31-64d0-491e-9009-c0fdebfe22ce",
         "terminal": "C"
       },
       "end": {
@@ -149,15 +160,6 @@
   ],
   "junctions": [],
   "annotations": [
-    {
-      "id": "bjt-vcc",
-      "position": {
-        "x": 21,
-        "y": 0
-      },
-      "text": "VCC",
-      "labelMode": "text"
-    },
     {
       "id": "bjt-in",
       "position": {

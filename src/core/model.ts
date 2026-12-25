@@ -1,20 +1,30 @@
 export type Point = { x: number; y: number };
 export type Kind =
   | "resistor"
+  | "pot"
   | "capacitor"
   | "inductor"
+  | "transformer"
+  | "fuse"
   | "vdc"
   | "vac"
   | "current"
+  | "battery"
   | "ground"
+  | "vcc"
+  | "vee"
   | "diode"
   | "zener"
+  | "schottky"
   | "led"
   | "npn"
   | "pnp"
   | "nmos"
   | "pmos"
-  | "opamp";
+  | "switch"
+  | "lamp"
+  | "opamp"
+  | "ic8";
 export type LabelMode = "text" | "latex";
 export type SymbolStyle = "american" | "european";
 export type Component = {
@@ -27,6 +37,12 @@ export type Component = {
   value: string;
   labelMode: LabelMode;
   labelPosition?: "auto" | "above" | "below" | "left" | "right";
+  /** Two-terminal parts only: a voltage across the part (CircuiTikZ v=). */
+  voltageLabel?: string;
+  voltageReversed?: boolean;
+  /** Two-terminal parts only: a current through the part (CircuiTikZ i=). */
+  currentLabel?: string;
+  currentReversed?: boolean;
 };
 export type Endpoint =
   | { type: "point"; point: Point }
@@ -73,6 +89,32 @@ export type Definition = {
   value: string;
   tikz: string;
   node?: boolean;
+  /**
+   * A one-pin supply symbol (ground, VCC) whose own anchor is the connection.
+   * It is exported at full size with no pin adapter.
+   */
+  rail?: boolean;
+  /**
+   * The side, in the part's own frame, where its label goes by default.
+   * Parts that set it place every label just outside their turned outline.
+   */
+  labelSide?: Point;
+  /** Export size of a CircuiTikZ node part, relative to its native size. */
+  tikzScale?: number;
+  /**
+   * Coupled windings, each an inductor between two pins, exported as paths
+   * (CircuiTikZ's transformer shape does not survive rotation).
+   */
+  windings?: [string, string][];
+  /** Show pin numbers beside the pins, as on an IC. */
+  numbered?: boolean;
+  /**
+   * A voltage source: CircuiTikZ draws a voltage label's marks beside the
+   * symbol, not at the leads, with a straight arrow in the European style.
+   */
+  voltageSource?: boolean;
+  /** The pin a voltage label puts + at until reversed (default a). */
+  positive?: "a" | "b";
   terminals: Terminal[];
   /**
    * The drawn symbol's extent in local grid units, leads included, in either
@@ -130,6 +172,24 @@ export const registry: Record<Kind, Definition> = {
     body: rect(-3, -0.6, 6, 1.2),
     terminals: bipolar(),
   },
+  pot: {
+    name: "Potentiometer",
+    group: "Passives",
+    prefix: "RV",
+    value: "10 kΩ",
+    tikz: "pR",
+    body: rect(-3, -2, 6, 2.6),
+    labelSide: { x: 0, y: 1 },
+    terminals: [
+      ...bipolar(),
+      {
+        id: "w",
+        position: { x: 0, y: -2 },
+        anchor: "wiper",
+        direction: { x: 0, y: -1 },
+      },
+    ],
+  },
   capacitor: {
     name: "Capacitor",
     group: "Passives",
@@ -148,6 +208,55 @@ export const registry: Record<Kind, Definition> = {
     body: rect(-3, -1.1, 6, 1.55),
     terminals: bipolar(),
   },
+  transformer: {
+    name: "Transformer",
+    group: "Passives",
+    prefix: "T",
+    value: "",
+    tikz: "L",
+    node: true,
+    windings: [
+      ["A1", "A2"],
+      ["B1", "B2"],
+    ],
+    body: rect(-3, -3.2, 6, 6.4),
+    labelSide: { x: 0, y: -1 },
+    terminals: [
+      {
+        id: "A1",
+        position: { x: -3, y: -3 },
+        anchor: "A1",
+        direction: { x: -1, y: 0 },
+      },
+      {
+        id: "A2",
+        position: { x: -3, y: 3 },
+        anchor: "A2",
+        direction: { x: -1, y: 0 },
+      },
+      {
+        id: "B1",
+        position: { x: 3, y: -3 },
+        anchor: "B1",
+        direction: { x: 1, y: 0 },
+      },
+      {
+        id: "B2",
+        position: { x: 3, y: 3 },
+        anchor: "B2",
+        direction: { x: 1, y: 0 },
+      },
+    ],
+  },
+  fuse: {
+    name: "Fuse",
+    group: "Passives",
+    prefix: "F",
+    value: "1 A",
+    tikz: "fuse",
+    body: rect(-3, -0.5, 6, 1),
+    terminals: bipolar(),
+  },
   vdc: {
     name: "DC voltage",
     group: "Sources",
@@ -155,6 +264,7 @@ export const registry: Record<Kind, Definition> = {
     value: "5 V",
     tikz: "V",
     body: rect(-3, -1.4, 6, 2.8),
+    voltageSource: true,
     terminals: bipolar(),
   },
   vac: {
@@ -164,6 +274,7 @@ export const registry: Record<Kind, Definition> = {
     value: "1 V",
     tikz: "sV",
     body: rect(-3, -1.4, 6, 2.8),
+    voltageSource: true,
     terminals: bipolar(),
   },
   current: {
@@ -175,6 +286,17 @@ export const registry: Record<Kind, Definition> = {
     body: rect(-3, -1.4, 6, 2.8),
     terminals: bipolar(),
   },
+  battery: {
+    name: "Battery",
+    group: "Sources",
+    prefix: "BT",
+    value: "9 V",
+    tikz: "battery1",
+    body: rect(-3, -1.2, 6, 2.4),
+    voltageSource: true,
+    positive: "b",
+    terminals: bipolar(),
+  },
   ground: {
     name: "Ground",
     group: "Sources",
@@ -182,10 +304,49 @@ export const registry: Record<Kind, Definition> = {
     value: "",
     tikz: "ground",
     node: true,
+    rail: true,
     body: rect(-1.1, 0, 2.2, 1.8),
     terminals: [
       {
         id: "g",
+        position: { x: 0, y: 0 },
+        anchor: "center",
+        direction: { x: 0, y: -1 },
+      },
+    ],
+  },
+  vcc: {
+    name: "VCC rail",
+    group: "Sources",
+    prefix: "",
+    value: "+5 V",
+    tikz: "vcc",
+    node: true,
+    rail: true,
+    body: rect(-0.45, -1.1, 0.9, 1.1),
+    labelSide: { x: 0, y: -1 },
+    terminals: [
+      {
+        id: "v",
+        position: { x: 0, y: 0 },
+        anchor: "center",
+        direction: { x: 0, y: 1 },
+      },
+    ],
+  },
+  vee: {
+    name: "VEE rail",
+    group: "Sources",
+    prefix: "",
+    value: "-5 V",
+    tikz: "vee",
+    node: true,
+    rail: true,
+    body: rect(-0.45, 0, 0.9, 1.1),
+    labelSide: { x: 0, y: 1 },
+    terminals: [
+      {
+        id: "v",
         position: { x: 0, y: 0 },
         anchor: "center",
         direction: { x: 0, y: -1 },
@@ -207,6 +368,15 @@ export const registry: Record<Kind, Definition> = {
     prefix: "D",
     value: "",
     tikz: "zD",
+    body: rect(-3, -1.1, 6, 2.2),
+    terminals: bipolar(),
+  },
+  schottky: {
+    name: "Schottky diode",
+    group: "Semiconductors",
+    prefix: "D",
+    value: "",
+    tikz: "sD",
     body: rect(-3, -1.1, 6, 2.2),
     terminals: bipolar(),
   },
@@ -259,6 +429,24 @@ export const registry: Record<Kind, Definition> = {
     body: rect(-3, -3, 5, 6),
     terminals: transistor(true),
   },
+  switch: {
+    name: "Switch",
+    group: "Switches & indicators",
+    prefix: "S",
+    value: "",
+    tikz: "nos",
+    body: rect(-3, -1, 6, 1.2),
+    terminals: bipolar(),
+  },
+  lamp: {
+    name: "Lamp",
+    group: "Switches & indicators",
+    prefix: "LP",
+    value: "12 V",
+    tikz: "lamp",
+    body: rect(-3, -1, 6, 2),
+    terminals: bipolar(),
+  },
   opamp: {
     name: "Op-amp",
     group: "Amplifiers",
@@ -297,6 +485,69 @@ export const registry: Record<Kind, Definition> = {
         position: { x: 0, y: 3 },
         anchor: "down",
         direction: { x: 0, y: 1 },
+      },
+    ],
+  },
+  ic8: {
+    name: "8-pin IC",
+    group: "ICs",
+    prefix: "U",
+    value: "NE555",
+    tikz: "dipchip, num pins=8",
+    node: true,
+    // CircuiTikZ spaces pins 0.4 units apart; 1.5× puts them on the grid.
+    tikzScale: 1.5,
+    numbered: true,
+    body: rect(-4, -4, 8, 8),
+    labelSide: { x: 0, y: -1 },
+    terminals: [
+      {
+        id: "1",
+        position: { x: -4, y: -3 },
+        anchor: "pin 1",
+        direction: { x: -1, y: 0 },
+      },
+      {
+        id: "2",
+        position: { x: -4, y: -1 },
+        anchor: "pin 2",
+        direction: { x: -1, y: 0 },
+      },
+      {
+        id: "3",
+        position: { x: -4, y: 1 },
+        anchor: "pin 3",
+        direction: { x: -1, y: 0 },
+      },
+      {
+        id: "4",
+        position: { x: -4, y: 3 },
+        anchor: "pin 4",
+        direction: { x: -1, y: 0 },
+      },
+      {
+        id: "5",
+        position: { x: 4, y: 3 },
+        anchor: "pin 5",
+        direction: { x: 1, y: 0 },
+      },
+      {
+        id: "6",
+        position: { x: 4, y: 1 },
+        anchor: "pin 6",
+        direction: { x: 1, y: 0 },
+      },
+      {
+        id: "7",
+        position: { x: 4, y: -1 },
+        anchor: "pin 7",
+        direction: { x: 1, y: 0 },
+      },
+      {
+        id: "8",
+        position: { x: 4, y: -3 },
+        anchor: "pin 8",
+        direction: { x: 1, y: 0 },
       },
     ],
   },
@@ -653,7 +904,17 @@ export function updateComponent(
   doc: Circuit,
   id: string,
   patch: Partial<
-    Pick<Component, "reference" | "value" | "labelMode" | "labelPosition">
+    Pick<
+      Component,
+      | "reference"
+      | "value"
+      | "labelMode"
+      | "labelPosition"
+      | "voltageLabel"
+      | "voltageReversed"
+      | "currentLabel"
+      | "currentReversed"
+    >
   >,
 ): Circuit {
   return {
@@ -812,11 +1073,131 @@ export function documentBounds(doc: Circuit): { min: Point; max: Point } {
   };
 }
 
-export function labelLayout(c: Component): {
-  offset: Point;
-  anchor: "start" | "middle" | "end";
+type LabelLayout = { offset: Point; anchor: "start" | "middle" | "end" };
+/** A label just outside the part's turned outline, on one side. */
+function outsideLabel(c: Component, side: Point): LabelLayout {
+  const sides: Record<string, Point> = {
+    above: { x: 0, y: -1 },
+    below: { x: 0, y: 1 },
+    left: { x: -1, y: 0 },
+    right: { x: 1, y: 0 },
+  };
+  const dir =
+    sides[c.labelPosition ?? "auto"] ??
+    transform(side, { ...c, position: { x: 0, y: 0 } });
+  // A wiper part's voltage label sits on its local +y side (see flowLayout):
+  // a part label on that side moves out past it.
+  const flowSide = transform(
+    { x: 0, y: 1 },
+    { ...c, position: { x: 0, y: 0 } },
+  );
+  const gap =
+    c.voltageLabel &&
+    registry[c.kind].terminals.length > 2 &&
+    Math.hypot(dir.x - flowSide.x, dir.y - flowSide.y) < 0.5
+      ? 2
+      : 0.8;
+  const b = componentBounds(c);
+  const mid = {
+    x: (b.min.x + b.max.x) / 2 - c.position.x,
+    y: (b.min.y + b.max.y) / 2 - c.position.y,
+  };
+  if (dir.y < 0)
+    return {
+      offset: { x: mid.x, y: b.min.y - c.position.y - gap },
+      anchor: "middle",
+    };
+  if (dir.y > 0)
+    return {
+      offset: { x: mid.x, y: b.max.y - c.position.y + gap },
+      anchor: "middle",
+    };
+  if (dir.x < 0)
+    return {
+      offset: { x: b.min.x - c.position.x - gap + 0.2, y: mid.y },
+      anchor: "end",
+    };
+  return {
+    offset: { x: b.max.x - c.position.x + gap - 0.2, y: mid.y },
+    anchor: "start",
+  };
+}
+/**
+ * The direction the exporter draws a two-terminal part's path. A mirrored
+ * part with a wiper runs from b back to a: CircuiTikZ draws the wiper on the
+ * left of the path, so this keeps it on the side the canvas shows.
+ */
+export function pathOrder(c: Component): {
+  from: string;
+  to: string;
+  swapped: boolean;
 } {
-  const node = registry[c.kind].node;
+  const swapped = c.mirrored && registry[c.kind].terminals.length > 2;
+  return swapped
+    ? { from: "b", to: "a", swapped }
+    : { from: "a", to: "b", swapped };
+}
+/** Where a two-terminal part's voltage and current marks go. */
+export type FlowLayout = {
+  from: string;
+  to: string;
+  /** Voltage + at the exported path's start; otherwise at its end. */
+  plusAtStart: boolean;
+  /** The current arrow on the lead at the path's end, pointing on along it; otherwise on the start lead, pointing back. */
+  currentForward: boolean;
+  /** Each label's side, looking along the path: 1 right, -1 left. */
+  voltageSide: 1 | -1;
+  currentSide: 1 | -1;
+  /** How far the body reaches toward the voltage label, in grid units. */
+  voltageExtent: number;
+};
+/**
+ * The exporter states every direction and side explicitly (CircuiTikZ's
+ * defaults differ between sources and passive parts). The voltage label goes
+ * opposite the part's own label, or away from a wiper, and the current label
+ * opposite the voltage.
+ */
+export function flowLayout(c: Component): FlowLayout {
+  const def = registry[c.kind];
+  const { from, to, swapped } = pathOrder(c);
+  const plusAtA = (def.positive === "b") === !!c.voltageReversed;
+  const a = terminalPoint(c, from),
+    b = terminalPoint(c, to);
+  // Right-hand normal of the path, in canvas coordinates (y down).
+  const n = { x: a.y - b.y, y: b.x - a.x };
+  const { offset } = labelLayout(c);
+  const labelRight = offset.x * n.x + offset.y * n.y > 0.1;
+  const voltageSide = def.terminals.length > 2 || !labelRight ? 1 : -1;
+  // The body's extent on the voltage side, in its own frame: the path's
+  // right is local +y, or -y when mirroring reverses it.
+  const local = c.mirrored && !swapped ? -voltageSide : voltageSide;
+  const body = def.body;
+  return {
+    from,
+    to,
+    voltageExtent: local > 0 ? body.y + body.height : -body.y,
+    plusAtStart: plusAtA !== swapped,
+    currentForward: !c.currentReversed !== swapped,
+    voltageSide,
+    currentSide: voltageSide === 1 ? -1 : 1,
+  };
+}
+/** Where each pin number goes: just inside the body from its pin. */
+export function pinNumberPlaces(c: Component): { id: string; at: Point }[] {
+  return registry[c.kind].terminals.map((t) => ({
+    id: t.id,
+    at: transform(
+      {
+        x: t.position.x - t.direction.x * 1.5,
+        y: t.position.y - t.direction.y * 1.5,
+      },
+      c,
+    ),
+  }));
+}
+export function labelLayout(c: Component): LabelLayout {
+  const { node, labelSide } = registry[c.kind];
+  if (labelSide) return outsideLabel(c, labelSide);
   switch (c.labelPosition ?? "auto") {
     case "above":
       return {

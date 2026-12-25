@@ -5,17 +5,18 @@ Validated on an Apple Silicon Mac running macOS 26.6.2.
 | Check | Result |
 | --- | --- |
 | TypeScript and production frontend build | Pass |
-| Circuit model, geometry, file validation, history, insertion, exporter, math-label, selection, and clipboard tests | 131 passed |
-| Browser end-to-end editor workflows | 17 passed; the four new selection, clipboard, and segment tests also passed 20 of 20 repeated runs |
-| Wire insertion | All 9 two-terminal types × 4 rotations × 2 mirror states; reversed paths, crossings, bends, endpoint references, blocked drops, connected movement, undo/redo, and serialization verified |
+| Circuit model, geometry, file validation, history, insertion, exporter, math-label, selection, clipboard, and voltage/current label tests | 183 passed |
+| Browser end-to-end editor workflows | 18 passed; the four selection, clipboard, and segment tests also passed 20 of 20 repeated runs |
+| Wire insertion | All 14 two-terminal types × 4 rotations × 2 mirror states; reversed paths, crossings, bends, endpoint references, blocked drops, connected movement, undo/redo, and serialization verified |
 | Insertion through the interface | Placement, dragging, cancellation, rotation/mirroring during drag, rejection feedback, undo/redo, save/reopen, and export passed |
 | Insertion preview at 1380×900 and 1000×640 | Visually inspected; gap and both terminal targets visible |
 | Inserted-component fixture and UI-exported inserted resistor | Both compiled with Tectonic 0.17.0; rendered PDFs inspected |
 | UI-drawn RC circuit: draw, wire, edit, save, reopen, export | Pass |
 | Exported UI-drawn RC circuit compiled with Tectonic 0.17.0 | Pass |
-| RC filter, LED limiter, transistor amplifier, op-amp feedback exports | All compiled |
-| 15 symbols × 4 rotations × 2 mirror states | All 120 compiled in a coverage sheet |
-| Rendered examples and symbol coverage | Visually inspected; DC polarity and label collisions corrected |
+| RC filter, LED limiter, transistor amplifier, op-amp feedback, full-wave rectifier exports | All compiled |
+| 25 symbols × 4 rotations × 2 mirror states | All 200 compiled in American and European coverage sheets |
+| Rendered examples and symbol coverage | Visually inspected; DC polarity and label collisions corrected. For the new parts, the canvas was matched to the PDFs: battery plate order, Schottky hooks, switch lever, rail size, IC pin spacing and numbering, potentiometer wiper side when mirrored |
+| Voltage and current labels | Sheets of resistors in every orientation (as drawn, voltage reversed, current reversed) plus sources, potentiometers, and diodes compiled in both styles; the canvas preview matches the PDFs for + and − or arrow placement, label side, and current arrow lead; the new parts and label fields were checked in the browser at 1380×900 and 1000×640 |
 | Desktop layout at 1380×900 and 1000×640 | Reviewed; circuit fits beside export panel |
 | Original v1.0 interface finish review | **ship**; both findings resolved, no remaining findings |
 | Native arm64 `.app` | v1.1.0 built, ad-hoc signature verified, and launched |

@@ -1,4 +1,4 @@
-import { registry, resolveEndpoint, type Circuit } from "./model";
+import { registry, resolveEndpoint, type Circuit, type Kind } from "./model";
 const object = (v: unknown): v is Record<string, unknown> =>
   !!v && typeof v === "object" && !Array.isArray(v);
 const text = (v: unknown) => typeof v === "string" && v.length <= 10000;
@@ -71,6 +71,23 @@ export function parseCircuit(source: string): Circuit {
       !mode(c.labelMode)
     )
       throw new Error("A component has invalid placement or label data.");
+    const optional = (v: unknown, valid: (v: unknown) => boolean) =>
+      v === undefined || valid(v);
+    const flag = (v: unknown) => typeof v === "boolean";
+    if (
+      !optional(c.voltageLabel, text) ||
+      !optional(c.currentLabel, text) ||
+      !optional(c.voltageReversed, flag) ||
+      !optional(c.currentReversed, flag)
+    )
+      throw new Error("A component has invalid voltage or current labels.");
+    if (
+      registry[c.kind as Kind].node &&
+      (c.voltageLabel !== undefined || c.currentLabel !== undefined)
+    )
+      throw new Error(
+        "Voltage and current labels apply only to two-terminal parts.",
+      );
   }
   for (const j of data.junctions as unknown[])
     if (!id(j) || !point(j.position))
