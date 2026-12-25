@@ -49,9 +49,7 @@ export function nodeNames(doc: Circuit): Map<string, string> {
     counts.set(c.reference, (counts.get(c.reference) ?? 0) + 1);
   const usable = (ref: string) =>
     /^[A-Za-z][A-Za-z0-9]*$/.test(ref) && counts.get(ref) === 1;
-  const used = new Set(
-    doc.components.map((c) => c.reference).filter(usable),
-  );
+  const used = new Set(doc.components.map((c) => c.reference).filter(usable));
   const names = new Map<string, string>();
   doc.components.forEach((c, i) => {
     if (usable(c.reference)) {

@@ -300,9 +300,7 @@ export function Inspector({
                 aria-label="Symbol style"
                 value={doc.symbolStyle ?? "american"}
                 onChange={(e) =>
-                  onCommit(
-                    withSymbolStyle(doc, e.target.value as SymbolStyle),
-                  )
+                  onCommit(withSymbolStyle(doc, e.target.value as SymbolStyle))
                 }
               >
                 <option value="american">American</option>

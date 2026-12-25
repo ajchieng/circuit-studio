@@ -179,7 +179,10 @@ test("typing into a field undoes as one step and keeps the selection", async ({
   await value.blur();
   await page.getByLabel("Component reference").fill("RLOAD");
   await page.getByLabel("Component reference").blur();
-  const undoButton = page.getByRole("button", { name: "Undo (⌘Z)", exact: true });
+  const undoButton = page.getByRole("button", {
+    name: "Undo (⌘Z)",
+    exact: true,
+  });
   await undoButton.click();
   await expect(page.getByLabel("Component reference")).toHaveValue("R1");
   await expect(value).toHaveValue("47 kΩ");

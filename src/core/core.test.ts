@@ -239,7 +239,10 @@ describe("CircuiTikZ exporter", () => {
   it("names nodes after unique plain references and falls back to c<n>", () => {
     const doc = emptyCircuit();
     const add = (kind: Kind, reference: string) => {
-      const c = makeComponent(doc, kind, { x: doc.components.length * 8, y: 0 });
+      const c = makeComponent(doc, kind, {
+        x: doc.components.length * 8,
+        y: 0,
+      });
       c.reference = reference;
       doc.components.push(c);
       return c;

@@ -437,9 +437,7 @@ export default function App() {
             className="status-toggle"
             title={`Switch to ${european ? "American" : "European"} symbols`}
             onClick={() =>
-              doCommit(
-                withSymbolStyle(doc, european ? "american" : "european"),
-              )
+              doCommit(withSymbolStyle(doc, european ? "american" : "european"))
             }
           >
             {european ? "European" : "American"} symbols
