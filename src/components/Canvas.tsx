@@ -82,7 +82,14 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
 ) {
   const svg = useRef<SVGSVGElement>(null);
   const [view, setView] = useState({ x: 75, y: 65, scale: 1 });
-  const [cursor, setCursor] = useState<Point | null>(null);
+  const [cursor, setCursorState] = useState<Point | null>(null);
+  // Keyboard handlers read the cursor from this ref: Enter can arrive before
+  // React renders the last pointer move, and a stale cursor drops the wire.
+  const cursorRef = useRef<Point | null>(null);
+  const setCursor = (p: Point | null) => {
+    cursorRef.current = p;
+    setCursorState(p);
+  };
   const [draft, setDraft] = useState<Point[]>([]);
   const [horizontal, setHorizontal] = useState(true);
   const [preview, setPreview] = useState<Circuit | null>(null);
@@ -125,6 +132,7 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
     });
   }
   function finishWire(points?: Point[]) {
+    const cursor = cursorRef.current;
     const path =
       points ??
       (cursor && draft.length

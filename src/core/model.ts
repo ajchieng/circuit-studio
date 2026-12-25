@@ -418,6 +418,33 @@ export function moveComponent(
   });
   return out;
 }
+/** Change a component's label or text fields. Use moveComponent for geometry. */
+export function updateComponent(
+  doc: Circuit,
+  id: string,
+  patch: Partial<
+    Pick<Component, "reference" | "value" | "labelMode" | "labelPosition">
+  >,
+): Circuit {
+  return {
+    ...doc,
+    components: doc.components.map((c) =>
+      c.id === id ? { ...c, ...patch } : c,
+    ),
+  };
+}
+export function updateAnnotation(
+  doc: Circuit,
+  id: string,
+  patch: Partial<Omit<Annotation, "id">>,
+): Circuit {
+  return {
+    ...doc,
+    annotations: doc.annotations.map((a) =>
+      a.id === id ? { ...a, ...patch } : a,
+    ),
+  };
+}
 export function addJunction(
   doc: Circuit,
   position: Point,

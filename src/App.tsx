@@ -1,35 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  ArrowUpRight,
-  Braces,
-  Check,
-  ChevronDown,
-  CircleHelp,
-  CircuitBoard,
-  Copy,
-  Download,
-  FilePlus2,
-  FolderOpen,
-  Hand,
-  Maximize,
-  Minus,
-  MousePointer2,
-  Plus,
-  Redo2,
-  RotateCw,
-  Save,
-  Search,
-  Trash2,
-  Type,
-  Undo2,
-  Waypoints,
-  X,
-  FlipHorizontal2,
-  CircleDot,
-  PanelRightClose,
-} from "lucide-react";
+import { Maximize, Minus, Plus, X } from "lucide-react";
 import { Canvas, type CanvasHandle, type Tool } from "./components/Canvas";
-import { SymbolPreview } from "./components/Symbol";
+import { Dialog, UnsavedDialog, type DialogName } from "./components/Dialogs";
+import { ExportPanel, fileName } from "./components/ExportPanel";
+import { IconButton } from "./components/IconButton";
+import { Inspector } from "./components/Inspector";
+import { Library } from "./components/Library";
+import { TitleBar, Toolbar } from "./components/Toolbar";
 import {
   deleteSelection,
   emptyCircuit,
@@ -43,66 +20,17 @@ import {
 } from "./core/model";
 import { commit, history, redo, undo } from "./core/history";
 import { parseCircuit, serialize } from "./core/serialization";
-import { exportLatex } from "./core/export";
-import { examples } from "./core/examples";
-import {
-  copyText,
-  native,
-  openProject,
-  saveText,
-  setupNativeMenu,
-} from "./platform";
+import { useFocusTrap } from "./hooks/useFocusTrap";
+import { useShortcuts } from "./hooks/useShortcuts";
+import { native, openProject, saveText, setupNativeMenu } from "./platform";
 
-const kinds = Object.keys(registry) as Kind[];
-const shortcuts: [string, string][] = [
-  ["V", "Select and move"],
-  ["W", "Draw a wire"],
-  ["J", "Add a junction"],
-  ["T", "Place a text label"],
-  ["H / Space + drag", "Pan the canvas"],
-  ["R / M", "Rotate / mirror component"],
-  ["⌘D", "Duplicate selection"],
-  ["Delete", "Delete selection"],
-  ["⌘Z / ⇧⌘Z", "Undo / redo"],
-  ["⌘S / ⇧⌘S", "Save / save as"],
-  ["⌘O / ⌘N", "Open / new circuit"],
-  ["⌘E", "Export LaTeX"],
-  ["⌘0", "Fit drawing to canvas"],
-  ["Escape", "Cancel the current tool"],
-];
-const fileName = (title: string) =>
-  title
-    .replace(/[^a-zA-Z0-9 _-]/g, "")
-    .trim()
-    .replace(/ +/g, "-")
-    .toLowerCase() || "circuit";
-function IconButton({
-  title,
-  active,
-  disabled,
-  onClick,
-  children,
-}: {
-  title: string;
-  active?: boolean;
-  disabled?: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      title={title}
-      aria-label={title}
-      aria-pressed={active === undefined ? undefined : active}
-      className={`icon-button ${active ? "active" : ""}`}
-      disabled={disabled}
-      onClick={onClick}
-    >
-      {children}
-    </button>
-  );
-}
+const toolStatus: Record<Tool, string> = {
+  select: "Select an item to edit its properties.",
+  wire: "Click a terminal to begin a wire.",
+  junction: "Click a crossing to connect the wires with a junction.",
+  label: "Click the canvas to place a label.",
+  pan: "Select an item to edit its properties.",
+};
 
 export default function App() {
   const [h, setH] = useState(() => history(emptyCircuit()));
@@ -114,15 +42,13 @@ export default function App() {
   const [placementRotation, setPlacementRotation] = useState(0);
   const [placementMirror, setPlacementMirror] = useState(false);
   const [selection, setSelection] = useState<Selection>(null);
-  const [search, setSearch] = useState("");
   const [status, setStatus] = useState(
     "Ready to draw. Select a component from the library.",
   );
   const [error, setError] = useState("");
   const [exportOpen, setExportOpen] = useState(false);
   const [fullDocument, setFullDocument] = useState(true);
-  const [copied, setCopied] = useState(false);
-  const [dialog, setDialog] = useState<"help" | "examples" | null>(null);
+  const [dialog, setDialog] = useState<DialogName | null>(null);
   const [pending, setPending] = useState<(() => void) | null>(null);
   const [busy, setBusy] = useState(false);
   const [zoomValue, setZoomValue] = useState(1);
@@ -146,15 +72,14 @@ export default function App() {
   const chooseTool = (next: Tool) => {
     setPlacing(null);
     setTool(next);
-    setStatus(
-      next === "wire"
-        ? "Click a terminal to begin a wire."
-        : next === "junction"
-          ? "Click a crossing to connect the wires with a junction."
-          : next === "label"
-            ? "Click the canvas to place a label."
-            : "Select an item to edit its properties.",
-    );
+    setStatus(toolStatus[next]);
+  };
+  const pickComponent = (kind: Kind) => {
+    setPlacing(kind);
+    setTool("select");
+    setPlacementRotation(0);
+    setPlacementMirror(false);
+    setStatus(`Click the grid to place a ${registry[kind].name.toLowerCase()}.`);
   };
   const fail = (e: unknown) => {
     setError(e instanceof Error ? e.message : String(e));
@@ -305,6 +230,11 @@ export default function App() {
     zoomOut: () => canvas.current?.zoom(1 / 1.2),
     help: () => setDialog("help"),
     examples: () => setDialog("examples"),
+    "tool:select": () => chooseTool("select"),
+    "tool:wire": () => chooseTool("wire"),
+    "tool:label": () => chooseTool("label"),
+    "tool:junction": () => chooseTool("junction"),
+    "tool:pan": () => chooseTool("pan"),
   };
   useEffect(() => {
     let disposed = false;
@@ -348,232 +278,47 @@ export default function App() {
     window.addEventListener("beforeunload", before);
     return () => window.removeEventListener("beforeunload", before);
   }, [doc.title, dirty]);
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      const input = (e.target as HTMLElement).closest(
-        "input,textarea,select,[contenteditable=true]",
-      );
-      if (e.key === "Escape") {
-        if (pending) setPending(null);
-        else if (dialog) setDialog(null);
-        else if (exportOpen) setExportOpen(false);
-        else {
-          cancel();
-          setSelection(null);
-        }
-        return;
+  useShortcuts({
+    modalOpen: !!(pending || dialog),
+    panelOpen: exportOpen,
+    run: (name) => actions.current[name]?.(),
+    onEscape: () => {
+      if (pending) setPending(null);
+      else if (dialog) setDialog(null);
+      else if (exportOpen) setExportOpen(false);
+      else {
+        cancel();
+        setSelection(null);
       }
-      if (pending || dialog) return;
-      const command = e.metaKey || e.ctrlKey,
-        k = e.key.toLowerCase();
-      if (command) {
-        const map: Record<string, string> = {
-          n: "new",
-          o: "open",
-          s: e.shiftKey ? "saveAs" : "save",
-          e: "export",
-          "0": "fit",
-          d: "duplicate",
-          z: e.shiftKey ? "redo" : "undo",
-        };
-        if (input && ["z", "d"].includes(k)) return;
-        // On desktop these shortcuts are dispatched by the native app menu.
-        if (map[k]) {
-          if (!native) {
-            e.preventDefault();
-            actions.current[map[k]]?.();
-          }
-          return;
-        }
-      }
-      if (input || command || e.altKey || exportOpen) return;
-      if (["delete", "backspace"].includes(k)) {
-        e.preventDefault();
-        remove();
-      } else if (k === "r") rotate();
-      else if (k === "m") mirror();
-      else if (k === "v") chooseTool("select");
-      else if (k === "w") chooseTool("wire");
-      else if (k === "t") chooseTool("label");
-      else if (k === "j") chooseTool("junction");
-      else if (k === "h") chooseTool("pan");
-      else if (k === "?") setDialog("help");
-    };
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
+    },
   });
-  useEffect(() => {
-    if (!dialog && !pending) return;
-    const prior = document.activeElement as HTMLElement | null;
-    const containers = document.querySelectorAll<HTMLElement>(
-      '[role="dialog"], [role="alertdialog"]',
-    );
-    const container = containers[containers.length - 1];
-    const controls = () => [
-      ...container.querySelectorAll<HTMLElement>(
-        'button:not(:disabled), input, select, textarea, [tabindex="0"]',
-      ),
-    ];
-    controls()[0]?.focus();
-    const trap = (e: KeyboardEvent) => {
-      if (e.key !== "Tab") return;
-      const items = controls(),
-        first = items[0],
-        last = items.at(-1);
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last?.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first?.focus();
-      }
-    };
-    container.addEventListener("keydown", trap);
-    return () => {
-      container.removeEventListener("keydown", trap);
-      prior?.focus();
-    };
-  }, [dialog, pending]);
-  let code = "",
-    exportError = "";
-  if (exportOpen)
-    try {
-      code = exportLatex(doc, fullDocument);
-    } catch (e) {
-      exportError = e instanceof Error ? e.message : String(e);
-    }
-  async function copy() {
-    try {
-      await copyText(code);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch (e) {
-      fail(e);
-    }
-  }
-  async function saveExport() {
-    try {
-      const target = await saveText(
-        code,
-        `${fileName(doc.title)}.tex`,
-        null,
-        false,
-      );
-      if (target) setStatus("LaTeX file exported.");
-    } catch (e) {
-      fail(e);
-    }
-  }
-  const selectedName = component
-    ? registry[component.kind].name
-    : annotation
-      ? "Text label"
-      : selection?.type === "wire"
-        ? "Wire"
-        : selection?.type === "junction"
-          ? "Junction"
-          : null;
+  useFocusTrap(dialog || pending ? `${dialog}:${!!pending}` : null);
   return (
     <div className="app">
-      <header className="titlebar">
-        <div className="brand">
-          <CircuitBoard size={21} />
-          <span>Circuit Studio</span>
-        </div>
-        <div className="document-name">
-          <span className={dirty ? "dirty-dot" : "saved-dot"} />
-          <span>{doc.title}</span>
-          <span className="document-state">
-            {dirty ? "Edited" : path ? "Saved" : "New project"}
-          </span>
-        </div>
-        <button className="quiet-button" onClick={() => setDialog("examples")}>
-          Examples <ChevronDown size={14} />
-        </button>
-        <IconButton title="Drawing guide" onClick={() => setDialog("help")}>
-          <CircleHelp size={18} />
-        </IconButton>
-      </header>
-      <div className="toolbar">
-        <div className="toolbar-group">
-          <IconButton title="New circuit (⌘N)" onClick={actions.current.new}>
-            <FilePlus2 />
-          </IconButton>
-          <IconButton
-            title="Open project (⌘O)"
-            disabled={busy}
-            onClick={() => void open()}
-          >
-            <FolderOpen />
-          </IconButton>
-          <IconButton
-            title="Save project (⌘S)"
-            disabled={busy}
-            onClick={() => void save()}
-          >
-            <Save />
-          </IconButton>
-        </div>
-        <span className="separator" />
-        <div className="toolbar-group">
-          <IconButton
-            title="Undo (⌘Z)"
-            disabled={!h.past.length}
-            onClick={actions.current.undo}
-          >
-            <Undo2 />
-          </IconButton>
-          <IconButton
-            title="Redo (⇧⌘Z)"
-            disabled={!h.future.length}
-            onClick={actions.current.redo}
-          >
-            <Redo2 />
-          </IconButton>
-        </div>
-        <span className="separator" />
-        <div className="toolbar-group tools">
-          {(
-            [
-              { tool: "select", title: "Select (V)", Icon: MousePointer2 },
-              { tool: "wire", title: "Wire (W)", Icon: Waypoints },
-              { tool: "junction", title: "Junction (J)", Icon: CircleDot },
-              { tool: "label", title: "Label (T)", Icon: Type },
-              { tool: "pan", title: "Pan (H)", Icon: Hand },
-            ] as const
-          ).map(({ tool: next, title, Icon }) => (
-            <IconButton
-              key={next}
-              title={title}
-              active={tool === next && !placing}
-              onClick={() => chooseTool(next)}
-            >
-              <Icon />
-            </IconButton>
-          ))}
-        </div>
-        <span className="separator" />
-        <div className="toolbar-group">
-          <IconButton
-            title="Rotate 90° (R)"
-            disabled={!component && !placing}
-            onClick={rotate}
-          >
-            <RotateCw />
-          </IconButton>
-          <IconButton
-            title="Mirror (M)"
-            disabled={!component && !placing}
-            onClick={mirror}
-          >
-            <FlipHorizontal2 />
-          </IconButton>
-        </div>
-        <div className="toolbar-spacer" />
-        <button className="primary-button export-button" onClick={openExport}>
-          <Braces size={17} /> Export LaTeX <span className="shortcut">⌘E</span>
-        </button>
-      </div>
+      <TitleBar
+        title={doc.title}
+        dirty={dirty}
+        hasPath={!!path}
+        onExamples={() => setDialog("examples")}
+        onHelp={() => setDialog("help")}
+      />
+      <Toolbar
+        tool={tool}
+        placing={!!placing}
+        busy={busy}
+        canUndo={!!h.past.length}
+        canRedo={!!h.future.length}
+        canOrient={!!component || !!placing}
+        onNew={actions.current.new}
+        onOpen={() => void open()}
+        onSave={() => void save()}
+        onUndo={actions.current.undo}
+        onRedo={actions.current.redo}
+        onTool={chooseTool}
+        onRotate={rotate}
+        onMirror={mirror}
+        onExport={openExport}
+      />
       {error && (
         <div className="error-banner" role="alert">
           <span>{error}</span>
@@ -583,69 +328,7 @@ export default function App() {
         </div>
       )}
       <main className="workspace">
-        <aside className="library" aria-label="Component library">
-          <div className="panel-heading">
-            <h2>Components</h2>
-            <span>{kinds.length}</span>
-          </div>
-          <div className="search-field">
-            <Search size={15} />
-            <input
-              aria-label="Search components"
-              value={search}
-              placeholder="Find a component…"
-              onChange={(e) => setSearch(e.target.value)}
-            />
-            {search && (
-              <button aria-label="Clear search" onClick={() => setSearch("")}>
-                <X size={13} />
-              </button>
-            )}
-          </div>
-          <div className="component-list">
-            {["Passives", "Sources", "Semiconductors", "Amplifiers"].map(
-              (group) => {
-                const matches = kinds.filter(
-                  (k) =>
-                    registry[k].group === group &&
-                    registry[k].name
-                      .toLowerCase()
-                      .includes(search.toLowerCase()),
-                );
-                return matches.length ? (
-                  <section key={group}>
-                    <h3>{group}</h3>
-                    {matches.map((kind) => (
-                      <button
-                        key={kind}
-                        className={`component-option ${placing === kind ? "active" : ""}`}
-                        aria-pressed={placing === kind}
-                        onClick={() => {
-                          setPlacing(kind);
-                          setTool("select");
-                          setPlacementRotation(0);
-                          setPlacementMirror(false);
-                          setStatus(
-                            `Click the grid to place a ${registry[kind].name.toLowerCase()}.`,
-                          );
-                        }}
-                      >
-                        <SymbolPreview kind={kind} />
-                        <span>{registry[kind].name}</span>
-                      </button>
-                    ))}
-                  </section>
-                ) : null;
-              },
-            )}
-            {!kinds.some((k) =>
-              registry[k].name.toLowerCase().includes(search.toLowerCase()),
-            ) && <p className="no-results">No components match “{search}”.</p>}
-          </div>
-          <div className="library-foot">
-            <span className="offline-dot" /> Works entirely offline
-          </div>
-        </aside>
+        <Library placing={placing} onPick={pickComponent} />
         <section className="drawing-area" aria-label="Schematic editor">
           <Canvas
             ref={canvas}
@@ -698,381 +381,28 @@ export default function App() {
           </div>
         </section>
         {exportOpen ? (
-          <aside className="export-panel" aria-label="LaTeX export">
-            <div className="panel-heading">
-              <div>
-                <h2>LaTeX export</h2>
-                <p>Ready for your document.</p>
-              </div>
-              <IconButton
-                title="Close export"
-                onClick={() => setExportOpen(false)}
-              >
-                <PanelRightClose size={18} />
-              </IconButton>
-            </div>
-            <div className="segmented" role="group" aria-label="Export format">
-              <button
-                aria-pressed={fullDocument}
-                className={fullDocument ? "active" : ""}
-                onClick={() => setFullDocument(true)}
-              >
-                Full document
-              </button>
-              <button
-                aria-pressed={!fullDocument}
-                className={!fullDocument ? "active" : ""}
-                onClick={() => setFullDocument(false)}
-              >
-                Snippet
-              </button>
-            </div>
-            {exportError ? (
-              <p role="alert" className="export-error">
-                {exportError}
-              </p>
-            ) : (
-              <textarea
-                className="code-output"
-                aria-label="Generated LaTeX"
-                readOnly
-                spellCheck={false}
-                value={code}
-              />
-            )}
-            <div className="export-actions">
-              <button
-                className="primary-button"
-                disabled={!!exportError}
-                onClick={() => void copy()}
-              >
-                {copied ? <Check size={16} /> : <Copy size={16} />}{" "}
-                {copied ? "Copied" : "Copy code"}
-              </button>
-              <button
-                className="secondary-button"
-                disabled={!!exportError}
-                onClick={() => void saveExport()}
-              >
-                <Download size={16} /> Save .tex
-              </button>
-            </div>
-            <p className="export-note">
-              {fullDocument
-                ? "Compile this file in Overleaf or your LaTeX editor."
-                : "Add \\usepackage{circuitikz} to your document preamble."}{" "}
-              The canvas is a schematic preview; LaTeX handles the final
-              typesetting.
-            </p>
-          </aside>
+          <ExportPanel
+            doc={doc}
+            fullDocument={fullDocument}
+            onFullDocument={setFullDocument}
+            onClose={() => setExportOpen(false)}
+            onStatus={setStatus}
+            onError={fail}
+          />
         ) : (
-          <aside className="inspector" aria-label="Properties">
-            <div className="panel-heading">
-              <h2>{selectedName ? "Properties" : "Document"}</h2>
-              {selection && (
-                <IconButton
-                  title="Clear selection"
-                  onClick={() => setSelection(null)}
-                >
-                  <X size={15} />
-                </IconButton>
-              )}
-            </div>
-            {selectedName ? (
-              <>
-                <div className="selection-heading">
-                  {component && <SymbolPreview kind={component.kind} />}
-                  <div>
-                    <h3>{selectedName}</h3>
-                    <p>
-                      {component?.reference ||
-                        (annotation ? "Annotation" : "Connection")}
-                    </p>
-                  </div>
-                </div>
-                {component && (
-                  <div className="properties-form">
-                    <label>
-                      Reference
-                      <input
-                        aria-label="Component reference"
-                        value={component.reference}
-                        onChange={(e) =>
-                          doCommit({
-                            ...doc,
-                            components: doc.components.map((c) =>
-                              c.id === component.id
-                                ? { ...c, reference: e.target.value }
-                                : c,
-                            ),
-                          })
-                        }
-                      />
-                    </label>
-                    <label>
-                      Value
-                      <input
-                        aria-label="Component value"
-                        value={component.value}
-                        placeholder="e.g. 10 kΩ"
-                        onChange={(e) =>
-                          doCommit({
-                            ...doc,
-                            components: doc.components.map((c) =>
-                              c.id === component.id
-                                ? { ...c, value: e.target.value }
-                                : c,
-                            ),
-                          })
-                        }
-                      />
-                    </label>
-                    <label>
-                      Label format
-                      <select
-                        aria-label="Component label format"
-                        value={component.labelMode}
-                        onChange={(e) =>
-                          doCommit({
-                            ...doc,
-                            components: doc.components.map((c) =>
-                              c.id === component.id
-                                ? {
-                                    ...c,
-                                    labelMode: e.target.value as
-                                      "text" | "latex",
-                                  }
-                                : c,
-                            ),
-                          })
-                        }
-                      >
-                        <option value="text">Plain text</option>
-                        <option value="latex">LaTeX source</option>
-                      </select>
-                    </label>
-                    {component.labelMode === "latex" && (
-                      <p className="field-note">
-                        Use $R_1$ for math. Your source is preserved exactly.
-                      </p>
-                    )}
-                    <label>
-                      Label position
-                      <select
-                        aria-label="Component label position"
-                        value={component.labelPosition ?? "auto"}
-                        onChange={(e) =>
-                          doCommit({
-                            ...doc,
-                            components: doc.components.map((c) =>
-                              c.id === component.id
-                                ? {
-                                    ...c,
-                                    labelPosition: e.target
-                                      .value as NonNullable<
-                                      typeof c.labelPosition
-                                    >,
-                                  }
-                                : c,
-                            ),
-                          })
-                        }
-                      >
-                        <option value="auto">Automatic</option>
-                        <option value="above">Above</option>
-                        <option value="below">Below</option>
-                        <option value="left">Left</option>
-                        <option value="right">Right</option>
-                      </select>
-                    </label>
-                    <div className="position-fields">
-                      <label>
-                        X
-                        <input
-                          type="number"
-                          aria-label="Component X position"
-                          value={component.position.x}
-                          onChange={(e) => {
-                            if (e.target.value !== "")
-                              doCommit(
-                                moveComponent(doc, component.id, {
-                                  position: {
-                                    ...component.position,
-                                    x: Math.round(Number(e.target.value)),
-                                  },
-                                }),
-                              );
-                          }}
-                        />
-                      </label>
-                      <label>
-                        Y
-                        <input
-                          type="number"
-                          aria-label="Component Y position"
-                          value={component.position.y}
-                          onChange={(e) => {
-                            if (e.target.value !== "")
-                              doCommit(
-                                moveComponent(doc, component.id, {
-                                  position: {
-                                    ...component.position,
-                                    y: Math.round(Number(e.target.value)),
-                                  },
-                                }),
-                              );
-                          }}
-                        />
-                      </label>
-                    </div>
-                    <div className="property-actions">
-                      <button className="secondary-button" onClick={rotate}>
-                        <RotateCw size={15} />
-                        {component.rotation}°
-                      </button>
-                      <button
-                        className={`secondary-button ${component.mirrored ? "active" : ""}`}
-                        aria-pressed={component.mirrored}
-                        onClick={mirror}
-                      >
-                        <FlipHorizontal2 size={15} />
-                        Mirror
-                      </button>
-                    </div>
-                  </div>
-                )}
-                {annotation && (
-                  <div className="properties-form">
-                    <label>
-                      Label text
-                      <textarea
-                        aria-label="Annotation text"
-                        rows={4}
-                        value={annotation.text}
-                        onChange={(e) =>
-                          doCommit({
-                            ...doc,
-                            annotations: doc.annotations.map((a) =>
-                              a.id === annotation.id
-                                ? { ...a, text: e.target.value }
-                                : a,
-                            ),
-                          })
-                        }
-                      />
-                    </label>
-                    <label>
-                      Label format
-                      <select
-                        aria-label="Annotation label format"
-                        value={annotation.labelMode}
-                        onChange={(e) =>
-                          doCommit({
-                            ...doc,
-                            annotations: doc.annotations.map((a) =>
-                              a.id === annotation.id
-                                ? {
-                                    ...a,
-                                    labelMode: e.target.value as
-                                      "text" | "latex",
-                                  }
-                                : a,
-                            ),
-                          })
-                        }
-                      >
-                        <option value="text">Plain text</option>
-                        <option value="latex">LaTeX source</option>
-                      </select>
-                    </label>
-                    <p className="field-note">
-                      Drag the label to move it. LaTeX labels display as source
-                      on the canvas.
-                    </p>
-                  </div>
-                )}
-                {selection?.type === "wire" && (
-                  <p className="inspector-description">
-                    Drag the square bend handles to change this wire’s route.
-                    Its terminal connections stay attached when components move.
-                  </p>
-                )}
-                {selection?.type === "junction" && (
-                  <p className="inspector-description">
-                    Wires meeting at this dot are connected. Crossing wires
-                    without a dot stay separate.
-                  </p>
-                )}
-                <div className="selection-actions">
-                  {(component || annotation) && (
-                    <button className="secondary-button" onClick={duplicate}>
-                      <Copy size={15} />
-                      Duplicate
-                    </button>
-                  )}
-                  <button className="danger-button" onClick={remove}>
-                    <Trash2 size={15} />
-                    Delete
-                  </button>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="properties-form">
-                  <label>
-                    Project name
-                    <input
-                      aria-label="Project name"
-                      value={doc.title}
-                      onChange={(e) =>
-                        doCommit({ ...doc, title: e.target.value })
-                      }
-                    />
-                  </label>
-                </div>
-                <div className="inspector-tip">
-                  <MousePointer2 size={21} />
-                  <h3>A place for every detail.</h3>
-                  <p>
-                    Select a component to edit its value, label, and
-                    orientation.
-                  </p>
-                </div>
-                <div className="quick-guide">
-                  <h3>Drawing essentials</h3>
-                  <p>
-                    <kbd>W</kbd>
-                    <span>Connect components</span>
-                  </p>
-                  <p>
-                    <kbd>R</kbd>
-                    <span>Rotate a component</span>
-                  </p>
-                  <p>
-                    <kbd>Esc</kbd>
-                    <span>Return to selection</span>
-                  </p>
-                  <button
-                    className="text-button"
-                    onClick={() => setDialog("help")}
-                  >
-                    All shortcuts <ArrowUpRight size={14} />
-                  </button>
-                </div>
-                <div className="document-actions">
-                  <button
-                    className="secondary-button"
-                    disabled={busy}
-                    onClick={() => void save(true)}
-                  >
-                    <Save size={15} />
-                    Save project as…
-                  </button>
-                  <p>Editable .ctikz.json file</p>
-                </div>
-              </>
-            )}
-          </aside>
+          <Inspector
+            doc={doc}
+            selection={selection}
+            busy={busy}
+            onCommit={doCommit}
+            onClearSelection={() => setSelection(null)}
+            onRotate={rotate}
+            onMirror={mirror}
+            onDuplicate={duplicate}
+            onDelete={remove}
+            onSaveAs={() => void save(true)}
+            onHelp={() => setDialog("help")}
+          />
         )}
       </main>
       <footer className="statusbar">
@@ -1087,133 +417,30 @@ export default function App() {
         </span>
       </footer>
       {dialog && (
-        <div
-          className="modal-backdrop"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) setDialog(null);
-          }}
-        >
-          <section
-            className="modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="dialog-title"
-          >
-            <div className="modal-heading">
-              <h2 id="dialog-title">
-                {dialog === "examples"
-                  ? "Start with a circuit."
-                  : "A quick guide to drawing"}
-              </h2>
-              <IconButton title="Close dialog" onClick={() => setDialog(null)}>
-                <X />
-              </IconButton>
-            </div>
-            {dialog === "examples" ? (
-              <>
-                <p className="modal-intro">
-                  Four editable circuits to explore the tools and LaTeX export.
-                </p>
-                <div className="example-list">
-                  {examples.map((ex) => (
-                    <button
-                      key={ex.name}
-                      onClick={() =>
-                        guard(() => replace(ex.build(), null, true))
-                      }
-                    >
-                      <div>
-                        <h3>{ex.name}</h3>
-                        <p>{ex.description}</p>
-                      </div>
-                      <ArrowUpRight size={19} />
-                    </button>
-                  ))}
-                </div>
-              </>
-            ) : (
-              <>
-                <p className="modal-intro">
-                  Place components from the library, connect their terminals,
-                  then export your drawing.
-                </p>
-                <div className="shortcuts-list">
-                  {shortcuts.map(([key, text]) => (
-                    <div key={key}>
-                      <span>{text}</span>
-                      <kbd>{key}</kbd>
-                    </div>
-                  ))}
-                </div>
-                <p className="help-note">
-                  <strong>Wiring:</strong> Click a terminal to start. Click
-                  empty space for bends; click another terminal or wire to
-                  finish. Enter finishes at the cursor, and Tab switches the
-                  bend direction. Crossing wires connect only when you add a
-                  junction. Pinch to zoom, or use the canvas controls.
-                </p>
-                <p className="help-note">
-                  <strong>Insert into a wire:</strong> Place a two-terminal
-                  component on a straight wire, or drag an unconnected one onto
-                  it. Press R to align it. Two blue rings preview the
-                  connections; click or release to make the gap. Leave room on
-                  both sides, clear of bends and junctions. Escape cancels.
-                </p>
-                <p className="help-note">
-                  <strong>Labels:</strong> Plain text is escaped for LaTeX. In
-                  LaTeX mode, include math delimiters such as $R_1$. The
-                  exported figure uses CircuiTikZ’s typesetting.
-                </p>
-              </>
-            )}
-          </section>
-        </div>
+        <Dialog
+          dialog={dialog}
+          onClose={() => setDialog(null)}
+          onExample={(ex) => guard(() => replace(ex.build(), null, true))}
+        />
       )}
       {pending && (
-        <div className="modal-backdrop">
-          <section
-            className="modal unsaved-modal"
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="unsaved-title"
-          >
-            <h2 id="unsaved-title">Save your changes?</h2>
-            <p>“{doc.title}” has edits that haven’t been saved.</p>
-            <div className="unsaved-actions">
-              <button
-                className="secondary-button"
-                disabled={busy}
-                onClick={() => setPending(null)}
-              >
-                Cancel
-              </button>
-              <button
-                className="secondary-button"
-                disabled={busy}
-                onClick={() => {
-                  const action = pending;
-                  setPending(null);
-                  action();
-                }}
-              >
-                Discard changes
-              </button>
-              <button
-                className="primary-button"
-                disabled={busy}
-                onClick={async () => {
-                  if (await save()) {
-                    const action = pending;
-                    setPending(null);
-                    action();
-                  }
-                }}
-              >
-                Save changes
-              </button>
-            </div>
-          </section>
-        </div>
+        <UnsavedDialog
+          title={doc.title}
+          busy={busy}
+          onCancel={() => setPending(null)}
+          onDiscard={() => {
+            const action = pending;
+            setPending(null);
+            action();
+          }}
+          onSave={async () => {
+            if (await save()) {
+              const action = pending;
+              setPending(null);
+              action();
+            }
+          }}
+        />
       )}
     </div>
   );
