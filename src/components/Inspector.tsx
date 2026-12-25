@@ -149,7 +149,8 @@ export function Inspector({
               </label>
               {component.labelMode === "latex" && (
                 <p className="field-note">
-                  Use $R_1$ for math. Your source is preserved exactly.
+                  Use $R_1$ for math. The canvas previews it; the export keeps
+                  your source exactly.
                 </p>
               )}
               <label>
@@ -250,8 +251,8 @@ export function Inspector({
                 </select>
               </label>
               <p className="field-note">
-                Drag the label to move it. LaTeX labels display as source on the
-                canvas.
+                Drag the label to move it. The canvas previews LaTeX math; the
+                export keeps your source exactly.
               </p>
             </div>
           )}

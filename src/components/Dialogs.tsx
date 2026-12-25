@@ -101,8 +101,10 @@ export function Dialog({
             </p>
             <p className="help-note">
               <strong>Labels:</strong> Plain text is escaped for LaTeX. In LaTeX
-              mode, include math delimiters such as $R_1$. The exported figure
-              uses CircuiTikZ’s typesetting.
+              mode, include math delimiters such as $R_1$. The canvas previews
+              the math, and the exported figure uses CircuiTikZ’s typesetting. A
+              label the preview can’t draw is shown as source with a wavy
+              underline; LaTeX may still compile it.
             </p>
           </>
         )}

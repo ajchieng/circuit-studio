@@ -439,6 +439,10 @@ button svg {
 .component-value {
   font-weight: 400;
 }
+.math-error {
+  text-decoration: underline wavy #c0392b;
+  text-decoration-thickness: 1px;
+}
 .terminal {
   fill: #fff;
   stroke: #4270ba;

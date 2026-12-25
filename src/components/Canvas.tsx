@@ -8,6 +8,8 @@ import {
 } from "react";
 import { ComponentDrawing } from "./Symbol";
 import { publishCursor } from "./CursorReadout";
+import { MathLabel } from "./MathLabel";
+import { annotationTex, tryTex } from "../core/math";
 import { placeComponent } from "../core/insertion";
 import {
   GRID,
@@ -639,18 +641,37 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
                 pointerEvents="none"
               />
             ))}
-          {shown.annotations.map((a) => (
-            <text
-              data-annotation={a.id}
-              key={a.id}
-              x={a.position.x * GRID}
-              y={a.position.y * GRID}
-              className={`annotation ${selection?.id === a.id ? "selected" : ""}`}
-              dominantBaseline="middle"
-            >
-              {a.text}
-            </text>
-          ))}
+          {shown.annotations.map((a) => {
+            const className = `annotation ${selection?.id === a.id ? "selected" : ""}`;
+            if (a.labelMode !== "latex")
+              return (
+                <text
+                  data-annotation={a.id}
+                  key={a.id}
+                  x={a.position.x * GRID}
+                  y={a.position.y * GRID}
+                  className={className}
+                  dominantBaseline="middle"
+                >
+                  {a.text}
+                </text>
+              );
+            const { tex, error } = tryTex(() => annotationTex(a));
+            return (
+              <g data-annotation={a.id} key={a.id} className={className}>
+                <MathLabel
+                  tex={tex}
+                  parseError={error}
+                  source={a.text}
+                  x={a.position.x * GRID}
+                  y={a.position.y * GRID}
+                  anchor="start"
+                  fontSize={14}
+                  hitArea
+                />
+              </g>
+            );
+          })}
           {selection?.type === "wire" &&
             shown.wires
               .find((w) => w.id === selection.id)
