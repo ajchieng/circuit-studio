@@ -2,6 +2,7 @@
 name = "circuit-studio"
 version = "1.1.0"
 description = "Draw circuits and export CircuiTikZ"
+license = "MIT"
 edition = "2021"
 
 [build-dependencies]

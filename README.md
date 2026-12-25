@@ -76,6 +76,8 @@ npm run package          # Build a Mac .app for the current architecture
 
 If Playwright has no installed browser, run `npx playwright install chromium` once. If the selected full Xcode is not initialized but Command Line Tools are installed, use `DEVELOPER_DIR=/Library/Developer/CommandLineTools npm run package`. No global Xcode selection change is required.
 
+GitHub Actions runs the build, unit tests, and Playwright tests on every push and pull request. A second job regenerates the example LaTeX, checks it matches the committed files, and compiles every document with Tectonic.
+
 Tauri normally places the app under `src-tauri/target/release/bundle/macos/`. A custom `CARGO_TARGET_DIR` changes that location. JavaScript and Rust lockfiles are included for reproducible dependency resolution.
 
 ## LaTeX verification
@@ -105,3 +107,7 @@ Full documents require `standalone`, `fontenc`, and `circuitikz`. Snippets requi
 - `scripts/`: sample generation and end-to-end workflow tests.
 
 Version 1 supports the 15 components in the library. It does not include simulation, automatic obstacle routing, LTspice `.asc` import, LaTeX import, a compiled preview, digital logic, or cloud storage. Intel and Windows packages have not been built or validated.
+
+## License
+
+[MIT](LICENSE)
