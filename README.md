@@ -15,7 +15,8 @@ Choose **Examples** to open an editable circuit, or start with the blank canvas.
 3. Wires crossing in the middle stay separate. Use **J** to add an explicit junction. Ending a wire on another wire adds a junction automatically. Branches at shared component terminals also show connection dots.
 4. Select a component to edit its reference, value, label format, label position, location, and orientation. Drag it to move; attached wires follow. Select a wire and drag its square bend handles to reshape it.
 5. Use **T** to place a free-standing label. Plain text is escaped for LaTeX. In **LaTeX source** mode, enter source such as `$R_1$` or `$v_{out}$`, including math delimiters. Raw LaTeX is displayed literally on the canvas.
-6. Click **Export LaTeX**. Copy a snippet into an existing document, or save a full `.tex` document and compile it in Overleaf or a local LaTeX editor.
+6. Click **Export LaTeX**. Copy a snippet into an existing document, or save a full `.tex` document and compile it in Overleaf or a local LaTeX editor. Exported parts are named after their references (`R1`, `Q1`) when a reference is unique and contains only letters and digits, so your own TikZ code can use anchors such as `(Q1.B)`. Other parts are named `c1`, `c2`, and so on.
+7. Choose **American** or **European** symbols in the Document panel or the status bar. The choice is saved with the project and used in the export.
 
 The canvas is a schematic preview. CircuiTikZ controls final symbol proportions and typography; named pin adapters connect its native symbols to the editor's grid. Labels stay upright when components rotate. You can choose a different label position if a wire or neighboring component overlaps one.
 
@@ -45,9 +46,11 @@ This works with resistors, capacitors, inductors, voltage/current sources, and d
 ## Files and data
 
 - Editable projects use **`.ctikz.json`**, schema version 1. Geometry uses grid units with positive Y downward; exports map each unit to 0.3 cm and invert Y.
+- An optional `symbolStyle` of `"european"` selects European symbols; when it is absent, symbols are American.
 - Components have stable IDs, kind, position, quarter-turn rotation, mirror state, reference, value, label mode, and optional label position.
 - A wire stores two endpoints and intermediate bends. Endpoints reference a named component terminal, an explicit junction, or a free coordinate. Pan/zoom and undo history are session state, not document content.
 - Invalid files, unsupported schemas/components, duplicate IDs, and dangling references are rejected before replacing the active drawing. Files are limited to 5 MB.
+- Typing into a field undoes as one step; the next field, a blur, or a canvas edit starts a new step. Undo keeps the selection while the selected item still exists.
 - New/open/close/quit protect unsaved edits with Save, Discard, and Cancel choices. Save dialog cancellation leaves the drawing open.
 - Deleting a connected component leaves its wires at the previous terminal locations. Duplicating a component does not duplicate attached wires.
 - The application does not send projects anywhere. Native file access is limited to paths granted through open/save dialogs. No telemetry or runtime network requests are included.

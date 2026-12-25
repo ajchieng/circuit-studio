@@ -858,6 +858,23 @@ kbd {
   white-space: nowrap;
   font-size: 9px;
   color: #6c798c;
+  align-items: center;
+}
+.status-toggle {
+  padding: 2px 4px;
+  margin: -2px -4px;
+  border-radius: 4px;
+  background: transparent;
+  font-size: inherit;
+  color: inherit;
+}
+.status-toggle:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.cursor-readout {
+  min-width: 74px;
+  font-variant-numeric: tabular-nums;
 }
 .error-banner {
   display: flex;

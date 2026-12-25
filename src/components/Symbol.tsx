@@ -4,8 +4,52 @@ import {
   registry,
   type Component,
   type Kind,
+  type SymbolStyle,
 } from "../core/model";
-export function Symbol({ kind }: { kind: Kind }) {
+/** Symbols that CircuiTikZ draws differently in its european style. */
+function EuropeanSymbol({ kind }: { kind: Kind }) {
+  const leads = <path d="M-3 0H-1.4M1.4 0H3" />;
+  switch (kind) {
+    case "resistor":
+      return <path d="M-3 0H-1.5M1.5 0H3M-1.5-.5H1.5V.5H-1.5Z" />;
+    case "inductor":
+      return (
+        <>
+          <path d="M-3 0H-1.5M1.5 0H3" />
+          <path d="M-1.5-.45H1.5V.45H-1.5Z" fill="currentColor" />
+        </>
+      );
+    case "vdc":
+      return (
+        <>
+          {leads}
+          <circle r="1.4" />
+          <path d="M-1.4 0H1.4" />
+        </>
+      );
+    case "current":
+      return (
+        <>
+          {leads}
+          <circle r="1.4" />
+          <path d="M0-1.4V1.4" />
+        </>
+      );
+    default:
+      return null;
+  }
+}
+export function Symbol({
+  kind,
+  style = "american",
+}: {
+  kind: Kind;
+  style?: SymbolStyle;
+}) {
+  if (style === "european") {
+    const european = EuropeanSymbol({ kind });
+    if (european) return european;
+  }
   const leads = <path d="M-3 0H-1.4M1.4 0H3" />;
   const diode = (
     <>
@@ -105,7 +149,13 @@ export function Symbol({ kind }: { kind: Kind }) {
       );
   }
 }
-export function SymbolPreview({ kind }: { kind: Kind }) {
+export function SymbolPreview({
+  kind,
+  style,
+}: {
+  kind: Kind;
+  style?: SymbolStyle;
+}) {
   return (
     <svg
       viewBox="-92 -78 184 156"
@@ -120,18 +170,20 @@ export function SymbolPreview({ kind }: { kind: Kind }) {
         strokeLinejoin="round"
         strokeLinecap="round"
       >
-        <Symbol kind={kind} />
+        <Symbol kind={kind} style={style} />
       </g>
     </svg>
   );
 }
 export function ComponentDrawing({
   component: c,
+  style,
   selected = false,
   ghost = false,
   terminals = false,
 }: {
   component: Component;
+  style?: SymbolStyle;
   selected?: boolean;
   ghost?: boolean;
   terminals?: boolean;
@@ -160,7 +212,7 @@ export function ComponentDrawing({
           strokeLinejoin="round"
           strokeLinecap="round"
         >
-          <Symbol kind={c.kind} />
+          <Symbol kind={c.kind} style={style} />
         </g>
         {terminals &&
           def.terminals.map((t) => (

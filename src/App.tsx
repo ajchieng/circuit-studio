@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Maximize, Minus, Plus, X } from "lucide-react";
 import { Canvas, type CanvasHandle, type Tool } from "./components/Canvas";
+import { CursorReadout } from "./components/CursorReadout";
 import { Dialog, UnsavedDialog, type DialogName } from "./components/Dialogs";
 import { ExportPanel, fileName } from "./components/ExportPanel";
 import { IconButton } from "./components/IconButton";
@@ -13,12 +14,14 @@ import {
   makeComponent,
   moveComponent,
   registry,
+  selectionExists,
   uid,
+  withSymbolStyle,
   type Circuit,
   type Kind,
   type Selection,
 } from "./core/model";
-import { commit, history, redo, undo } from "./core/history";
+import { commit, endGroup, history, redo, undo } from "./core/history";
 import { parseCircuit, serialize } from "./core/serialization";
 import { useFocusTrap } from "./hooks/useFocusTrap";
 import { useShortcuts } from "./hooks/useShortcuts";
@@ -62,8 +65,13 @@ export default function App() {
     selection?.type === "annotation"
       ? doc.annotations.find((a) => a.id === selection.id)
       : undefined;
+  const european = doc.symbolStyle === "european";
   const actions = useRef<Record<string, () => void>>({});
-  const doCommit = useCallback((d: Circuit) => setH((h) => commit(h, d)), []);
+  const doCommit = useCallback(
+    (d: Circuit, group?: string) => setH((h) => commit(h, d, group)),
+    [],
+  );
+  const endEdit = useCallback(() => setH(endGroup), []);
   const cancel = () => {
     setPlacing(null);
     setTool("select");
@@ -214,12 +222,10 @@ export default function App() {
     undo: () => {
       cancel();
       setH(undo);
-      setSelection(null);
     },
     redo: () => {
       cancel();
       setH(redo);
-      setSelection(null);
     },
     rotate,
     mirror,
@@ -280,6 +286,13 @@ export default function App() {
     window.addEventListener("beforeunload", before);
     return () => window.removeEventListener("beforeunload", before);
   }, [doc.title, dirty]);
+  // A new selection starts a new undo step even if a field kept focus.
+  useEffect(() => setH(endGroup), [selection]);
+  // Undo, redo, and deletes can remove the selected item; keep the selection
+  // only while it still exists.
+  useEffect(() => {
+    if (selection && !selectionExists(doc, selection)) setSelection(null);
+  }, [doc, selection]);
   useShortcuts({
     modalOpen: !!(pending || dialog),
     panelOpen: exportOpen,
@@ -330,7 +343,11 @@ export default function App() {
         </div>
       )}
       <main className="workspace">
-        <Library placing={placing} onPick={pickComponent} />
+        <Library
+          placing={placing}
+          symbolStyle={doc.symbolStyle}
+          onPick={pickComponent}
+        />
         <section className="drawing-area" aria-label="Schematic editor">
           <Canvas
             ref={canvas}
@@ -397,6 +414,7 @@ export default function App() {
             selection={selection}
             busy={busy}
             onCommit={doCommit}
+            onEndEdit={endEdit}
             onClearSelection={() => setSelection(null)}
             onRotate={rotate}
             onMirror={mirror}
@@ -415,7 +433,17 @@ export default function App() {
           {status}
         </span>
         <span className="status-end">
-          American symbols <span>·</span> Grid snap on
+          <button
+            className="status-toggle"
+            title={`Switch to ${european ? "American" : "European"} symbols`}
+            onClick={() =>
+              doCommit(withSymbolStyle(doc, european ? "american" : "european"))
+            }
+          >
+            {european ? "European" : "American"} symbols
+          </button>
+          <span>·</span>
+          <CursorReadout />
         </span>
       </footer>
       {dialog && (

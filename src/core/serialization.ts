@@ -27,6 +27,12 @@ export function parseCircuit(source: string): Circuit {
     )
   )
     throw new Error("The project is missing required drawing data.");
+  if (
+    data.symbolStyle !== undefined &&
+    data.symbolStyle !== "american" &&
+    data.symbolStyle !== "european"
+  )
+    throw new Error("Unsupported symbol style.");
   const ids = new Set<string>();
   const id = (item: unknown): item is Record<string, unknown> => {
     if (

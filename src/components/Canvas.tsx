@@ -7,6 +7,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { ComponentDrawing } from "./Symbol";
+import { publishCursor } from "./CursorReadout";
 import { placeComponent } from "../core/insertion";
 import {
   GRID,
@@ -89,6 +90,7 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
   const setCursor = (p: Point | null) => {
     cursorRef.current = p;
     setCursorState(p);
+    publishCursor(p);
   };
   const [draft, setDraft] = useState<Point[]>([]);
   const [horizontal, setHorizontal] = useState(true);
@@ -508,7 +510,10 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
         onPointerUp={pointerUp}
         onPointerCancel={cancel}
         onPointerEnter={() => setHovered(true)}
-        onPointerLeave={() => setHovered(false)}
+        onPointerLeave={() => {
+          setHovered(false);
+          publishCursor(null);
+        }}
         onDoubleClick={() => {
           if (tool === "wire" && draft.length > 1) finishWire(draft);
         }}
@@ -593,6 +598,7 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
               <ComponentDrawing
                 key={c.id}
                 component={c}
+                style={doc.symbolStyle}
                 selected={selection?.id === c.id}
                 terminals={
                   tool === "wire" || selection?.id === c.id || !!placing
@@ -663,7 +669,12 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
             <path className="draft-wire" d={path(draftPoints)} />
           )}
           {ghost && hovered && (
-            <ComponentDrawing component={ghost} ghost terminals />
+            <ComponentDrawing
+              component={ghost}
+              style={doc.symbolStyle}
+              ghost
+              terminals
+            />
           )}
           {insertion?.status === "ready" &&
             insertion.terminals.map((p, i) => (

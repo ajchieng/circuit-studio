@@ -10,15 +10,17 @@ import {
   orthogonal,
   registry,
   resolveEndpoint,
+  selectionExists,
+  withSymbolStyle,
   snap,
   terminalPoint,
   wirePoints,
   type Kind,
 } from "./model";
-import { coordinate, escapeLatex, exportLatex } from "./export";
+import { coordinate, escapeLatex, exportLatex, nodeNames } from "./export";
 import { parseCircuit, serialize } from "./serialization";
 import { examples } from "./examples";
-import { commit, history, redo, undo } from "./history";
+import { commit, endGroup, history, redo, undo } from "./history";
 describe("geometry and connection semantics", () => {
   it("snaps positive and negative coordinates and inverts canvas Y in export", () => {
     expect(snap({ x: 2.7, y: -2.7 })).toEqual({ x: 3, y: -3 });
@@ -126,6 +128,55 @@ describe("history and file validation", () => {
       expect(redo(undo(h)).present).toEqual(doc);
     }
   });
+  it("merges a run of edits to one field into a single undo step", () => {
+    const base = examples[0].build();
+    const typed = (value: string) => ({
+      ...base,
+      components: base.components.map((c, i) => (i ? c : { ...c, value })),
+    });
+    let h = history(base);
+    for (const value of ["4", "47", "47 ", "47 k", "47 kΩ"])
+      h = commit(h, typed(value), "c:value");
+    expect(h.past).toHaveLength(1);
+    expect(h.present.components[0].value).toBe("47 kΩ");
+    expect(undo(h).present).toEqual(base);
+    expect(redo(undo(h)).present.components[0].value).toBe("47 kΩ");
+  });
+  it("starts a new undo step for another field, after endGroup, or after a plain commit", () => {
+    const base = examples[0].build();
+    const edit = (patch: Partial<(typeof base.components)[0]>) => ({
+      ...base,
+      components: base.components.map((c, i) => (i ? c : { ...c, ...patch })),
+    });
+    let h = commit(history(base), edit({ value: "1" }), "c:value");
+    h = commit(h, edit({ value: "1", reference: "R9" }), "c:reference");
+    expect(h.past).toHaveLength(2);
+    h = endGroup(h);
+    h = commit(h, edit({ value: "1", reference: "R99" }), "c:reference");
+    expect(h.past).toHaveLength(3);
+    h = commit(h, { ...h.present, title: "Moved" });
+    h = commit(h, edit({ value: "1", reference: "R999" }), "c:reference");
+    expect(h.past).toHaveLength(5);
+  });
+  it("does not open a group for an edit that changes nothing", () => {
+    const base = examples[0].build();
+    let h = commit(history(base), base, "c:value");
+    expect(h.group).toBeUndefined();
+    h = commit(h, { ...base, title: "Changed" }, "c:value");
+    expect(undo(h).present).toEqual(base);
+  });
+  it("keeps the selection only while the selected item exists", () => {
+    const doc = examples[0].build();
+    const id = doc.components[0].id;
+    expect(selectionExists(doc, { type: "component", id })).toBe(true);
+    expect(
+      selectionExists(deleteSelection(doc, { type: "component", id }), {
+        type: "component",
+        id,
+      }),
+    ).toBe(false);
+    expect(selectionExists(doc, null)).toBe(false);
+  });
   it("rejects corrupt data, future schemas, unknown symbols, and missing references", () => {
     expect(() => parseCircuit("{")).toThrow();
     const doc = examples[0].build();
@@ -181,10 +232,54 @@ describe("CircuiTikZ exporter", () => {
           expect(code).not.toMatch(/NaN|undefined/);
           if (registry[kind].node && kind !== "ground")
             for (const t of registry[kind].terminals)
-              expect(code).toContain(`c1.${t.anchor}`);
+              expect(code).toContain(`${c.reference}.${t.anchor}`);
         }
     },
   );
+  it("names nodes after unique plain references and falls back to c<n>", () => {
+    const doc = emptyCircuit();
+    const add = (kind: Kind, reference: string) => {
+      const c = makeComponent(doc, kind, {
+        x: doc.components.length * 8,
+        y: 0,
+      });
+      c.reference = reference;
+      doc.components.push(c);
+      return c;
+    };
+    const q = add("npn", "Q1"),
+      r = add("resistor", "R1"),
+      dupA = add("resistor", "R2"),
+      dupB = add("resistor", "R2"),
+      math = add("resistor", "$R_3$"),
+      ground = add("ground", ""),
+      taken = add("capacitor", "c5");
+    const names = nodeNames(doc);
+    expect(names.get(q.id)).toBe("Q1");
+    expect(names.get(r.id)).toBe("R1");
+    expect(names.get(dupA.id)).toBe("c3");
+    expect(names.get(dupB.id)).toBe("c4");
+    expect(names.get(math.id)).toBe("c6");
+    expect(names.get(ground.id)).toBe("c7");
+    expect(names.get(taken.id)).toBe("c5");
+    expect(new Set(names.values()).size).toBe(doc.components.length);
+    const code = exportLatex(doc);
+    expect(code).toContain("(Q1) at");
+    expect(code).toContain("(Q1.B)");
+    expect(code).toContain("name=R1]");
+  });
+  it("exports the document's symbol style and keeps american files unchanged", () => {
+    const doc = examples[0].build();
+    expect(exportLatex(doc)).toContain("[american, voltage dir=RP]");
+    const european = withSymbolStyle(doc, "european");
+    expect(exportLatex(european)).toContain("[european, voltage dir=RP]");
+    expect(parseCircuit(serialize(european)).symbolStyle).toBe("european");
+    const back = withSymbolStyle(european, "american");
+    expect(serialize(back)).toBe(serialize(doc));
+    expect(() =>
+      parseCircuit(JSON.stringify({ ...doc, symbolStyle: "british" })),
+    ).toThrow("symbol style");
+  });
   it("is deterministic, preserves junctions, and exports only a snippet when requested", () => {
     const doc = examples[0].build();
     const code = exportLatex(doc);

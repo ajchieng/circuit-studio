@@ -166,3 +166,51 @@ test("examples and export fit large and minimum desktop windows", async ({
     page.getByRole("button", { name: "Save .tex", exact: true }),
   ).toBeVisible();
 });
+test("typing into a field undoes as one step and keeps the selection", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "Resistor", exact: true }).click();
+  await clickGrid(page, 8, 8);
+  await page.keyboard.press("Escape");
+  await clickGrid(page, 8, 8);
+  const value = page.getByLabel("Component value");
+  await value.fill("");
+  await value.pressSequentially("47 kΩ");
+  await value.blur();
+  await page.getByLabel("Component reference").fill("RLOAD");
+  await page.getByLabel("Component reference").blur();
+  const undoButton = page.getByRole("button", {
+    name: "Undo (⌘Z)",
+    exact: true,
+  });
+  await undoButton.click();
+  await expect(page.getByLabel("Component reference")).toHaveValue("R1");
+  await expect(value).toHaveValue("47 kΩ");
+  await undoButton.click();
+  await expect(value).toHaveValue("1 kΩ");
+  await page.getByRole("button", { name: "Redo (⇧⌘Z)", exact: true }).click();
+  await expect(value).toHaveValue("47 kΩ");
+});
+test("the status bar switches symbol style and shows the pointer position", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "Resistor", exact: true }).click();
+  await clickGrid(page, 8, 8);
+  await page.keyboard.press("Escape");
+  await expect(page.getByLabel("Pointer position")).toHaveText("x 8, y 8");
+  const toggle = page.getByRole("button", { name: "American symbols" });
+  await toggle.click();
+  await expect(
+    page.getByRole("button", { name: "European symbols" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Symbol style")).toHaveValue("european");
+  await page.getByRole("button", { name: /Export LaTeX/ }).click();
+  await expect(page.getByLabel("Generated LaTeX")).toHaveValue(
+    /\[european, voltage dir=RP\]/,
+  );
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Undo (⌘Z)", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "American symbols" }),
+  ).toBeVisible();
+});
