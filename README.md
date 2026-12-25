@@ -33,6 +33,8 @@ The library has 25 parts in six groups: passives (including a potentiometer, tra
 
 The canvas is a schematic preview. CircuiTikZ controls final symbol proportions and typography; named pin adapters connect its native symbols to the editor's grid. Labels stay upright when components rotate. You can choose a different label position if a wire or neighboring component overlaps one.
 
+The editor follows your system's light or dark appearance. Exported LaTeX and images look the same either way: black lines on a transparent or white background. The Image tab previews the export on white.
+
 ### Insert a component into a wire
 
 Place a two-terminal component on an existing straight wire, or drag an unconnected component onto it. Use **R** to align it with the wire; orientation and polarity are never changed automatically. Two blue rings show the terminal connections, and the preview removes the wire between them. Click or release to insert. **Escape** cancels, and one **Undo** restores the original component and wire.

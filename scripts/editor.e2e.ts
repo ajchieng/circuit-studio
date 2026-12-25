@@ -478,3 +478,45 @@ test("wires route around parts unless auto-route is off", async ({ page }) => {
     page.getByRole("button", { name: "Auto-route off" }),
   ).toBeVisible();
 });
+test("dark mode themes the workspace but not the exports", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.getByRole("button", { name: "Examples", exact: true }).click();
+  await page.getByRole("button", { name: /Common-emitter amplifier/ }).click();
+  const color = (selector: string, property: string) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate(
+        (element, name) => getComputedStyle(element).getPropertyValue(name),
+        property,
+      );
+  const luminance = (rgb: string) => {
+    const [r, g, b] = rgb.match(/\d+/g)!.map(Number);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  // Dark paper, light schematic strokes.
+  expect(
+    luminance(await color(".drawing-area", "background-color")),
+  ).toBeLessThan(40);
+  expect(luminance(await color(".drawing-canvas", "color"))).toBeGreaterThan(
+    200,
+  );
+  expect(luminance(await color(".grid-dot", "fill"))).toBeLessThan(90);
+
+  await page.getByRole("button", { name: /Export LaTeX/ }).click();
+  await page.getByRole("tab", { name: "Image" }).click();
+  await expect(
+    page.getByAltText("Preview of the exported image"),
+  ).toBeVisible();
+  expect(await color(".image-preview", "background-color")).toBe(
+    "rgb(255, 255, 255)",
+  );
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Save .svg" }).click();
+  await mkdir(artifacts, { recursive: true });
+  const file = resolve(artifacts, "dark-mode.svg");
+  await (await download).saveAs(file);
+  const svg = (await readFile(file)).toString();
+  expect(svg).toContain('color="#000000"');
+  expect(svg).not.toMatch(/var\(--|currentColor/);
+});

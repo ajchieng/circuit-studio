@@ -5,7 +5,7 @@ colors:
   accent: "#245bce"
   accent-soft: "#e9effb"
   ink: "#263244"
-  secondary: "#627084"
+  secondary: "#5c6a7e"
   paper: "#fff"
   surface: "#f6f7f9"
   inspector: "#fafbfc"
@@ -91,6 +91,7 @@ The user-approved Mac system typography and familiar drawing-tool structure esta
 - Compact system typography with a separate monospace code surface.
 - Blue shared by primary actions, focus, and selection.
 - Flat panel construction with elevation reserved for overlays and inset state.
+- A dark appearance that follows the system setting, with exports that always stay light.
 
 ## Colors
 
@@ -110,6 +111,38 @@ The palette is cool and restrained, with one blue accent against white and graph
 
 ### Named Rules
 **The State Blue Rule.** Use blue to identify an available primary action, keyboard focus, or an active editing state; schematic content at rest stays graphite.
+
+**The Light Export Rule.** The dark appearance changes only the workspace. LaTeX, SVG, PNG, and PDF exports always draw black lines on a transparent or white page, and the image preview shows that page on white.
+
+### Tokens and the dark appearance
+
+`src/style.css` defines every interface color as a custom property on `:root`; a `prefers-color-scheme: dark` block redefines them. Components use only the tokens, never literal colors. The exception is the image preview's page, which is white in both themes. The macOS window and the browser follow the system appearance; there is no in-app switch.
+
+| Token | Role | Light | Dark |
+| --- | --- | --- | --- |
+| `paper` | Canvas, toolbar, fields, secondary buttons | `#fff` | `#14171c` |
+| `surface` | Title bar, library, status bar | `#f6f7f9` | `#1b1f25` |
+| `inspector` | Properties and export rails | `#fafbfc` | `#181b21` |
+| `raised` | Dialogs, selected segment | `#fff` | `#232831` |
+| `hover` / `hover-soft` | Hover backgrounds | `#e9edf3` / `#f0f3f8` | `#262b34` / `#1f242b` |
+| `track` | Segmented-control track | `#e9edf3` | `#101318` |
+| `line` / `line-soft` | Dividers | `#dfe3ea` / `#edf0f4` | `#2b313a` / `#232830` |
+| `field-line` / `field-line-hover` | Field and button borders | `#d9e0e9` / `#b7c2d3` | `#3a414d` / `#4f5867` |
+| `heading` | Headings, selected segment text | `#263b5a` | `#e6eaf0` |
+| `ink` | Body text, schematic strokes | `#263244` | `#d9dee6` |
+| `text` | Library names, dialog headings | `#3d4b60` | `#c2c9d3` |
+| `muted` | Field labels, tool icons | `#536176` | `#a8b1bd` |
+| `secondary` | Notes, hints, status text | `#5c6a7e` | `#959faf` |
+| `faint` / `faintest` | Icons, placeholders, dots | `#768298` / `#b4bdca` | `#7b8594` / `#4a525e` |
+| `accent` | Selection, focus, links, active tools | `#245bce` | `#7aa2f7` |
+| `accent-fill` / `accent-fill-hover` | Primary button | `#245bce` / `#174aad` | `#2f62cf` / `#3a6fe0` |
+| `accent-soft` / `accent-line` | Selection wash and its border | `#e9effb` / `#a9bfe9` | `#1e2b44` / `#3a5687` |
+| `grid-dot` | Canvas grid | `#cbd1da` | `#414955` |
+| `terminal` / `select-outline` | Terminal rings, selected bounds | `#4270ba` / `#7394d2` | `#7097dc` / `#5b80c4` |
+| `code` | LaTeX source text | `#23466e` | `#a8c3ee` |
+| `danger` / `danger-strong` | Delete, errors | `#b2363e` / `#9c2532` | `#f0868c` / `#f5b0b3` |
+
+In dark mode the accent splits in two: a lighter blue for text and strokes on dark surfaces, and a deeper blue under the primary button's white label. Every text pair meets WCAG AA (4.5:1) in both themes; the tightest are white on the hovered primary button in dark (4.64:1) and secondary text on the hover gray in light (4.68:1).
 
 ## Typography
 
@@ -184,7 +217,7 @@ Persistent containers are full-height rails, not independent cards. Their header
 
 ### Schematic Canvas
 
-Graphite SVG symbols and wire paths sit on white paper with subdued grid dots. Blue identifies selected elements. Selected component bounds are a light fill with a dashed outline; terminal circles and square bend handles expose editing affordances. Draft wires are blue and dashed; placement ghosts reduce opacity. A quiet floating hint provides the active interaction instruction, while the bottom control strip carries grid, zoom, and fit controls.
+Graphite SVG symbols and wire paths sit on white paper with subdued grid dots; in the dark appearance, light strokes sit on near-black paper. Blue identifies selected elements. Selected component bounds are a light fill with a dashed outline; terminal circles and square bend handles expose editing affordances. Draft wires are blue and dashed; placement ghosts reduce opacity. A quiet floating hint provides the active interaction instruction, while the bottom control strip carries grid, zoom, and fit controls.
 
 ### Code Export
 
