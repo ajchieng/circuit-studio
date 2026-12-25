@@ -62,6 +62,33 @@ export async function saveText(
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   return suggested;
 }
+/** Save an exported image: a Save dialog on the desktop, a download on the web. */
+export async function saveBinary(
+  data: Uint8Array,
+  suggested: string,
+  format: { name: string; extension: string; type: string },
+): Promise<string | null> {
+  if (native) {
+    const { save } = await import("@tauri-apps/plugin-dialog");
+    const { writeFile } = await import("@tauri-apps/plugin-fs");
+    const target = await save({
+      defaultPath: suggested,
+      filters: [{ name: format.name, extensions: [format.extension] }],
+    });
+    if (!target) return null;
+    await writeFile(target, data);
+    return target;
+  }
+  const url = URL.createObjectURL(
+    new Blob([data as Uint8Array<ArrayBuffer>], { type: format.type }),
+  );
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = suggested;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return suggested;
+}
 export async function copyText(text: string) {
   if (native) {
     const { writeText } = await import("@tauri-apps/plugin-clipboard-manager");

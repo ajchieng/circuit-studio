@@ -391,3 +391,52 @@ test("new parts place, connect, and export voltage and current labels", async ({
   await expect(latex).toHaveValue(/\\draw \(RV1\.wiper\) \|- \(3,-1\.8\);/);
   await expect(latex).toHaveValue(/\\node\[vcc, rotate=0\]/);
 });
+test("export the drawing as SVG, PNG, and PDF files", async ({ page }) => {
+  await page.getByRole("button", { name: "Examples", exact: true }).click();
+  await page.getByRole("button", { name: /Common-emitter amplifier/ }).click();
+  await page.getByRole("button", { name: /Export LaTeX/ }).click();
+  await page.getByRole("tab", { name: "Image" }).click();
+  const preview = page.getByAltText("Preview of the exported image");
+  await expect(preview).toBeVisible();
+  await mkdir(artifacts, { recursive: true });
+  const save = async (format: string) => {
+    await page.getByRole("button", { name: format, exact: true }).click();
+    const download = page.waitForEvent("download");
+    await page
+      .getByRole("button", { name: `Save .${format.toLowerCase()}` })
+      .click();
+    const file = resolve(artifacts, (await download).suggestedFilename());
+    await (await download).saveAs(file);
+    return readFile(file);
+  };
+  const svg = (await save("SVG")).toString();
+  expect(svg).toMatch(/^<svg xmlns="http:\/\/www.w3.org\/2000\/svg"/);
+  expect(svg).toContain('class="wire-line"');
+  // LaTeX labels are drawn as paths; nothing interactive is left behind.
+  expect(svg).toMatch(/aria-label="\$V_\{CC\}\$"[^>]*><g/);
+  expect(svg).not.toMatch(/data-component|component-hit|<title>/);
+  const [, width, height] = svg.match(/width="(\d+)" height="(\d+)"/)!;
+
+  await page.getByRole("button", { name: "PNG", exact: true }).click();
+  await page.getByLabel("Resolution").selectOption("3");
+  const png = await save("PNG");
+  expect([...png.subarray(0, 8)]).toEqual([
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+  ]);
+  const size = await page.evaluate(
+    async (bytes) => {
+      const bitmap = await createImageBitmap(
+        new Blob([new Uint8Array(bytes)], { type: "image/png" }),
+      );
+      return [bitmap.width, bitmap.height];
+    },
+    [...png],
+  );
+  expect(size).toEqual([Number(width) * 3, Number(height) * 3]);
+
+  const pdf = await save("PDF");
+  expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
+  // Vector text in the embedded font, not a picture of the drawing.
+  expect(pdf.toString("latin1")).toContain("/FontFile2");
+  expect(pdf.toString("latin1")).not.toContain("/Subtype /Image");
+});

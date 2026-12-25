@@ -24,7 +24,7 @@ Choose **Examples** to open an editable circuit, or start with the blank canvas.
 3. Wires crossing in the middle stay separate. Use **J** to add an explicit junction. Ending a wire on another wire adds a junction automatically. Branches at shared component terminals also show connection dots.
 4. Select a component to edit its reference, value, label format, label position, location, and orientation. Drag it to move; attached wires follow. Select a wire and drag its square bend handles, or the bars on its segments, to reshape it.
 5. Use **T** to place a free-standing label. Plain text is escaped for LaTeX. In **LaTeX source** mode, enter source such as `$R_1$` or `$v_{out}$`, including math delimiters. The canvas previews math with MathJax, loaded only when a drawing has a LaTeX label; the export keeps your source exactly. If the preview can't draw a label, it shows the source with a wavy underline, and LaTeX may still compile it.
-6. Click **Export LaTeX**. Copy a snippet into an existing document, or save a full `.tex` document and compile it in Overleaf or a local LaTeX editor. Exported parts are named after their references (`R1`, `Q1`) when a reference is unique and contains only letters and digits, so your own TikZ code can use anchors such as `(Q1.B)`. Other parts are named `c1`, `c2`, and so on.
+6. Click **Export LaTeX**. Copy a snippet into an existing document, or save a full `.tex` document and compile it in Overleaf or a local LaTeX editor. Exported parts are named after their references (`R1`, `Q1`) when a reference is unique and contains only letters and digits, so your own TikZ code can use anchors such as `(Q1.B)`. Other parts are named `c1`, `c2`, and so on. The panel's **Image** tab saves the drawing as it looks on the canvas instead: an SVG with a transparent background, a PNG on white at 1× to 4×, or a vector PDF the size of the drawing. LaTeX labels are drawn as rendered math; the PDF embeds the Inter font for plain labels.
 7. To work with several items, Shift-click them or drag a box on empty canvas; items fully inside the box are selected, and **Command + A** selects everything. Drag any selected item, or press the arrow keys, to move them together; wires to parts outside the selection stay attached. **Command + C**, **X**, and **V** copy, cut, and paste, and **Command + D** duplicates. Wires between copied parts come along.
 8. Choose **American** or **European** symbols in the Document panel or the status bar. The choice is saved with the project and used in the export.
 9. To mark a voltage or current on a two-terminal part, fill in its **Voltage label** or **Current label**. The canvas draws + and − (an arrow in European style) or a current arrow, as CircuiTikZ will. By default + is at the part's first terminal (a battery's long plate) and current flows from the first terminal to the second; the button beside each field reverses it. The voltage label goes on the side away from the part's own label.
@@ -130,6 +130,7 @@ Full documents require `standalone`, `fontenc`, and `circuitikz`. Snippets requi
 - `src/core/`: document types, shared component definitions and geometry, routing, wire insertion, history, validation, examples, and deterministic LaTeX exporter.
 - `src/components/`: SVG symbols and interactive drawing canvas.
 - `src/App.tsx` and `src/platform.ts`: editor panels, commands, file protection, and native/browser integration.
+- `src/image.ts`: SVG, PNG, and PDF export, loaded only when the Image tab opens.
 - `src-tauri/`: desktop shell, native plugins, capabilities, and packaging configuration.
 - `scripts/`: sample generation and end-to-end workflow tests.
 
@@ -138,3 +139,5 @@ Version 1 supports the 25 components in the library. It does not include simulat
 ## License
 
 [MIT](LICENSE)
+
+PDF export embeds the [Inter](https://rsms.me/inter/) typeface by The Inter Project Authors, under the [SIL Open Font License 1.1](https://openfontlicense.org).

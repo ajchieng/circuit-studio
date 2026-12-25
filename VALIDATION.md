@@ -5,8 +5,8 @@ Validated on an Apple Silicon Mac running macOS 26.6.2.
 | Check | Result |
 | --- | --- |
 | TypeScript and production frontend build | Pass |
-| Circuit model, geometry, file validation, history, insertion, exporter, math-label, selection, clipboard, and voltage/current label tests | 183 passed |
-| Browser end-to-end editor workflows | 18 passed; the four selection, clipboard, and segment tests also passed 20 of 20 repeated runs |
+| Circuit model, geometry, file validation, history, insertion, exporter, math-label, selection, clipboard, voltage/current label, and image rendering tests | 187 passed |
+| Browser end-to-end editor workflows | 19 passed; the four selection, clipboard, and segment tests also passed 20 of 20 repeated runs |
 | Wire insertion | All 14 two-terminal types × 4 rotations × 2 mirror states; reversed paths, crossings, bends, endpoint references, blocked drops, connected movement, undo/redo, and serialization verified |
 | Insertion through the interface | Placement, dragging, cancellation, rotation/mirroring during drag, rejection feedback, undo/redo, save/reopen, and export passed |
 | Insertion preview at 1380×900 and 1000×640 | Visually inspected; gap and both terminal targets visible |
@@ -29,7 +29,8 @@ Validated on an Apple Silicon Mac running macOS 26.6.2.
 | Browser autosave | Reload restores the last drawing; an empty, unsaved drawing is not restored |
 | LaTeX labels on the canvas | Math renders with MathJax in the browser; an unclosed `$` shows the source with a wavy underline |
 | Multiple selection and clipboard (browser) | Box selection, Shift-click, group drag, arrow-key nudges, rotate in place, copy/paste with renumbered references, duplicate with wires, multi-delete with one undo, and segment dragging verified at 1380×900 and 1000×640 |
-| Native checks for the changes above | **Not yet run**: math rendering in the macOS web view, the desktop recovery banner, and Edit-menu Cut/Copy/Paste/Select All need a native build |
+| Image export (browser) | SVG, PNG at 3×, and PDF downloads verified: the PNG decodes at 3× the SVG size, and the PDF has vector paths and an embedded font, with no images. Exports of the amplifier example and a mixed European drawing (voltage arcs and arrows, IC pin numbers, math with µ ± ° Ω) were rendered and inspected. The Image tab was checked at 1380×900 and 1000×640 |
+| Native checks for the changes above | **Not yet run**: math rendering in the macOS web view, the desktop recovery banner, and Edit-menu Cut/Copy/Paste/Select All, and saving images through the native Save dialog need a native build |
 | Dependency audit | Zero reported vulnerabilities after updating test dependencies |
 
 The native application has no bundled LaTeX compiler. Tectonic was used only for development verification. The build is locally ad-hoc signed; public notarization and non-arm64 packages are outside this release.
