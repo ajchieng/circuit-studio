@@ -13,10 +13,12 @@ import {
   registry,
   updateAnnotation,
   updateComponent,
+  withSymbolStyle,
   type Circuit,
   type Component,
   type LabelMode,
   type Selection,
+  type SymbolStyle,
 } from "../core/model";
 import { IconButton } from "./IconButton";
 import { SymbolPreview } from "./Symbol";
@@ -28,6 +30,7 @@ export function Inspector({
   selection,
   busy,
   onCommit,
+  onEndEdit,
   onClearSelection,
   onRotate,
   onMirror,
@@ -39,7 +42,10 @@ export function Inspector({
   doc: Circuit;
   selection: Selection;
   busy: boolean;
-  onCommit: (doc: Circuit) => void;
+  /** `group` merges a run of edits to one field into a single undo step. */
+  onCommit: (doc: Circuit, group?: string) => void;
+  /** Ends the current field's undo group (called on blur). */
+  onEndEdit: () => void;
   onClearSelection: () => void;
   onRotate: () => void;
   onMirror: () => void;
@@ -78,7 +84,9 @@ export function Inspector({
       {selectedName ? (
         <>
           <div className="selection-heading">
-            {component && <SymbolPreview kind={component.kind} />}
+            {component && (
+              <SymbolPreview kind={component.kind} style={doc.symbolStyle} />
+            )}
             <div>
               <h3>{selectedName}</h3>
               <p>
@@ -94,11 +102,13 @@ export function Inspector({
                 <input
                   aria-label="Component reference"
                   value={component.reference}
+                  onBlur={onEndEdit}
                   onChange={(e) =>
                     onCommit(
                       updateComponent(doc, component.id, {
                         reference: e.target.value,
                       }),
+                      `${component.id}:reference`,
                     )
                   }
                 />
@@ -109,11 +119,13 @@ export function Inspector({
                   aria-label="Component value"
                   value={component.value}
                   placeholder="e.g. 10 kΩ"
+                  onBlur={onEndEdit}
                   onChange={(e) =>
                     onCommit(
                       updateComponent(doc, component.id, {
                         value: e.target.value,
                       }),
+                      `${component.id}:value`,
                     )
                   }
                 />
@@ -168,6 +180,7 @@ export function Inspector({
                       type="number"
                       aria-label={`Component ${axis.toUpperCase()} position`}
                       value={component.position[axis]}
+                      onBlur={onEndEdit}
                       onChange={(e) => {
                         if (e.target.value !== "")
                           onCommit(
@@ -177,6 +190,7 @@ export function Inspector({
                                 [axis]: Math.round(Number(e.target.value)),
                               },
                             }),
+                            `${component.id}:${axis}`,
                           );
                       }}
                     />
@@ -207,11 +221,13 @@ export function Inspector({
                   aria-label="Annotation text"
                   rows={4}
                   value={annotation.text}
+                  onBlur={onEndEdit}
                   onChange={(e) =>
                     onCommit(
                       updateAnnotation(doc, annotation.id, {
                         text: e.target.value,
                       }),
+                      `${annotation.id}:text`,
                     )
                   }
                 />
@@ -272,8 +288,26 @@ export function Inspector({
               <input
                 aria-label="Project name"
                 value={doc.title}
-                onChange={(e) => onCommit({ ...doc, title: e.target.value })}
+                onBlur={onEndEdit}
+                onChange={(e) =>
+                  onCommit({ ...doc, title: e.target.value }, "document:title")
+                }
               />
+            </label>
+            <label>
+              Symbol style
+              <select
+                aria-label="Symbol style"
+                value={doc.symbolStyle ?? "american"}
+                onChange={(e) =>
+                  onCommit(
+                    withSymbolStyle(doc, e.target.value as SymbolStyle),
+                  )
+                }
+              >
+                <option value="american">American</option>
+                <option value="european">European</option>
+              </select>
             </label>
           </div>
           <div className="inspector-tip">

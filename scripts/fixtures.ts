@@ -5,6 +5,7 @@ import {
   emptyCircuit,
   makeComponent,
   registry,
+  withSymbolStyle,
   type Kind,
 } from "../src/core/model";
 import { exportLatex } from "../src/core/export";
@@ -33,6 +34,18 @@ for (const [row, kind] of (Object.keys(registry) as Kind[]).entries())
   }
 writeFileSync(resolve(output, "all-components.tex"), exportLatex(doc, true));
 writeFileSync(resolve(output, "all-components.ctikz.json"), serialize(doc));
+const european = withSymbolStyle(
+  { ...doc, title: "Component orientation coverage (European symbols)" },
+  "european",
+);
+writeFileSync(
+  resolve(output, "all-components-european.tex"),
+  exportLatex(european, true),
+);
+writeFileSync(
+  resolve(output, "all-components-european.ctikz.json"),
+  serialize(european),
+);
 console.log(
-  `Wrote four circuit projects and the component orientation fixture to ${output}`,
+  `Wrote four circuit projects and the American and European component orientation fixtures to ${output}`,
 );

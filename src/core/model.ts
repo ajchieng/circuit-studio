@@ -16,6 +16,7 @@ export type Kind =
   | "pmos"
   | "opamp";
 export type LabelMode = "text" | "latex";
+export type SymbolStyle = "american" | "european";
 export type Component = {
   id: string;
   kind: Kind;
@@ -47,6 +48,8 @@ export type Annotation = {
 export type Circuit = {
   version: 1;
   title: string;
+  /** CircuiTikZ symbol style; absent means american. */
+  symbolStyle?: SymbolStyle;
   components: Component[];
   wires: Wire[];
   junctions: Junction[];
@@ -417,6 +420,21 @@ export function moveComponent(
     return { ...w, bends: points.slice(1, -1) };
   });
   return out;
+}
+/** Set the symbol style, leaving the field out for the american default. */
+export const withSymbolStyle = (doc: Circuit, style: SymbolStyle): Circuit => {
+  const { symbolStyle: _, ...rest } = doc;
+  return style === "european" ? { ...rest, symbolStyle: style } : rest;
+};
+export function selectionExists(doc: Circuit, selection: Selection): boolean {
+  if (!selection) return false;
+  const list = {
+    component: doc.components,
+    wire: doc.wires,
+    junction: doc.junctions,
+    annotation: doc.annotations,
+  }[selection.type];
+  return list.some((item) => item.id === selection.id);
 }
 /** Change a component's label or text fields. Use moveComponent for geometry. */
 export function updateComponent(

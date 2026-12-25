@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Search, X } from "lucide-react";
-import { registry, type Kind } from "../core/model";
+import { registry, type Kind, type SymbolStyle } from "../core/model";
 import { SymbolPreview } from "./Symbol";
 
 const kinds = Object.keys(registry) as Kind[];
@@ -8,9 +8,11 @@ const groups = ["Passives", "Sources", "Semiconductors", "Amplifiers"];
 
 export function Library({
   placing,
+  symbolStyle,
   onPick,
 }: {
   placing: Kind | null;
+  symbolStyle?: SymbolStyle;
   onPick: (kind: Kind) => void;
 }) {
   const [search, setSearch] = useState("");
@@ -51,7 +53,7 @@ export function Library({
                   aria-pressed={placing === kind}
                   onClick={() => onPick(kind)}
                 >
-                  <SymbolPreview kind={kind} />
+                  <SymbolPreview kind={kind} style={symbolStyle} />
                   <span>{registry[kind].name}</span>
                 </button>
               ))}
