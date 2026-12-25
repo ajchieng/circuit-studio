@@ -1090,9 +1090,6 @@ kbd {
   .export-panel {
     width: 390px;
   }
-  .status-end {
-    display: none;
-  }
   .canvas-controls {
     padding-left: 12px;
   }

@@ -33,6 +33,7 @@ import {
 import { commit, endGroup, history, redo, undo } from "./core/history";
 import { parseCircuit, serialize } from "./core/serialization";
 import { clearAutosave, readAutosave, useAutosave } from "./hooks/useAutosave";
+import { usePreference } from "./hooks/usePreference";
 import { useClipboard } from "./hooks/useClipboard";
 import { useFocusTrap } from "./hooks/useFocusTrap";
 import { useShortcuts } from "./hooks/useShortcuts";
@@ -105,6 +106,7 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [zoomValue, setZoomValue] = useState(1);
   const canvas = useRef<CanvasHandle>(null);
+  const [autoRoute, setAutoRoute] = usePreference("auto-route", true);
   const dirty = serialize(doc) !== saved;
   const selectedComponents = doc.components.filter((c) =>
     isSelected(selection, c.id),
@@ -383,6 +385,7 @@ export default function App() {
       else {
         cancel();
         setSelection([]);
+        setStatus(toolStatus.select);
       }
     },
   });
@@ -478,6 +481,7 @@ export default function App() {
             onExample={() => setDialog("examples")}
             onCancel={cancel}
             onZoom={setZoomValue}
+            autoRoute={autoRoute}
           />
           <div className="canvas-controls">
             <span>
@@ -556,6 +560,19 @@ export default function App() {
             }
           >
             {european ? "European" : "American"} symbols
+          </button>
+          <span>·</span>
+          <button
+            className="status-toggle"
+            aria-pressed={autoRoute}
+            title={
+              autoRoute
+                ? "New wires route around parts. Click to draw plain L-shaped wires."
+                : "New wires are plain L shapes. Click to route them around parts."
+            }
+            onClick={() => setAutoRoute(!autoRoute)}
+          >
+            Auto-route {autoRoute ? "on" : "off"}
           </button>
           <span>·</span>
           <CursorReadout />

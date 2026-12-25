@@ -2,6 +2,7 @@ import {
   forwardRef,
   useEffect,
   useImperativeHandle,
+  useMemo,
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
@@ -11,6 +12,7 @@ import { publishCursor } from "./CursorReadout";
 import { MathLabel } from "./MathLabel";
 import { annotationTex, tryTex } from "../core/math";
 import { placeComponent } from "../core/insertion";
+import { routeAround } from "../core/routing";
 import {
   GRID,
   connectionDots,
@@ -59,6 +61,8 @@ type Props = {
   onExample: () => void;
   onCancel: () => void;
   onZoom: (value: number) => void;
+  /** Route new wires around parts when the plain L would cross one. */
+  autoRoute: boolean;
 };
 type Drag =
   | { type: "pan"; start: Point; view: Point }
@@ -104,6 +108,7 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
     onExample,
     onCancel,
     onZoom,
+    autoRoute,
   },
   ref,
 ) {
@@ -160,16 +165,16 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
       };
     });
   }
+  /** The next leg of a wire being drawn, from its last point to `p`. */
+  const leg = (p: Point) =>
+    autoRoute
+      ? routeAround(doc, draft.at(-1)!, p, horizontal)
+      : orthogonal([draft.at(-1)!, p], horizontal);
   function finishWire(points?: Point[]) {
     const cursor = cursorRef.current;
     const path =
       points ??
-      (cursor && draft.length
-        ? [
-            ...draft,
-            ...orthogonal([draft.at(-1)!, cursor], horizontal).slice(1),
-          ]
-        : []);
+      (cursor && draft.length ? [...draft, ...leg(cursor).slice(1)] : []);
     if (path.length > 1) {
       onCommit(addWire(doc, path));
       onStatus("Wire connected. Click a terminal to start another.");
@@ -308,10 +313,7 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
           "Click to add a bend. Click a terminal or wire to finish. Enter finishes anywhere; Tab changes bend direction.",
         );
       } else if (!samePoint(draft.at(-1)!, p)) {
-        const path = [
-          ...draft,
-          ...orthogonal([draft.at(-1)!, p], horizontal).slice(1),
-        ];
+        const path = [...draft, ...leg(p).slice(1)];
         if (connectable(p)) finishWire(path);
         else setDraft(path);
       }
@@ -534,10 +536,15 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
     if (svg.current?.hasPointerCapture(e.pointerId))
       svg.current.releasePointerCapture(e.pointerId);
   }
-  const draftPoints =
-    cursor && draft.length
-      ? [...draft, ...orthogonal([draft.at(-1)!, cursor], horizontal).slice(1)]
-      : draft;
+  const last = draft.at(-1);
+  // Routing searches the grid, so the preview reroutes only when its ends move.
+  const previewLeg = useMemo(
+    () => (cursor && last ? leg(cursor) : []),
+    [doc, last?.x, last?.y, cursor?.x, cursor?.y, horizontal, autoRoute],
+  );
+  const draftPoints = previewLeg.length
+    ? [...draft, ...previewLeg.slice(1)]
+    : draft;
   const path = (points: Point[]) =>
     points
       .map((p, i) => `${i ? "L" : "M"}${p.x * GRID},${p.y * GRID}`)
