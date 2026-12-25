@@ -87,7 +87,9 @@ export default function App() {
     setTool("select");
     setPlacementRotation(0);
     setPlacementMirror(false);
-    setStatus(`Click the grid to place a ${registry[kind].name.toLowerCase()}.`);
+    setStatus(
+      `Click the grid to place a ${registry[kind].name.toLowerCase()}.`,
+    );
   };
   const fail = (e: unknown) => {
     setError(e instanceof Error ? e.message : String(e));

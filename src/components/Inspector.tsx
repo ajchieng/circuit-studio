@@ -250,8 +250,8 @@ export function Inspector({
                 </select>
               </label>
               <p className="field-note">
-                Drag the label to move it. LaTeX labels display as source on
-                the canvas.
+                Drag the label to move it. LaTeX labels display as source on the
+                canvas.
               </p>
             </div>
           )}
