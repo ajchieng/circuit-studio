@@ -440,3 +440,41 @@ test("export the drawing as SVG, PNG, and PDF files", async ({ page }) => {
   expect(pdf.toString("latin1")).toContain("/FontFile2");
   expect(pdf.toString("latin1")).not.toContain("/Subtype /Image");
 });
+test("wires route around parts unless auto-route is off", async ({ page }) => {
+  const resistor = async (x: number, y: number) => {
+    await page.getByRole("button", { name: "Resistor", exact: true }).click();
+    await clickGrid(page, x, y);
+    await page.keyboard.press("Escape");
+  };
+  const straightThrough = async (y: number) => {
+    await page.getByRole("button", { name: "Wire (W)", exact: true }).click();
+    await clickGrid(page, 4, y);
+    await clickGrid(page, 16, y);
+    await page.keyboard.press("Enter");
+  };
+  const corners = async (index: number) =>
+    (
+      (await page
+        .locator("[data-wire] .wire-line")
+        .nth(index)
+        .getAttribute("d")) ?? ""
+    )
+      .split(/[ML]/)
+      .filter(Boolean).length;
+  await resistor(10, 6);
+  await resistor(10, 12);
+  // Drawn straight through the first resistor, the wire goes around it.
+  await straightThrough(6);
+  await expect(page.locator("[data-wire]")).toHaveCount(1);
+  expect(await corners(0)).toBe(4);
+  // With auto-route off, it runs straight through the second.
+  await page.getByRole("button", { name: "Auto-route on" }).click();
+  await straightThrough(12);
+  await expect(page.locator("[data-wire]")).toHaveCount(2);
+  expect(await corners(1)).toBe(2);
+  // The choice is a preference: it survives a reload.
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: "Auto-route off" }),
+  ).toBeVisible();
+});

@@ -20,7 +20,7 @@ Choose **Examples** to open an editable circuit, or start with the blank canvas.
 ## Draw a circuit
 
 1. Select a component in the library and click the grid to place it. Press **R** to rotate or **M** to mirror before placing. Placement stays active for repeated components; **Escape** returns to selection.
-2. Press **W**, then click a terminal. Click empty space for bends, and click a terminal or wire to finish. **Enter** finishes at the cursor. **Tab** changes the next bend direction. **Escape** cancels an unfinished wire.
+2. Press **W**, then click a terminal. Click empty space for bends, and click a terminal or wire to finish. **Enter** finishes at the cursor. **Tab** changes the next bend direction. **Escape** cancels an unfinished wire. If the bend would run through a part, the wire goes around it instead, keeping clear of other terminals and labels where it can; the preview shows the route before you click. Turn this off with **Auto-route** in the status bar. The setting is remembered on this computer and is not saved in the file.
 3. Wires crossing in the middle stay separate. Use **J** to add an explicit junction. Ending a wire on another wire adds a junction automatically. Branches at shared component terminals also show connection dots.
 4. Select a component to edit its reference, value, label format, label position, location, and orientation. Drag it to move; attached wires follow. Select a wire and drag its square bend handles, or the bars on its segments, to reshape it.
 5. Use **T** to place a free-standing label. Plain text is escaped for LaTeX. In **LaTeX source** mode, enter source such as `$R_1$` or `$v_{out}$`, including math delimiters. The canvas previews math with MathJax, loaded only when a drawing has a LaTeX label; the export keeps your source exactly. If the preview can't draw a label, it shows the source with a wavy underline, and LaTeX may still compile it.
@@ -134,7 +134,7 @@ Full documents require `standalone`, `fontenc`, and `circuitikz`. Snippets requi
 - `src-tauri/`: desktop shell, native plugins, capabilities, and packaging configuration.
 - `scripts/`: sample generation and end-to-end workflow tests.
 
-Version 1 supports the 25 components in the library. It does not include simulation, automatic obstacle routing, LTspice `.asc` import, LaTeX import, a compiled preview, digital logic, or cloud storage. Intel and Windows packages have not been built or validated.
+Version 1 supports the 25 components in the library. It does not include simulation, LTspice `.asc` import, LaTeX import, a compiled preview, digital logic, or cloud storage. Intel and Windows packages have not been built or validated.
 
 ## License
 
