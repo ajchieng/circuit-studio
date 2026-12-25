@@ -163,7 +163,52 @@
         "name": "small-desktop",
         "value": "1000px"
       }
-    ]
+    ],
+    "darkColors": {
+      "source": "src/style.css, @media (prefers-color-scheme: dark)",
+      "values": {
+        "paper": "#14171c",
+        "surface": "#1b1f25",
+        "inspector": "#181b21",
+        "raised": "#232831",
+        "hover": "#262b34",
+        "hover-soft": "#1f242b",
+        "track": "#101318",
+        "line": "#2b313a",
+        "line-soft": "#232830",
+        "field-line": "#3a414d",
+        "field-line-hover": "#4f5867",
+        "heading": "#e6eaf0",
+        "ink": "#d9dee6",
+        "text": "#c2c9d3",
+        "muted": "#a8b1bd",
+        "secondary": "#959faf",
+        "faint": "#7b8594",
+        "faintest": "#4a525e",
+        "accent": "#7aa2f7",
+        "accent-fill": "#2f62cf",
+        "accent-fill-hover": "#3a6fe0",
+        "accent-soft": "#1e2b44",
+        "accent-line": "#3a5687",
+        "grid-dot": "#414955",
+        "terminal": "#7097dc",
+        "select-outline": "#5b80c4",
+        "code": "#a8c3ee",
+        "ok": "#6aa889",
+        "danger": "#f0868c",
+        "danger-strong": "#f5b0b3",
+        "danger-soft": "#35191d",
+        "danger-line": "#5a2a31"
+      },
+      "contrast": {
+        "ink on paper": 13.29,
+        "secondary on raised": 5.54,
+        "accent on accent-soft": 5.62,
+        "on-accent on accent-fill": 5.57,
+        "on-accent on accent-fill-hover": 4.64,
+        "danger on inspector": 6.98
+      }
+    }
   },
   "components": [
     {
@@ -250,7 +295,8 @@
       "White drawing plane and lightly toned surrounding controls.",
       "Compact system typography with a separate monospace code surface.",
       "Blue shared by primary actions, focus, and selection.",
-      "Flat panel construction with elevation reserved for overlays and inset state."
+      "Flat panel construction with elevation reserved for overlays and inset state.",
+      "A dark appearance that follows the system setting, with exports that always stay light."
     ],
     "rules": [
       {
@@ -267,6 +313,10 @@
         "name": "The Flat Workbench Rule",
         "body": "Keep persistent drawing and editing surfaces flat; reserve shadows for the selected inset control and modal overlays.",
         "section": "elevation"
+      },
+      {
+        "name": "The Light Export Rule",
+        "body": "The dark appearance changes only the workspace. LaTeX, SVG, PNG, and PDF exports always draw black lines on a transparent or white page, and the image preview shows that page on white."
       }
     ],
     "dos": [

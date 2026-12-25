@@ -666,7 +666,7 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
             x={view.x}
             y={view.y}
           >
-            <circle cx="0" cy="0" r=".85" fill="#cbd1da" />
+            <circle className="grid-dot" cx="0" cy="0" r=".85" />
           </pattern>
         </defs>
         <rect width="100%" height="100%" fill="url(#grid)" />
