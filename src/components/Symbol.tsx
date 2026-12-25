@@ -1,5 +1,6 @@
 import { componentLabelTex, labelToTex, tryTex } from "../core/math";
 import { MathLabel } from "./MathLabel";
+import { usePrint } from "./print";
 import {
   GRID,
   hitRect,
@@ -275,15 +276,20 @@ export function ComponentDrawing({
 }) {
   const def = registry[c.kind];
   const { offset, anchor } = labelLayout(c);
+  const print = usePrint();
   return (
     <g
-      className={`circuit-component ${selected ? "selected" : ""} ${ghost ? "ghost" : ""}`}
-      data-component={c.id}
+      className={
+        print
+          ? "circuit-component"
+          : `circuit-component ${selected ? "selected" : ""} ${ghost ? "ghost" : ""}`
+      }
+      data-component={print ? undefined : c.id}
     >
       <g
         transform={`translate(${c.position.x * GRID},${c.position.y * GRID}) rotate(${c.rotation}) scale(${c.mirrored ? -GRID : GRID},${GRID})`}
       >
-        <rect {...hitRect(c.kind)} className="component-hit" />
+        {!print && <rect {...hitRect(c.kind)} className="component-hit" />}
         <g
           fill="none"
           stroke="currentColor"
@@ -294,6 +300,7 @@ export function ComponentDrawing({
           <Symbol kind={c.kind} style={style} />
         </g>
         {terminals &&
+          !print &&
           def.terminals.map((t) => (
             <circle
               key={t.id}

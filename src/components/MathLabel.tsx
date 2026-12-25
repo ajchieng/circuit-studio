@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import type { MathRender } from "../core/mathEngine";
+import { usePrint } from "./print";
 
 type Engine = { renderTex: (tex: string) => MathRender };
 
@@ -50,6 +51,7 @@ function useEngineVersion() {
       return () => listeners.delete(listener);
     },
     () => version,
+    () => version,
   );
 }
 
@@ -90,19 +92,20 @@ export function MathLabel({
   hitArea?: boolean;
 }) {
   useEngineVersion();
+  const print = usePrint();
   const result = tex === null ? null : renderMath(tex);
   const problem = parseError ?? result?.error;
   if (!result || problem) {
     return (
       <text
-        className={`${className ?? ""} ${problem ? "math-error" : ""}`}
+        className={`${className ?? ""} ${problem && !print ? "math-error" : ""}`}
         x={x}
         y={y}
         fontSize={fontSize}
         textAnchor={anchor}
         dominantBaseline="middle"
       >
-        {problem && (
+        {problem && !print && (
           <title>
             {`The canvas couldn’t render this LaTeX (${problem}). The export keeps your source as written.`}
           </title>
@@ -118,6 +121,16 @@ export function MathLabel({
   const left =
     anchor === "start" ? x : anchor === "middle" ? x - width / 2 : x - width;
   const top = y - height / 2;
+  if (print)
+    // A group rather than a nested <svg>, which PDF conversion may clip.
+    return (
+      <g
+        className={className}
+        transform={`translate(${left} ${top}) scale(${width / w} ${height / h}) translate(${-minX} ${-minY})`}
+        aria-label={source}
+        dangerouslySetInnerHTML={{ __html: result.markup }}
+      />
+    );
   return (
     <g className={className}>
       {hitArea && (
