@@ -22,10 +22,11 @@ Choose **Examples** to open an editable circuit, or start with the blank canvas.
 1. Select a component in the library and click the grid to place it. Press **R** to rotate or **M** to mirror before placing. Placement stays active for repeated components; **Escape** returns to selection.
 2. Press **W**, then click a terminal. Click empty space for bends, and click a terminal or wire to finish. **Enter** finishes at the cursor. **Tab** changes the next bend direction. **Escape** cancels an unfinished wire.
 3. Wires crossing in the middle stay separate. Use **J** to add an explicit junction. Ending a wire on another wire adds a junction automatically. Branches at shared component terminals also show connection dots.
-4. Select a component to edit its reference, value, label format, label position, location, and orientation. Drag it to move; attached wires follow. Select a wire and drag its square bend handles to reshape it.
+4. Select a component to edit its reference, value, label format, label position, location, and orientation. Drag it to move; attached wires follow. Select a wire and drag its square bend handles, or the bars on its segments, to reshape it.
 5. Use **T** to place a free-standing label. Plain text is escaped for LaTeX. In **LaTeX source** mode, enter source such as `$R_1$` or `$v_{out}$`, including math delimiters. The canvas previews math with MathJax, loaded only when a drawing has a LaTeX label; the export keeps your source exactly. If the preview can't draw a label, it shows the source with a wavy underline, and LaTeX may still compile it.
 6. Click **Export LaTeX**. Copy a snippet into an existing document, or save a full `.tex` document and compile it in Overleaf or a local LaTeX editor. Exported parts are named after their references (`R1`, `Q1`) when a reference is unique and contains only letters and digits, so your own TikZ code can use anchors such as `(Q1.B)`. Other parts are named `c1`, `c2`, and so on.
-7. Choose **American** or **European** symbols in the Document panel or the status bar. The choice is saved with the project and used in the export.
+7. To work with several items, Shift-click them or drag a box on empty canvas; items fully inside the box are selected, and **Command + A** selects everything. Drag any selected item, or press the arrow keys, to move them together; wires to parts outside the selection stay attached. **Command + C**, **X**, and **V** copy, cut, and paste, and **Command + D** duplicates. Wires between copied parts come along.
+8. Choose **American** or **European** symbols in the Document panel or the status bar. The choice is saved with the project and used in the export.
 
 The canvas is a schematic preview. CircuiTikZ controls final symbol proportions and typography; named pin adapters connect its native symbols to the editor's grid. Labels stay upright when components rotate. You can choose a different label position if a wire or neighboring component overlaps one.
 
@@ -40,14 +41,19 @@ This works with resistors, capacitors, inductors, voltage/current sources, and d
 | Shortcut | Action |
 | --- | --- |
 | V / W / J / T / H | Select / wire / junction / label / pan |
-| R / M | Rotate 90 degrees / mirror |
+| R / M | Rotate 90 degrees / mirror (each selected component, in place) |
+| Shift + click | Add an item to the selection, or remove it |
+| Drag on empty canvas | Select the items inside a box (Shift adds them) |
+| Command + A | Select everything |
+| Arrow keys | Move the selection one grid step (Shift: five) |
 | Space + drag | Temporarily pan |
 | Pinch or Command + scroll | Zoom |
 | Command + 0 | Fit drawing |
 | Command + N / O | New / open project |
 | Command + S / Shift + Command + S | Save / save as |
 | Command + Z / Shift + Command + Z | Undo / redo |
-| Command + D | Duplicate selected component or label |
+| Command + C / X / V | Copy / cut / paste |
+| Command + D | Duplicate selection |
 | Delete | Delete selection |
 | Command + E | Export LaTeX |
 | Escape | Cancel tool or close panel/dialog |
@@ -61,7 +67,8 @@ This works with resistors, capacitors, inductors, voltage/current sources, and d
 - Invalid files, unsupported schemas/components, duplicate IDs, and dangling references are rejected before replacing the active drawing. Files are limited to 5 MB.
 - Typing into a field undoes as one step; the next field, a blur, or a canvas edit starts a new step. Undo keeps the selection while the selected item still exists.
 - New/open/close/quit protect unsaved edits with Save, Discard, and Cancel choices. Save dialog cancellation leaves the drawing open.
-- Deleting a connected component leaves its wires at the previous terminal locations. Duplicating a component does not duplicate attached wires.
+- Deleting a connected component leaves its wires at the previous terminal locations.
+- Copy, cut, duplicate, and paste include every wire whose two ends are on copied parts or junctions. A copied wire whose end was attached to something not copied gets a free end there. Pasted parts with default references take the next free number (a copied `R1` pastes as `R3` if `R2` exists). The clipboard holds the items as JSON marked `"circuitStudioClipboard": 1`, and pasting checks them like an opened file.
 - The application does not send projects anywhere. Native file access is limited to paths granted through open/save dialogs. No telemetry or runtime network requests are included.
 
 ## Development

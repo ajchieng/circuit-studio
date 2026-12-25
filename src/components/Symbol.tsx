@@ -2,6 +2,7 @@ import { componentLabelTex, tryTex } from "../core/math";
 import { MathLabel } from "./MathLabel";
 import {
   GRID,
+  hitRect,
   labelLayout,
   registry,
   type Component,
@@ -200,13 +201,7 @@ export function ComponentDrawing({
       <g
         transform={`translate(${c.position.x * GRID},${c.position.y * GRID}) rotate(${c.rotation}) scale(${c.mirrored ? -GRID : GRID},${GRID})`}
       >
-        <rect
-          x={c.kind === "opamp" ? -4.5 : -3.5}
-          y={def.node ? -3.5 : -1.6}
-          width={c.kind === "opamp" ? 9 : 7}
-          height={def.node ? 7 : 3.2}
-          className="component-hit"
-        />
+        <rect {...hitRect(c.kind)} className="component-hit" />
         <g
           fill="none"
           stroke="currentColor"

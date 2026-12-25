@@ -11,6 +11,7 @@ import {
 import {
   moveComponent,
   registry,
+  single,
   updateAnnotation,
   updateComponent,
   withSymbolStyle,
@@ -18,6 +19,7 @@ import {
   type Component,
   type LabelMode,
   type Selection,
+  type SelectionItem,
   type SymbolStyle,
 } from "../core/model";
 import { IconButton } from "./IconButton";
@@ -54,34 +56,43 @@ export function Inspector({
   onSaveAs: () => void;
   onHelp: () => void;
 }) {
+  const only = single(selection);
   const component =
-    selection?.type === "component"
-      ? doc.components.find((c) => c.id === selection.id)
+    only?.type === "component"
+      ? doc.components.find((c) => c.id === only.id)
       : undefined;
   const annotation =
-    selection?.type === "annotation"
-      ? doc.annotations.find((a) => a.id === selection.id)
+    only?.type === "annotation"
+      ? doc.annotations.find((a) => a.id === only.id)
       : undefined;
   const selectedName = component
     ? registry[component.kind].name
     : annotation
       ? "Text label"
-      : selection?.type === "wire"
+      : only?.type === "wire"
         ? "Wire"
-        : selection?.type === "junction"
+        : only?.type === "junction"
           ? "Junction"
           : null;
   return (
     <aside className="inspector" aria-label="Properties">
       <div className="panel-heading">
-        <h2>{selectedName ? "Properties" : "Document"}</h2>
-        {selection && (
+        <h2>{selection.length ? "Properties" : "Document"}</h2>
+        {selection.length > 0 && (
           <IconButton title="Clear selection" onClick={onClearSelection}>
             <X size={15} />
           </IconButton>
         )}
       </div>
-      {selectedName ? (
+      {selection.length > 1 ? (
+        <MultipleSelection
+          selection={selection}
+          onRotate={onRotate}
+          onMirror={onMirror}
+          onDuplicate={onDuplicate}
+          onDelete={onDelete}
+        />
+      ) : selectedName ? (
         <>
           <div className="selection-heading">
             {component && (
@@ -256,25 +267,24 @@ export function Inspector({
               </p>
             </div>
           )}
-          {selection?.type === "wire" && (
+          {only?.type === "wire" && (
             <p className="inspector-description">
-              Drag the square bend handles to change this wire’s route. Its
-              terminal connections stay attached when components move.
+              Drag the square bend handles, or the bars on each segment, to
+              change this wire’s route. Its terminal connections stay attached
+              when components move.
             </p>
           )}
-          {selection?.type === "junction" && (
+          {only?.type === "junction" && (
             <p className="inspector-description">
               Wires meeting at this dot are connected. Crossing wires without a
               dot stay separate.
             </p>
           )}
           <div className="selection-actions">
-            {(component || annotation) && (
-              <button className="secondary-button" onClick={onDuplicate}>
-                <Copy size={15} />
-                Duplicate
-              </button>
-            )}
+            <button className="secondary-button" onClick={onDuplicate}>
+              <Copy size={15} />
+              Duplicate
+            </button>
             <button className="danger-button" onClick={onDelete}>
               <Trash2 size={15} />
               Delete
@@ -346,5 +356,71 @@ export function Inspector({
         </>
       )}
     </aside>
+  );
+}
+
+const typeNames: Record<SelectionItem["type"], [string, string]> = {
+  component: ["component", "components"],
+  wire: ["wire", "wires"],
+  junction: ["junction", "junctions"],
+  annotation: ["label", "labels"],
+};
+
+function MultipleSelection({
+  selection,
+  onRotate,
+  onMirror,
+  onDuplicate,
+  onDelete,
+}: {
+  selection: Selection;
+  onRotate: () => void;
+  onMirror: () => void;
+  onDuplicate: () => void;
+  onDelete: () => void;
+}) {
+  const counts = (Object.keys(typeNames) as SelectionItem["type"][])
+    .map((type) => {
+      const n = selection.filter((item) => item.type === type).length;
+      return n ? `${n} ${typeNames[type][n === 1 ? 0 : 1]}` : "";
+    })
+    .filter(Boolean);
+  const parts = selection.some((item) => item.type === "component");
+  return (
+    <>
+      <div className="selection-heading">
+        <div>
+          <h3>{selection.length} items selected</h3>
+          <p>{counts.join(", ")}</p>
+        </div>
+      </div>
+      <p className="inspector-description">
+        Drag any selected item, or press the arrow keys, to move them together.
+        Wires to parts outside the selection stay attached.
+        {parts && " Rotate and Mirror turn each component in place."}
+      </p>
+      {parts && (
+        <div className="property-actions multi-orient">
+          <button className="secondary-button" onClick={onRotate}>
+            <RotateCw size={15} />
+            Rotate
+          </button>
+          <button className="secondary-button" onClick={onMirror}>
+            <FlipHorizontal2 size={15} />
+            Mirror
+          </button>
+        </div>
+      )}
+      <div className="selection-actions">
+        <button className="secondary-button" onClick={onDuplicate}>
+          <Copy size={15} />
+          Duplicate
+        </button>
+        <button className="danger-button" onClick={onDelete}>
+          <Trash2 size={15} />
+          Delete
+        </button>
+      </div>
+    </>
   );
 }

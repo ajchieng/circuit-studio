@@ -161,7 +161,9 @@ describe("inserting a component into a wire", () => {
           terminalPoint(moved.components[0], e.terminal),
         );
     }
-    const removed = deleteSelection(inserted, { type: "component", id: c.id });
+    const removed = deleteSelection(inserted, [
+      { type: "component", id: c.id },
+    ]);
     expect(removed.wires[0].end).toEqual({
       type: "point",
       point: { x: 7, y: 10 },

@@ -10,7 +10,7 @@ import {
   orthogonal,
   registry,
   resolveEndpoint,
-  selectionExists,
+  pruneSelection,
   withSymbolStyle,
   snap,
   terminalPoint,
@@ -77,7 +77,7 @@ describe("geometry and connection semantics", () => {
       .forEach((p, i) =>
         expect(p.x === pts[i].x || p.y === pts[i].y).toBe(true),
       );
-    const deleted = deleteSelection(doc, { type: "component", id: c.id });
+    const deleted = deleteSelection(doc, [{ type: "component", id: c.id }]);
     expect(deleted.wires[0].start.type).toBe("point");
     expect(() => parseCircuit(serialize(deleted))).not.toThrow();
   });
@@ -168,14 +168,14 @@ describe("history and file validation", () => {
   it("keeps the selection only while the selected item exists", () => {
     const doc = examples[0].build();
     const id = doc.components[0].id;
-    expect(selectionExists(doc, { type: "component", id })).toBe(true);
-    expect(
-      selectionExists(deleteSelection(doc, { type: "component", id }), {
-        type: "component",
-        id,
-      }),
-    ).toBe(false);
-    expect(selectionExists(doc, null)).toBe(false);
+    const selection = [
+      { type: "component" as const, id },
+      { type: "wire" as const, id: doc.wires[0].id },
+    ];
+    expect(pruneSelection(doc, selection)).toEqual(selection);
+    const deleted = deleteSelection(doc, [{ type: "component", id }]);
+    expect(pruneSelection(deleted, selection)).toEqual([selection[1]]);
+    expect(pruneSelection(doc, [])).toEqual([]);
   });
   it("rejects corrupt data, future schemas, unknown symbols, and missing references", () => {
     expect(() => parseCircuit("{")).toThrow();

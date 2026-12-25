@@ -396,6 +396,8 @@ button svg {
   height: 100%;
   outline: none;
   touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
   color: #263244;
 }
 .drawing-canvas:focus-visible {
@@ -491,6 +493,32 @@ button svg {
   stroke: var(--accent);
   stroke-width: 1.5;
   cursor: move;
+}
+.segment-handle {
+  fill: var(--accent);
+  stroke: white;
+  stroke-width: 1;
+  opacity: 0.85;
+}
+.segment-handle.horizontal {
+  cursor: ns-resize;
+}
+.segment-handle.vertical {
+  cursor: ew-resize;
+}
+.segment-handle:hover {
+  opacity: 1;
+}
+.marquee {
+  fill: rgb(36 91 206 / 0.08);
+  stroke: var(--accent);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.multi-orient {
+  margin: 0 17px;
 }
 .annotation {
   font-size: 14px;

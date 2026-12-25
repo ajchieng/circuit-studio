@@ -9,6 +9,7 @@ const commandKeys = (shift: boolean): Record<string, string> => ({
   e: "export",
   "0": "fit",
   d: "duplicate",
+  a: "selectAll",
   z: shift ? "redo" : "undo",
 });
 /** Single-key shortcuts, active only outside text fields and side panels. */
@@ -53,7 +54,7 @@ export function useShortcuts(options: ShortcutOptions) {
         k = e.key.toLowerCase();
       if (command) {
         const action = commandKeys(e.shiftKey)[k];
-        if (input && ["z", "d"].includes(k)) return;
+        if (input && ["z", "d", "a"].includes(k)) return;
         if (action) {
           if (!native) {
             e.preventDefault();
@@ -63,6 +64,15 @@ export function useShortcuts(options: ShortcutOptions) {
         }
       }
       if (input || command || e.altKey || o.panelOpen) return;
+      if (k.startsWith("arrow")) {
+        // Elsewhere, arrow keys keep scrolling panels and moving focus.
+        const target = e.target as Element;
+        if (target !== document.body && !target.closest(".drawing-canvas"))
+          return;
+        e.preventDefault();
+        o.run(`nudge:${k.slice(5)}:${e.shiftKey ? 5 : 1}`);
+        return;
+      }
       const action = plainKeys[k];
       if (!action) return;
       if (action === "delete") e.preventDefault();
