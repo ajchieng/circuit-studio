@@ -5,8 +5,8 @@ Validated on an Apple Silicon Mac running macOS 26.6.2.
 | Check | Result |
 | --- | --- |
 | TypeScript and production frontend build | Pass |
-| Circuit model, geometry, file validation, history, insertion, and exporter tests | 103 passed |
-| Browser end-to-end editor workflows | 10 passed |
+| Circuit model, geometry, file validation, history, insertion, exporter, math-label, selection, and clipboard tests | 131 passed |
+| Browser end-to-end editor workflows | 17 passed; the four new selection, clipboard, and segment tests also passed 20 of 20 repeated runs |
 | Wire insertion | All 9 two-terminal types × 4 rotations × 2 mirror states; reversed paths, crossings, bends, endpoint references, blocked drops, connected movement, undo/redo, and serialization verified |
 | Insertion through the interface | Placement, dragging, cancellation, rotation/mirroring during drag, rejection feedback, undo/redo, save/reopen, and export passed |
 | Insertion preview at 1380×900 and 1000×640 | Visually inspected; gap and both terminal targets visible |
@@ -23,6 +23,12 @@ Validated on an Apple Silicon Mac running macOS 26.6.2.
 | Native menus, built-in examples, Save dialog open/cancel | Verified through macOS accessibility UI |
 | Native close with unsaved changes | Save/Discard/Cancel prompt verified |
 | Native file-dialog save/reopen round trip | **Not fully verified**: desktop automation encountered capture/clipboard errors and could not reliably navigate the native destination picker. The browser-mode round trip passed. |
+| Continuous integration (GitHub Actions) | Build, unit, and end-to-end tests, plus Tectonic compiling every example and coverage sheet (including the European sheet), pass on each pull request |
+| Undo grouping, European symbols, cursor readout | Typing into a field undoes as one step; the status-bar style toggle changes the drawing and export; verified in the browser |
+| Browser autosave | Reload restores the last drawing; an empty, unsaved drawing is not restored |
+| LaTeX labels on the canvas | Math renders with MathJax in the browser; an unclosed `$` shows the source with a wavy underline |
+| Multiple selection and clipboard (browser) | Box selection, Shift-click, group drag, arrow-key nudges, rotate in place, copy/paste with renumbered references, duplicate with wires, multi-delete with one undo, and segment dragging verified at 1380×900 and 1000×640 |
+| Native checks for the changes above | **Not yet run**: math rendering in the macOS web view, the desktop recovery banner, and Edit-menu Cut/Copy/Paste/Select All need a native build |
 | Dependency audit | Zero reported vulnerabilities after updating test dependencies |
 
 The native application has no bundled LaTeX compiler. Tectonic was used only for development verification. The build is locally ad-hoc signed; public notarization and non-arm64 packages are outside this release.

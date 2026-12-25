@@ -19,11 +19,16 @@ import {
   distance,
   documentBounds,
   makeComponent,
+  isSelected,
+  itemsInside,
   moveComponent,
+  moveItems,
+  moveWireSegment,
   orthogonal,
   pointOnSegment,
   registry,
   samePoint,
+  single,
   snap,
   terminalPoint,
   uid,
@@ -32,6 +37,7 @@ import {
   type Kind,
   type Point,
   type Selection,
+  type SelectionItem,
 } from "../core/model";
 export type Tool = "select" | "wire" | "junction" | "label" | "pan";
 export type CanvasHandle = {
@@ -65,7 +71,25 @@ type Drag =
       rotation?: number;
       mirrored?: boolean;
     }
-  | { type: "bend"; id: string; index: number; base: Circuit };
+  | { type: "bend"; id: string; index: number; base: Circuit }
+  | { type: "group"; items: Selection; start: Point; base: Circuit }
+  | {
+      type: "segment";
+      id: string;
+      index: number;
+      start: Point;
+      horizontal: boolean;
+      base: Circuit;
+    }
+  | { type: "marquee"; start: Point; additive: boolean; base: Selection };
+/** The item under a pointer event, from the data-* attributes on the canvas. */
+function hitItem(target: Element): SelectionItem | null {
+  for (const type of ["component", "annotation", "junction", "wire"] as const) {
+    const id = target.closest(`[data-${type}]`)?.getAttribute(`data-${type}`);
+    if (id) return { type, id };
+  }
+  return null;
+}
 export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
   {
     doc,
@@ -98,6 +122,7 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
   const [horizontal, setHorizontal] = useState(true);
   const [preview, setPreview] = useState<Circuit | null>(null);
   const [hovered, setHovered] = useState(false);
+  const [marquee, setMarquee] = useState<{ a: Point; b: Point } | null>(null);
   const previewRef = useRef<Circuit | null>(null);
   const drag = useRef<Drag | null>(null);
   const space = useRef(false);
@@ -173,6 +198,7 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
   }, []);
   const cancel = () => {
     setDraft([]);
+    setMarquee(null);
     drag.current = null;
     previewRef.current = null;
     setPreview(null);
@@ -269,7 +295,7 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
         return;
       }
       onCommit(result.doc);
-      onSelect({ type: "component", id: c.id });
+      onSelect([{ type: "component", id: c.id }]);
       onStatus(
         `${registry[placing].name} ${result.insertion.status === "ready" ? "inserted into wire" : "placed"}. Click to place another, or Escape to select.`,
       );
@@ -306,11 +332,8 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
       }
       const result = addJunction(doc, p);
       onCommit(result.doc);
-      onSelect({
-        type: "junction",
-        id:
-          result.endpoint.type === "junction" ? result.endpoint.junctionId : "",
-      });
+      if (result.endpoint.type === "junction")
+        onSelect([{ type: "junction", id: result.endpoint.junctionId }]);
       return;
     }
     if (tool === "label") {
@@ -321,29 +344,77 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
         labelMode: "text" as const,
       };
       onCommit({ ...doc, annotations: [...doc.annotations, a] });
-      onSelect({ type: "annotation", id: a.id });
+      onSelect([{ type: "annotation", id: a.id }]);
       onCancel();
       onStatus("Edit the label in the properties panel.");
       return;
     }
     const target = e.target as Element;
+    const one = single(selection);
+    const capture = () => svg.current!.setPointerCapture(e.pointerId);
     const bend = target.closest("[data-bend]");
-    if (bend && selection?.type === "wire") {
+    if (bend && one?.type === "wire") {
       drag.current = {
         type: "bend",
-        id: selection.id,
+        id: one.id,
         index: Number(bend.getAttribute("data-bend")),
         base: doc,
       };
-      svg.current!.setPointerCapture(e.pointerId);
+      capture();
       return;
     }
-    const comp = target.closest("[data-component]");
-    if (comp) {
-      const c = doc.components.find(
-        (c) => c.id === comp.getAttribute("data-component"),
-      )!;
-      onSelect({ type: "component", id: c.id });
+    const segment = target.closest("[data-segment]");
+    if (segment && one?.type === "wire") {
+      const index = Number(segment.getAttribute("data-segment"));
+      const points = wirePoints(
+        doc,
+        doc.wires.find((w) => w.id === one.id)!,
+      );
+      drag.current = {
+        type: "segment",
+        id: one.id,
+        index,
+        start: world(e),
+        horizontal: points[index].y === points[index + 1].y,
+        base: doc,
+      };
+      capture();
+      return;
+    }
+    const hit = hitItem(target);
+    if (!hit) {
+      // Empty canvas: drag a selection box. Shift adds to the selection.
+      drag.current = {
+        type: "marquee",
+        start: world(e),
+        additive: e.shiftKey,
+        base: e.shiftKey ? selection : [],
+      };
+      if (!e.shiftKey) onSelect([]);
+      capture();
+      return;
+    }
+    if (e.shiftKey) {
+      onSelect(
+        isSelected(selection, hit.id)
+          ? selection.filter((item) => item.id !== hit.id)
+          : [...selection, hit],
+      );
+      return;
+    }
+    if (selection.length > 1 && isSelected(selection, hit.id)) {
+      drag.current = {
+        type: "group",
+        items: selection,
+        start: world(e),
+        base: doc,
+      };
+      capture();
+      return;
+    }
+    onSelect([hit]);
+    if (hit.type === "component") {
+      const c = doc.components.find((c) => c.id === hit.id)!;
       drag.current = {
         type: "component",
         id: c.id,
@@ -353,15 +424,9 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
         rotation: c.rotation,
         mirrored: c.mirrored,
       };
-      svg.current!.setPointerCapture(e.pointerId);
-      return;
-    }
-    const anno = target.closest("[data-annotation]");
-    if (anno) {
-      const a = doc.annotations.find(
-        (a) => a.id === anno.getAttribute("data-annotation"),
-      )!;
-      onSelect({ type: "annotation", id: a.id });
+      capture();
+    } else if (hit.type === "annotation") {
+      const a = doc.annotations.find((a) => a.id === hit.id)!;
       drag.current = {
         type: "annotation",
         id: a.id,
@@ -369,21 +434,8 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
         origin: a.position,
         base: doc,
       };
-      svg.current!.setPointerCapture(e.pointerId);
-      return;
+      capture();
     }
-    const junction = target.closest("[data-junction]");
-    if (junction) {
-      onSelect({
-        type: "junction",
-        id: junction.getAttribute("data-junction")!,
-      });
-      return;
-    }
-    const wire = target.closest("[data-wire]");
-    onSelect(
-      wire ? { type: "wire", id: wire.getAttribute("data-wire")! } : null,
-    );
   }
   function pointerMove(e: ReactPointerEvent<SVGSVGElement>) {
     const raw = world(e);
@@ -398,8 +450,30 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
       }));
       return;
     }
+    if (d.type === "marquee") {
+      setMarquee({ a: d.start, b: raw });
+      const inside = itemsInside(doc, d.start, raw);
+      onSelect([
+        ...d.base,
+        ...inside.filter((item) => !isSelected(d.base, item.id)),
+      ]);
+      return;
+    }
     let next: Circuit;
-    if (d.type === "bend")
+    if (d.type === "group")
+      next = moveItems(
+        d.base,
+        d.items,
+        snap({ x: raw.x - d.start.x, y: raw.y - d.start.y }),
+      );
+    else if (d.type === "segment")
+      next = moveWireSegment(
+        d.base,
+        d.id,
+        d.index,
+        Math.round(d.horizontal ? raw.y - d.start.y : raw.x - d.start.x),
+      );
+    else if (d.type === "bend")
       next = {
         ...d.base,
         wires: d.base.wires.map((w) =>
@@ -455,6 +529,7 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
     }
     previewRef.current = null;
     setPreview(null);
+    setMarquee(null);
     drag.current = null;
     if (svg.current?.hasPointerCapture(e.pointerId))
       svg.current.releasePointerCapture(e.pointerId);
@@ -496,6 +571,11 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
       : insertion?.status === "ready"
         ? `${placing ? "Click" : "Release"} to insert into wire · Both terminals connect · Esc to cancel`
         : null;
+  const oneSelected = single(selection);
+  const selectedWire =
+    oneSelected?.type === "wire"
+      ? shown.wires.find((w) => w.id === oneSelected.id)
+      : undefined;
   const empty =
     !doc.components.length && !doc.wires.length && !doc.annotations.length;
   return (
@@ -588,7 +668,7 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
             <g
               key={w.id}
               data-wire={w.id}
-              className={`wire ${selection?.id === w.id ? "selected" : ""}`}
+              className={`wire ${isSelected(selection, w.id) ? "selected" : ""}`}
             >
               <path d={path(wirePoints(shown, w))} className="wire-hit" />
               <path d={path(wirePoints(shown, w))} className="wire-line" />
@@ -601,9 +681,9 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
                 key={c.id}
                 component={c}
                 style={doc.symbolStyle}
-                selected={selection?.id === c.id}
+                selected={isSelected(selection, c.id)}
                 terminals={
-                  tool === "wire" || selection?.id === c.id || !!placing
+                  tool === "wire" || isSelected(selection, c.id) || !!placing
                 }
               />
             ))}
@@ -611,7 +691,7 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
             <g
               key={j.id}
               data-junction={j.id}
-              className={selection?.id === j.id ? "selected" : ""}
+              className={isSelected(selection, j.id) ? "selected" : ""}
             >
               <circle
                 cx={j.position.x * GRID}
@@ -642,7 +722,7 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
               />
             ))}
           {shown.annotations.map((a) => {
-            const className = `annotation ${selection?.id === a.id ? "selected" : ""}`;
+            const className = `annotation ${isSelected(selection, a.id) ? "selected" : ""}`;
             if (a.labelMode !== "latex")
               return (
                 <text
@@ -672,20 +752,48 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
               </g>
             );
           })}
-          {selection?.type === "wire" &&
-            shown.wires
-              .find((w) => w.id === selection.id)
-              ?.bends.map((p, i) => (
+          {selectedWire &&
+            wirePoints(shown, selectedWire).map((a, i, points) => {
+              const b = points[i + 1];
+              if (!b || distance(a, b) < 2) return null;
+              const horizontal = a.y === b.y;
+              const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+              return (
                 <rect
-                  key={i}
-                  data-bend={i}
-                  x={p.x * GRID - 4}
-                  y={p.y * GRID - 4}
-                  width="8"
-                  height="8"
-                  className="bend-handle"
-                />
-              ))}
+                  key={`segment-${i}-${points.length}`}
+                  data-segment={i}
+                  className={`segment-handle ${horizontal ? "horizontal" : "vertical"}`}
+                  x={mid.x * GRID - (horizontal ? 7 : 3)}
+                  y={mid.y * GRID - (horizontal ? 3 : 7)}
+                  width={horizontal ? 14 : 6}
+                  height={horizontal ? 6 : 14}
+                  rx="2"
+                >
+                  <title>Drag to move this segment</title>
+                </rect>
+              );
+            })}
+          {selectedWire &&
+            selectedWire.bends.map((p, i) => (
+              <rect
+                key={i}
+                data-bend={i}
+                x={p.x * GRID - 4}
+                y={p.y * GRID - 4}
+                width="8"
+                height="8"
+                className="bend-handle"
+              />
+            ))}
+          {marquee && (
+            <rect
+              className="marquee"
+              x={Math.min(marquee.a.x, marquee.b.x) * GRID}
+              y={Math.min(marquee.a.y, marquee.b.y) * GRID}
+              width={Math.abs(marquee.b.x - marquee.a.x) * GRID}
+              height={Math.abs(marquee.b.y - marquee.a.y) * GRID}
+            />
+          )}
           {draftPoints.length > 1 && (
             <path className="draft-wire" d={path(draftPoints)} />
           )}

@@ -68,6 +68,13 @@ export async function copyText(text: string) {
     await writeText(text);
   } else await navigator.clipboard.writeText(text);
 }
+export async function readText(): Promise<string> {
+  if (native) {
+    const { readText } = await import("@tauri-apps/plugin-clipboard-manager");
+    return readText();
+  }
+  return navigator.clipboard.readText();
+}
 export async function setupNativeMenu(
   action: (name: string) => void,
 ): Promise<() => void> {
@@ -121,10 +128,12 @@ export async function setupNativeMenu(
           item("undo", "Undo", "CmdOrCtrl+Z"),
           item("redo", "Redo", "CmdOrCtrl+Shift+Z"),
           { item: "Separator" },
+          // The built-in items keep text fields working; on the canvas they
+          // reach the page as copy/cut/paste events.
           { item: "Cut" },
           { item: "Copy" },
           { item: "Paste" },
-          { item: "SelectAll" },
+          item("selectAll", "Select All", "CmdOrCtrl+A"),
           { item: "Separator" },
           item("duplicate", "Duplicate Selection", "CmdOrCtrl+D"),
           item("rotate", "Rotate Component"),

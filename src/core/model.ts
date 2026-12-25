@@ -55,10 +55,11 @@ export type Circuit = {
   junctions: Junction[];
   annotations: Annotation[];
 };
-export type Selection = {
-  type: "component" | "wire" | "junction" | "annotation";
-  id: string;
-} | null;
+export type ItemType = "component" | "wire" | "junction" | "annotation";
+export type SelectionItem = { type: ItemType; id: string };
+/** Selected items in selection order; empty when nothing is selected. */
+export type Selection = SelectionItem[];
+export type Rect = { x: number; y: number; width: number; height: number };
 export type Terminal = {
   id: string;
   position: Point;
@@ -73,7 +74,18 @@ export type Definition = {
   tikz: string;
   node?: boolean;
   terminals: Terminal[];
+  /**
+   * The drawn symbol's extent in local grid units, leads included, in either
+   * symbol style. Selection boxes must contain it to select the part.
+   */
+  body: Rect;
 };
+const rect = (x: number, y: number, width: number, height: number): Rect => ({
+  x,
+  y,
+  width,
+  height,
+});
 const bipolar = (): Terminal[] => [
   {
     id: "a",
@@ -115,6 +127,7 @@ export const registry: Record<Kind, Definition> = {
     prefix: "R",
     value: "1 kΩ",
     tikz: "R",
+    body: rect(-3, -0.6, 6, 1.2),
     terminals: bipolar(),
   },
   capacitor: {
@@ -123,6 +136,7 @@ export const registry: Record<Kind, Definition> = {
     prefix: "C",
     value: "100 nF",
     tikz: "C",
+    body: rect(-3, -1.2, 6, 2.4),
     terminals: bipolar(),
   },
   inductor: {
@@ -131,6 +145,7 @@ export const registry: Record<Kind, Definition> = {
     prefix: "L",
     value: "1 mH",
     tikz: "L",
+    body: rect(-3, -1.1, 6, 1.55),
     terminals: bipolar(),
   },
   vdc: {
@@ -139,6 +154,7 @@ export const registry: Record<Kind, Definition> = {
     prefix: "V",
     value: "5 V",
     tikz: "V",
+    body: rect(-3, -1.4, 6, 2.8),
     terminals: bipolar(),
   },
   vac: {
@@ -147,6 +163,7 @@ export const registry: Record<Kind, Definition> = {
     prefix: "V",
     value: "1 V",
     tikz: "sV",
+    body: rect(-3, -1.4, 6, 2.8),
     terminals: bipolar(),
   },
   current: {
@@ -155,6 +172,7 @@ export const registry: Record<Kind, Definition> = {
     prefix: "I",
     value: "1 mA",
     tikz: "I",
+    body: rect(-3, -1.4, 6, 2.8),
     terminals: bipolar(),
   },
   ground: {
@@ -164,6 +182,7 @@ export const registry: Record<Kind, Definition> = {
     value: "",
     tikz: "ground",
     node: true,
+    body: rect(-1.1, 0, 2.2, 1.8),
     terminals: [
       {
         id: "g",
@@ -179,6 +198,7 @@ export const registry: Record<Kind, Definition> = {
     prefix: "D",
     value: "",
     tikz: "D",
+    body: rect(-3, -1.1, 6, 2.2),
     terminals: bipolar(),
   },
   zener: {
@@ -187,6 +207,7 @@ export const registry: Record<Kind, Definition> = {
     prefix: "D",
     value: "",
     tikz: "zD",
+    body: rect(-3, -1.1, 6, 2.2),
     terminals: bipolar(),
   },
   led: {
@@ -195,6 +216,7 @@ export const registry: Record<Kind, Definition> = {
     prefix: "D",
     value: "",
     tikz: "leD",
+    body: rect(-3, -2.5, 6, 3.6),
     terminals: bipolar(),
   },
   npn: {
@@ -204,6 +226,7 @@ export const registry: Record<Kind, Definition> = {
     value: "",
     tikz: "npn",
     node: true,
+    body: rect(-3, -3, 5, 6),
     terminals: transistor(false),
   },
   pnp: {
@@ -213,6 +236,7 @@ export const registry: Record<Kind, Definition> = {
     value: "",
     tikz: "pnp",
     node: true,
+    body: rect(-3, -3, 5, 6),
     terminals: transistor(false),
   },
   nmos: {
@@ -222,6 +246,7 @@ export const registry: Record<Kind, Definition> = {
     value: "",
     tikz: "nmos",
     node: true,
+    body: rect(-3, -3, 5, 6),
     terminals: transistor(true),
   },
   pmos: {
@@ -231,6 +256,7 @@ export const registry: Record<Kind, Definition> = {
     value: "",
     tikz: "pmos",
     node: true,
+    body: rect(-3, -3, 5, 6),
     terminals: transistor(true),
   },
   opamp: {
@@ -240,6 +266,7 @@ export const registry: Record<Kind, Definition> = {
     value: "",
     tikz: "op amp",
     node: true,
+    body: rect(-4, -3, 8, 6),
     terminals: [
       {
         id: "plus",
@@ -382,6 +409,39 @@ export function makeComponent(
     labelMode: "text",
   };
 }
+/**
+ * Re-route a wire whose start and/or end moved, keeping right angles: the
+ * bend next to a moved end slides with it. `before` is the document the wire
+ * was drawn in; `after` is where its endpoints now resolve.
+ */
+function rerouteEnds(
+  before: Circuit,
+  after: Circuit,
+  w: Wire,
+  startMoves: boolean,
+  endMoves: boolean,
+): Wire {
+  const old = wirePoints(before, w);
+  const a = resolveEndpoint(after, w.start),
+    b = resolveEndpoint(after, w.end);
+  let points = old.map((p) => ({ ...p }));
+  if (points.length < 3) points = orthogonal([a, b]);
+  else {
+    if (startMoves) {
+      points[0] = a;
+      if (old[0].y === old[1].y) points[1].y = a.y;
+      else points[1].x = a.x;
+    }
+    if (endMoves) {
+      const n = points.length;
+      points[n - 1] = b;
+      if (old[n - 1].y === old[n - 2].y) points[n - 2].y = b.y;
+      else points[n - 2].x = b.x;
+    }
+    points = orthogonal(points);
+  }
+  return { ...w, bends: points.slice(1, -1) };
+}
 export function moveComponent(
   doc: Circuit,
   id: string,
@@ -398,43 +458,195 @@ export function moveComponent(
       w.start.type === "terminal" && w.start.componentId === id;
     const endMoves = w.end.type === "terminal" && w.end.componentId === id;
     if (!startMoves && !endMoves) return w;
-    const old = wirePoints(doc, w);
-    const a = resolveEndpoint(out, w.start),
-      b = resolveEndpoint(out, w.end);
-    let points = old.map((p) => ({ ...p }));
-    if (points.length < 3) points = orthogonal([a, b]);
-    else {
-      if (startMoves) {
-        points[0] = a;
-        if (old[0].y === old[1].y) points[1].y = a.y;
-        else points[1].x = a.x;
-      }
-      if (endMoves) {
-        const n = points.length;
-        points[n - 1] = b;
-        if (old[n - 1].y === old[n - 2].y) points[n - 2].y = b.y;
-        else points[n - 2].x = b.x;
-      }
-      points = orthogonal(points);
-    }
-    return { ...w, bends: points.slice(1, -1) };
+    return rerouteEnds(doc, out, w, startMoves, endMoves);
   });
   return out;
+}
+const shift = (p: Point, d: Point): Point => ({ x: p.x + d.x, y: p.y + d.y });
+/**
+ * Move every selected item by `delta`. Wires between moved items move whole;
+ * wires with one moved end are re-routed; a selected wire whose ends stay
+ * attached to unmoved items keeps its ends and moves its middle.
+ */
+export function moveItems(
+  doc: Circuit,
+  items: Selection,
+  delta: Point,
+): Circuit {
+  if (!delta.x && !delta.y) return doc;
+  const ids = new Set(items.map((i) => i.id));
+  const out: Circuit = {
+    ...doc,
+    components: doc.components.map((c) =>
+      ids.has(c.id) ? { ...c, position: shift(c.position, delta) } : c,
+    ),
+    junctions: doc.junctions.map((j) =>
+      ids.has(j.id) ? { ...j, position: shift(j.position, delta) } : j,
+    ),
+    annotations: doc.annotations.map((a) =>
+      ids.has(a.id) ? { ...a, position: shift(a.position, delta) } : a,
+    ),
+  };
+  out.wires = doc.wires.map((w) => {
+    const selected = ids.has(w.id);
+    const moves = (e: Endpoint) =>
+      e.type === "terminal"
+        ? ids.has(e.componentId)
+        : e.type === "junction"
+          ? ids.has(e.junctionId)
+          : selected;
+    const startMoves = moves(w.start),
+      endMoves = moves(w.end);
+    const movePoint = (e: Endpoint): Endpoint =>
+      e.type === "point" && selected
+        ? { ...e, point: shift(e.point, delta) }
+        : e;
+    const moved = { ...w, start: movePoint(w.start), end: movePoint(w.end) };
+    if (startMoves && endMoves)
+      return { ...moved, bends: w.bends.map((p) => shift(p, delta)) };
+    if (selected) {
+      const points = orthogonal([
+        resolveEndpoint(out, moved.start),
+        ...wirePoints(doc, w)
+          .slice(1, -1)
+          .map((p) => shift(p, delta)),
+        resolveEndpoint(out, moved.end),
+      ]);
+      return { ...moved, bends: points.slice(1, -1) };
+    }
+    if (!startMoves && !endMoves) return w;
+    return rerouteEnds(doc, out, moved, startMoves, endMoves);
+  });
+  return out;
+}
+/**
+ * Slide one segment of a wire sideways by `offset` grid units. A segment
+ * that ends at the wire's start or end gets a jog there, so the endpoint
+ * stays attached.
+ */
+export function moveWireSegment(
+  doc: Circuit,
+  wireId: string,
+  index: number,
+  offset: number,
+): Circuit {
+  const w = doc.wires.find((w) => w.id === wireId);
+  if (!w || !offset) return doc;
+  const points = wirePoints(doc, w);
+  if (index < 0 || index >= points.length - 1) return doc;
+  const a = points[index],
+    b = points[index + 1];
+  const horizontal = a.y === b.y;
+  const move = (p: Point): Point =>
+    horizontal ? { x: p.x, y: p.y + offset } : { x: p.x + offset, y: p.y };
+  const path = [
+    ...points.slice(0, index),
+    ...(index === 0 ? [a] : []),
+    move(a),
+    move(b),
+    ...(index + 1 === points.length - 1 ? [b] : []),
+    ...points.slice(index + 2),
+  ];
+  const routed = orthogonal(path);
+  return {
+    ...doc,
+    wires: doc.wires.map((x) =>
+      x.id === wireId ? { ...x, bends: routed.slice(1, -1) } : x,
+    ),
+  };
 }
 /** Set the symbol style, leaving the field out for the american default. */
 export const withSymbolStyle = (doc: Circuit, style: SymbolStyle): Circuit => {
   const { symbolStyle: _, ...rest } = doc;
   return style === "european" ? { ...rest, symbolStyle: style } : rest;
 };
-export function selectionExists(doc: Circuit, selection: Selection): boolean {
-  if (!selection) return false;
+export function itemExists(doc: Circuit, item: SelectionItem): boolean {
   const list = {
     component: doc.components,
     wire: doc.wires,
     junction: doc.junctions,
     annotation: doc.annotations,
-  }[selection.type];
-  return list.some((item) => item.id === selection.id);
+  }[item.type];
+  return list.some((x) => x.id === item.id);
+}
+/** The selection without items the document no longer has. */
+export const pruneSelection = (doc: Circuit, selection: Selection) =>
+  selection.filter((item) => itemExists(doc, item));
+export const isSelected = (selection: Selection, id: string) =>
+  selection.some((item) => item.id === id);
+/** The selected item when exactly one is selected. */
+export const single = (selection: Selection): SelectionItem | null =>
+  selection.length === 1 ? selection[0] : null;
+export const allItems = (doc: Circuit): Selection => [
+  ...doc.components.map((c) => ({ type: "component" as const, id: c.id })),
+  ...doc.wires.map((w) => ({ type: "wire" as const, id: w.id })),
+  ...doc.junctions.map((j) => ({ type: "junction" as const, id: j.id })),
+  ...doc.annotations.map((a) => ({ type: "annotation" as const, id: a.id })),
+];
+/**
+ * Where a click selects a component: its body with a margin, and never
+ * thinner than 3.2 units across a two-terminal part, so thin symbols such as
+ * resistors stay easy to hit.
+ */
+export function hitRect(kind: Kind): Rect {
+  const { body, node } = registry[kind];
+  const m = 0.5;
+  let top = body.y - m,
+    bottom = body.y + body.height + m;
+  if (!node) {
+    top = Math.min(top, -1.6);
+    bottom = Math.max(bottom, 1.6);
+  }
+  return {
+    x: body.x - m,
+    y: top,
+    width: body.width + 2 * m,
+    height: bottom - top,
+  };
+}
+/** A component's body outline on the grid, after rotation and mirroring. */
+export function componentBounds(c: Component): { min: Point; max: Point } {
+  const r = registry[c.kind].body;
+  const corners = [
+    { x: r.x, y: r.y },
+    { x: r.x + r.width, y: r.y },
+    { x: r.x, y: r.y + r.height },
+    { x: r.x + r.width, y: r.y + r.height },
+  ].map((p) => transform(p, c));
+  return {
+    min: {
+      x: Math.min(...corners.map((p) => p.x)),
+      y: Math.min(...corners.map((p) => p.y)),
+    },
+    max: {
+      x: Math.max(...corners.map((p) => p.x)),
+      y: Math.max(...corners.map((p) => p.y)),
+    },
+  };
+}
+/** Items lying entirely inside the rectangle from `a` to `b`. */
+export function itemsInside(doc: Circuit, a: Point, b: Point): Selection {
+  const min = { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y) },
+    max = { x: Math.max(a.x, b.x), y: Math.max(a.y, b.y) };
+  const inside = (p: Point) =>
+    p.x >= min.x && p.x <= max.x && p.y >= min.y && p.y <= max.y;
+  return [
+    ...doc.components
+      .filter((c) => {
+        const bounds = componentBounds(c);
+        return inside(bounds.min) && inside(bounds.max);
+      })
+      .map((c) => ({ type: "component" as const, id: c.id })),
+    ...doc.wires
+      .filter((w) => wirePoints(doc, w).every(inside))
+      .map((w) => ({ type: "wire" as const, id: w.id })),
+    ...doc.junctions
+      .filter((j) => inside(j.position))
+      .map((j) => ({ type: "junction" as const, id: j.id })),
+    ...doc.annotations
+      .filter((a) => inside(a.position))
+      .map((a) => ({ type: "annotation" as const, id: a.id })),
+  ];
 }
 /** Change a component's label or text fields. Use moveComponent for geometry. */
 export function updateComponent(
@@ -545,32 +757,39 @@ export function addWire(doc: Circuit, points: Point[]): Circuit {
     ],
   };
 }
-export function deleteSelection(doc: Circuit, selection: Selection): Circuit {
-  if (!selection) return doc;
+function deleteItem(doc: Circuit, item: SelectionItem): Circuit {
   const endpoint = (e: Endpoint): Endpoint =>
-    (selection.type === "component" &&
+    (item.type === "component" &&
       e.type === "terminal" &&
-      e.componentId === selection.id) ||
-    (selection.type === "junction" &&
+      e.componentId === item.id) ||
+    (item.type === "junction" &&
       e.type === "junction" &&
-      e.junctionId === selection.id)
+      e.junctionId === item.id)
       ? { type: "point", point: resolveEndpoint(doc, e) }
       : e;
   return {
     ...doc,
     components: doc.components.filter(
-      (c) => !(selection.type === "component" && c.id === selection.id),
+      (c) => !(item.type === "component" && c.id === item.id),
     ),
     annotations: doc.annotations.filter(
-      (a) => !(selection.type === "annotation" && a.id === selection.id),
+      (a) => !(item.type === "annotation" && a.id === item.id),
     ),
     junctions: doc.junctions.filter(
-      (j) => !(selection.type === "junction" && j.id === selection.id),
+      (j) => !(item.type === "junction" && j.id === item.id),
     ),
     wires: doc.wires
-      .filter((w) => !(selection.type === "wire" && w.id === selection.id))
+      .filter((w) => !(item.type === "wire" && w.id === item.id))
       .map((w) => ({ ...w, start: endpoint(w.start), end: endpoint(w.end) })),
   };
+}
+/** Delete the selected items. Wires attached to deleted parts keep free ends. */
+export function deleteSelection(doc: Circuit, selection: Selection): Circuit {
+  // Wires go first so their ends still resolve while parts are removed.
+  const order = [...selection].sort(
+    (a, b) => Number(b.type === "wire") - Number(a.type === "wire"),
+  );
+  return order.reduce(deleteItem, doc);
 }
 export function documentBounds(doc: Circuit): { min: Point; max: Point } {
   const points = [

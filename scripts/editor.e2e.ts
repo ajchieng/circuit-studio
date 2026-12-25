@@ -256,3 +256,113 @@ test("LaTeX labels are previewed as math on the canvas", async ({ page }) => {
     /\{\$v_\{out\}\}/,
   );
 });
+const gridPoint = async (page: Page, x: number, y: number) => {
+  const box = (await page.getByTestId("canvas").boundingBox())!;
+  return { x: box.x + 75 + 20 * x, y: box.y + 65 + 20 * y };
+};
+async function dragGrid(
+  page: Page,
+  from: [number, number],
+  to: [number, number],
+) {
+  const a = await gridPoint(page, ...from),
+    b = await gridPoint(page, ...to);
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  await page.mouse.move((a.x + b.x) / 2, (a.y + b.y) / 2, { steps: 4 });
+  await page.mouse.move(b.x, b.y, { steps: 4 });
+  await page.mouse.up();
+}
+async function place(page: Page, part: string, x: number, y: number) {
+  await page.getByRole("button", { name: part, exact: true }).click();
+  await clickGrid(page, x, y);
+  await page.keyboard.press("Escape");
+}
+const inspector = (page: Page) =>
+  page.getByRole("complementary", {
+    name: "Properties",
+  });
+test("box select, copy, paste, and undo a multi-delete", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await place(page, "Resistor", 8, 8);
+  await place(page, "Resistor", 16, 8);
+  await wire(page, [
+    [11, 8],
+    [13, 8],
+  ]);
+  await dragGrid(page, [3, 4], [22, 12]);
+  await expect(inspector(page).getByText("3 items selected")).toBeVisible();
+  await expect(
+    inspector(page).getByText("2 components, 1 wire", { exact: true }),
+  ).toBeVisible();
+  await page.keyboard.press("ControlOrMeta+C");
+  await expect(page.locator(".status-message")).toHaveText("Copied 3 items.");
+  await page.keyboard.press("ControlOrMeta+V");
+  await expect(page.locator("[data-component]")).toHaveCount(4);
+  await expect(page.locator("[data-wire]")).toHaveCount(2);
+  await expect(page.getByText("R4", { exact: true }).first()).toBeAttached();
+  await page.keyboard.press("ControlOrMeta+A");
+  await expect(inspector(page).getByText("6 items selected")).toBeVisible();
+  await page.keyboard.press("Delete");
+  await expect(page.locator("[data-component]")).toHaveCount(0);
+  await expect(page.locator("[data-wire]")).toHaveCount(0);
+  await page.keyboard.press("ControlOrMeta+Z");
+  await expect(page.locator("[data-component]")).toHaveCount(4);
+  await expect(page.locator("[data-wire]")).toHaveCount(2);
+});
+test("shift-click, drag, and nudge several parts together", async ({
+  page,
+}) => {
+  await place(page, "Resistor", 8, 8);
+  await place(page, "Capacitor", 16, 8);
+  await clickGrid(page, 8, 8);
+  await page.keyboard.down("Shift");
+  await clickGrid(page, 16, 8);
+  await expect(inspector(page).getByText("2 items selected")).toBeVisible();
+  await clickGrid(page, 16, 8);
+  await page.keyboard.up("Shift");
+  await expect(
+    inspector(page).getByRole("heading", { name: "Resistor" }),
+  ).toBeVisible();
+  await page.keyboard.down("Shift");
+  await clickGrid(page, 16, 8);
+  await page.keyboard.up("Shift");
+  await dragGrid(page, [8, 8], [8, 11]);
+  await expect(inspector(page).getByText("2 items selected")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await page.getByRole("button", { name: "Rotate", exact: true }).click();
+  await page.keyboard.press("Escape");
+  await clickGrid(page, 17, 11);
+  await expect(page.getByLabel("Component X position")).toHaveValue("17");
+  await expect(page.getByLabel("Component Y position")).toHaveValue("11");
+  await expect(
+    page.getByRole("button", { name: "90°", exact: true }),
+  ).toBeVisible();
+  // The drag, the nudge, and the rotation are separate undo steps.
+  await page.keyboard.press("Escape");
+  for (let i = 0; i < 3; i++) await page.keyboard.press("ControlOrMeta+Z");
+  await clickGrid(page, 16, 8);
+  await expect(page.getByLabel("Component X position")).toHaveValue("16");
+});
+test("drag a wire segment sideways", async ({ page }) => {
+  await page.getByRole("button", { name: "Wire (W)", exact: true }).click();
+  for (const [x, y] of [
+    [4, 4],
+    [10, 4],
+    [10, 10],
+  ])
+    await clickGrid(page, x, y);
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("[data-wire]")).toHaveCount(1);
+  await clickGrid(page, 7, 4);
+  await expect(page.locator(".bend-handle")).toHaveCount(1);
+  await expect(page.locator("[data-segment]")).toHaveCount(2);
+  await dragGrid(page, [10, 7], [13, 7]);
+  await expect(page.locator(".bend-handle")).toHaveCount(2);
+  await page.keyboard.press("ControlOrMeta+Z");
+  await expect(page.locator(".bend-handle")).toHaveCount(1);
+});

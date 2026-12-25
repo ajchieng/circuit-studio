@@ -9,21 +9,31 @@ import { Inspector } from "./components/Inspector";
 import { Library } from "./components/Library";
 import { TitleBar, Toolbar } from "./components/Toolbar";
 import {
+  allItems,
   deleteSelection,
   emptyCircuit,
-  makeComponent,
+  isSelected,
   moveComponent,
+  moveItems,
+  pruneSelection,
   registry,
-  selectionExists,
-  uid,
   withSymbolStyle,
   type Circuit,
+  type Component,
   type Kind,
   type Selection,
 } from "./core/model";
+import {
+  extractFragment,
+  parseFragment,
+  pasteFragment,
+  serializeFragment,
+  type Fragment,
+} from "./core/clipboard";
 import { commit, endGroup, history, redo, undo } from "./core/history";
 import { parseCircuit, serialize } from "./core/serialization";
 import { clearAutosave, readAutosave, useAutosave } from "./hooks/useAutosave";
+import { useClipboard } from "./hooks/useClipboard";
 import { useFocusTrap } from "./hooks/useFocusTrap";
 import { useShortcuts } from "./hooks/useShortcuts";
 import { native, openProject, saveText, setupNativeMenu } from "./platform";
@@ -35,6 +45,19 @@ const toolStatus: Record<Tool, string> = {
   label: "Click the canvas to place a label.",
   pan: "Select an item to edit its properties.",
 };
+
+const nudges: Record<string, { x: number; y: number }> = {
+  up: { x: 0, y: -1 },
+  down: { x: 0, y: 1 },
+  left: { x: -1, y: 0 },
+  right: { x: 1, y: 0 },
+};
+const items = (n: number) => `${n} item${n === 1 ? "" : "s"}`;
+const fragmentSize = (f: Fragment) =>
+  f.components.length +
+  f.wires.length +
+  f.junctions.length +
+  f.annotations.length;
 
 type LoadKind = "file" | "example" | "recovered";
 const loadStatus: Record<LoadKind, string> = {
@@ -68,7 +91,7 @@ export default function App() {
   const [placing, setPlacing] = useState<Kind | null>(null);
   const [placementRotation, setPlacementRotation] = useState(0);
   const [placementMirror, setPlacementMirror] = useState(false);
-  const [selection, setSelection] = useState<Selection>(null);
+  const [selection, setSelection] = useState<Selection>([]);
   const [status, setStatus] = useState(
     initial.restore
       ? "Restored your last drawing."
@@ -83,14 +106,11 @@ export default function App() {
   const [zoomValue, setZoomValue] = useState(1);
   const canvas = useRef<CanvasHandle>(null);
   const dirty = serialize(doc) !== saved;
-  const component =
-    selection?.type === "component"
-      ? doc.components.find((c) => c.id === selection.id)
-      : undefined;
-  const annotation =
-    selection?.type === "annotation"
-      ? doc.annotations.find((a) => a.id === selection.id)
-      : undefined;
+  const selectedComponents = doc.components.filter((c) =>
+    isSelected(selection, c.id),
+  );
+  // Copies made with Command-C paste a little further along each time.
+  const pasteCount = useRef(0);
   const european = doc.symbolStyle === "european";
   const actions = useRef<Record<string, () => void>>({});
   const doCommit = useCallback(
@@ -156,7 +176,7 @@ export default function App() {
     setPath(nextPath);
     // Examples and recovered drawings start unsaved.
     setSaved(kind === "file" ? serialize(next) : "");
-    setSelection(null);
+    setSelection([]);
     setDialog(null);
     setExportOpen(false);
     cancel();
@@ -177,49 +197,83 @@ export default function App() {
       setBusy(false);
     }
   }
+  /** Rotate or mirror each selected part in place. */
+  function orient(
+    change: (c: Component) => { rotation?: number; mirrored?: boolean },
+  ) {
+    doCommit(
+      selectedComponents.reduce(
+        (d, c) => moveComponent(d, c.id, change(c)),
+        doc,
+      ),
+    );
+  }
   function rotate() {
     if (placing) setPlacementRotation((r) => (r + 90) % 360);
-    else if (component)
-      doCommit(
-        moveComponent(doc, component.id, {
-          rotation: (component.rotation + 90) % 360,
-        }),
-      );
+    else if (selectedComponents.length)
+      orient((c) => ({ rotation: (c.rotation + 90) % 360 }));
   }
   function mirror() {
     if (placing) setPlacementMirror((m) => !m);
-    else if (component)
-      doCommit(
-        moveComponent(doc, component.id, { mirrored: !component.mirrored }),
-      );
+    else if (selectedComponents.length)
+      orient((c) => ({ mirrored: !c.mirrored }));
+  }
+  function insert(fragment: Fragment, offset: number) {
+    const result = pasteFragment(doc, fragment, { x: offset, y: offset });
+    cancel();
+    doCommit(result.doc);
+    setSelection(result.selection);
   }
   function duplicate() {
-    if (component) {
-      const c = {
-        ...component,
-        id: uid(),
-        reference: makeComponent(doc, component.kind, component.position)
-          .reference,
-        position: { x: component.position.x + 2, y: component.position.y + 2 },
-      };
-      doCommit({ ...doc, components: [...doc.components, c] });
-      setSelection({ type: "component", id: c.id });
-    } else if (annotation) {
-      const a = {
-        ...annotation,
-        id: uid(),
-        position: {
-          x: annotation.position.x + 2,
-          y: annotation.position.y + 2,
-        },
-      };
-      doCommit({ ...doc, annotations: [...doc.annotations, a] });
-      setSelection({ type: "annotation", id: a.id });
-    }
+    const fragment = extractFragment(doc, selection);
+    if (fragment) insert(fragment, 2);
   }
   function remove() {
+    if (!selection.length) return;
     doCommit(deleteSelection(doc, selection));
-    setSelection(null);
+    setSelection([]);
+  }
+  function copy(cut: boolean): string | null {
+    const fragment = extractFragment(doc, selection);
+    if (!fragment) return null;
+    // A cut pastes back in place first; a copy pastes beside the original.
+    pasteCount.current = cut ? -1 : 0;
+    if (cut) remove();
+    const n = fragmentSize(fragment);
+    setStatus(`${cut ? "Cut" : "Copied"} ${items(n)}.`);
+    return serializeFragment(fragment);
+  }
+  function paste(text: string): boolean {
+    const fragment = parseFragment(text);
+    if (!fragment) return false;
+    pasteCount.current += 1;
+    insert(fragment, 2 * pasteCount.current);
+    setStatus(`Pasted ${items(fragmentSize(fragment))}.`);
+    return true;
+  }
+  function selectAll() {
+    // The native Select All menu item also arrives here from text fields.
+    const field = document.activeElement;
+    if (
+      field instanceof HTMLInputElement ||
+      field instanceof HTMLTextAreaElement
+    ) {
+      field.select();
+      return;
+    }
+    cancel();
+    const all = allItems(doc);
+    setSelection(all);
+    setStatus(`Selected ${items(all.length)}.`);
+  }
+  function nudge(direction: string, step: number) {
+    const d = nudges[direction];
+    if (!d || !selection.length) return;
+    // A run of arrow presses is one undo step.
+    doCommit(
+      moveItems(doc, selection, { x: d.x * step, y: d.y * step }),
+      "nudge",
+    );
   }
   function openExport() {
     cancel();
@@ -254,6 +308,7 @@ export default function App() {
     mirror,
     duplicate,
     delete: remove,
+    selectAll,
     quit: () => void closeWindow(),
     close: () => void closeWindow(),
     fit: () => canvas.current?.fit(),
@@ -310,21 +365,33 @@ export default function App() {
   // Undo, redo, and deletes can remove the selected item; keep the selection
   // only while it still exists.
   useEffect(() => {
-    if (selection && !selectionExists(doc, selection)) setSelection(null);
+    const kept = pruneSelection(doc, selection);
+    if (kept.length !== selection.length) setSelection(kept);
   }, [doc, selection]);
   useShortcuts({
     modalOpen: !!(pending || dialog),
     panelOpen: exportOpen,
-    run: (name) => actions.current[name]?.(),
+    run: (name) => {
+      const arrow = /^nudge:(\w+):(\d+)$/.exec(name);
+      if (arrow) nudge(arrow[1], Number(arrow[2]));
+      else actions.current[name]?.();
+    },
     onEscape: () => {
       if (pending) setPending(null);
       else if (dialog) setDialog(null);
       else if (exportOpen) setExportOpen(false);
       else {
         cancel();
-        setSelection(null);
+        setSelection([]);
       }
     },
+  });
+  useClipboard({
+    enabled: !(pending || dialog),
+    copy: () => copy(false),
+    cut: () => copy(true),
+    paste,
+    onError: fail,
   });
   useFocusTrap(dialog || pending ? `${dialog}:${!!pending}` : null);
   return (
@@ -342,7 +409,7 @@ export default function App() {
         busy={busy}
         canUndo={!!h.past.length}
         canRedo={!!h.future.length}
-        canOrient={!!component || !!placing}
+        canOrient={!!selectedComponents.length || !!placing}
         onNew={actions.current.new}
         onOpen={() => void open()}
         onSave={() => void save()}
@@ -463,7 +530,7 @@ export default function App() {
             busy={busy}
             onCommit={doCommit}
             onEndEdit={endEdit}
-            onClearSelection={() => setSelection(null)}
+            onClearSelection={() => setSelection([])}
             onRotate={rotate}
             onMirror={mirror}
             onDuplicate={duplicate}
