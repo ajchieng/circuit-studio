@@ -2,6 +2,15 @@
 
 A Mac desktop circuit editor that exports editable CircuiTikZ code. Built with Tauri 2, React, TypeScript, and SVG. Drawing and file export work offline without a LaTeX installation.
 
+**Try it in your browser:** [ajchieng.github.io/circuit-studio](https://ajchieng.github.io/circuit-studio/). Nothing is uploaded; drawings stay in your browser.
+
+## Web version or Mac app
+
+Both run the same editor. Differences:
+
+- **Web:** Your drawing is kept in the browser's local storage and comes back when you reload or reopen the page. **Save** and **Save .tex** download files; **Open** uses the browser's file picker.
+- **Mac app:** It has native menus, Save dialogs, and Command-key shortcuts. Saving writes to the same file each time. If the app quits with unsaved changes, it offers to restore them the next time it opens.
+
 ## Run the Mac app
 
 Download **Circuit-Studio-Mac-arm64.zip** from the [latest release](https://github.com/ajchieng/circuit-studio/releases/latest), unzip it, and open **Circuit Studio.app**. You can also copy it into your Applications folder. This build targets Apple Silicon (arm64), macOS 12 or later, and was validated on the current Mac. It is a local development build, not a notarized public release.
@@ -66,7 +75,7 @@ npm ci
 npm run desktop
 ```
 
-The UI can also run in a browser for development with `npm run dev`. Browser mode uses downloads and file pickers; the desktop app uses native dialogs, app menus, and clipboard integration.
+The UI can also run in a browser for development with `npm run dev`. Browser mode uses downloads and file pickers; the desktop app uses native dialogs, app menus, and clipboard integration. Every push to `main` deploys the browser build to GitHub Pages (`.github/workflows/pages.yml`, built with `BASE_PATH=/circuit-studio/`).
 
 ```sh
 npm run build             # Type-check and build the interface

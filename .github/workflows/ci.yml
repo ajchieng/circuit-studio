@@ -19,6 +19,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Formatting
+        run: npx prettier --check src scripts
       - name: Type-check and build
         run: npm run build
       - name: Unit tests
