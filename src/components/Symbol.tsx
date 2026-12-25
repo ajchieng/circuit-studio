@@ -1,3 +1,5 @@
+import { componentLabelTex, tryTex } from "../core/math";
+import { MathLabel } from "./MathLabel";
 import {
   GRID,
   labelLayout,
@@ -230,7 +232,10 @@ export function ComponentDrawing({
             </circle>
           ))}
       </g>
-      {(c.reference || c.value) && (
+      {(c.reference || c.value) && c.labelMode === "latex" && (
+        <LatexComponentLabel component={c} offset={offset} anchor={anchor} />
+      )}
+      {(c.reference || c.value) && c.labelMode !== "latex" && (
         <text
           className="component-label"
           x={(c.position.x + offset.x) * GRID}
@@ -244,5 +249,29 @@ export function ComponentDrawing({
         </text>
       )}
     </g>
+  );
+}
+
+function LatexComponentLabel({
+  component: c,
+  offset,
+  anchor,
+}: {
+  component: Component;
+  offset: { x: number; y: number };
+  anchor: "start" | "middle" | "end";
+}) {
+  const { tex, error } = tryTex(() => componentLabelTex(c));
+  return (
+    <MathLabel
+      tex={tex}
+      parseError={error}
+      source={[c.reference, c.value].filter(Boolean).join("  ")}
+      className="component-label"
+      x={(c.position.x + offset.x) * GRID}
+      y={(c.position.y + offset.y) * GRID}
+      anchor={anchor}
+      fontSize={13}
+    />
   );
 }

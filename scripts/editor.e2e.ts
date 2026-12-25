@@ -241,3 +241,18 @@ test("the browser version restores the last drawing after a reload", async ({
   await expect(page.locator("[data-component]")).toHaveCount(0);
   await expect(page.getByText("Nothing leaves your browser")).toBeVisible();
 });
+test("LaTeX labels are previewed as math on the canvas", async ({ page }) => {
+  await page.getByRole("button", { name: "Label (T)", exact: true }).click();
+  await clickGrid(page, 6, 6);
+  await page.getByLabel("Annotation label format").selectOption("latex");
+  await page.getByLabel("Annotation text").fill("$v_{out}$");
+  const label = page.locator("[data-annotation]");
+  await expect(label.locator("svg path").first()).toBeAttached();
+  await expect(label.locator("svg")).toHaveAttribute("aria-label", "$v_{out}$");
+  await page.getByLabel("Annotation text").fill("$v_{out}");
+  await expect(label.locator("text.math-error")).toHaveText(/\$v_\{out\}/);
+  await page.getByRole("button", { name: /Export LaTeX/ }).click();
+  await expect(page.getByLabel("Generated LaTeX")).toHaveValue(
+    /\{\$v_\{out\}\}/,
+  );
+});
