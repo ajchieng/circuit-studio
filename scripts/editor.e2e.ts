@@ -214,3 +214,30 @@ test("the status bar switches symbol style and shows the pointer position", asyn
     page.getByRole("button", { name: "American symbols" }),
   ).toBeVisible();
 });
+test("the browser version restores the last drawing after a reload", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "Resistor", exact: true }).click();
+  await clickGrid(page, 8, 8);
+  await page.keyboard.press("Escape");
+  await page.getByLabel("Project name").fill("Bench supply");
+  await page.getByLabel("Project name").blur();
+  await page.reload();
+  await expect(page.locator("[data-component]")).toHaveCount(1);
+  await expect(
+    page.getByRole("status").filter({ hasText: "Restored" }),
+  ).toHaveText("Restored your last drawing.");
+  await expect(page.getByText("Bench supply").first()).toBeVisible();
+  await expect(page.getByText("Edited", { exact: true })).toBeVisible();
+  await page
+    .getByRole("button", { name: "New circuit (⌘N)", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Discard changes", exact: true })
+    .click();
+  await expect(page.locator("[data-component]")).toHaveCount(0);
+  await page.waitForTimeout(700);
+  await page.reload();
+  await expect(page.locator("[data-component]")).toHaveCount(0);
+  await expect(page.getByText("Nothing leaves your browser")).toBeVisible();
+});

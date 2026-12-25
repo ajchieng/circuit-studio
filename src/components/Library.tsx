@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Search, X } from "lucide-react";
 import { registry, type Kind, type SymbolStyle } from "../core/model";
+import { native } from "../platform";
 import { SymbolPreview } from "./Symbol";
 
 const kinds = Object.keys(registry) as Kind[];
@@ -65,7 +66,8 @@ export function Library({
         )}
       </div>
       <div className="library-foot">
-        <span className="offline-dot" /> Works entirely offline
+        <span className="offline-dot" />{" "}
+        {native ? "Works entirely offline" : "Nothing leaves your browser"}
       </div>
     </aside>
   );

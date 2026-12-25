@@ -23,6 +23,7 @@ import {
 } from "./core/model";
 import { commit, endGroup, history, redo, undo } from "./core/history";
 import { parseCircuit, serialize } from "./core/serialization";
+import { clearAutosave, readAutosave, useAutosave } from "./hooks/useAutosave";
 import { useFocusTrap } from "./hooks/useFocusTrap";
 import { useShortcuts } from "./hooks/useShortcuts";
 import { native, openProject, saveText, setupNativeMenu } from "./platform";
@@ -35,18 +36,43 @@ const toolStatus: Record<Tool, string> = {
   pan: "Select an item to edit its properties.",
 };
 
+type LoadKind = "file" | "example" | "recovered";
+const loadStatus: Record<LoadKind, string> = {
+  file: "Project ready.",
+  example: "Example loaded. Edit the circuit, or export it as LaTeX.",
+  recovered: "Unsaved changes restored. Save the project to keep them.",
+};
+
 export default function App() {
-  const [h, setH] = useState(() => history(emptyCircuit()));
+  // In the browser the last drawing reopens automatically; on desktop an
+  // unsaved one is offered for recovery instead.
+  const [initial] = useState(() => {
+    const snapshot = readAutosave();
+    return {
+      restore: !native ? snapshot : null,
+      recovery: native && snapshot?.dirty ? snapshot : null,
+    };
+  });
+  const [h, setH] = useState(() =>
+    history(initial.restore?.doc ?? emptyCircuit()),
+  );
   const doc = h.present;
-  const [saved, setSaved] = useState(() => serialize(doc));
-  const [path, setPath] = useState<string | null>(null);
+  const [saved, setSaved] = useState(() =>
+    initial.restore?.dirty ? "" : serialize(doc),
+  );
+  const [path, setPath] = useState<string | null>(
+    initial.restore?.path ?? null,
+  );
+  const [recovery, setRecovery] = useState(initial.recovery);
   const [tool, setTool] = useState<Tool>("select");
   const [placing, setPlacing] = useState<Kind | null>(null);
   const [placementRotation, setPlacementRotation] = useState(0);
   const [placementMirror, setPlacementMirror] = useState(false);
   const [selection, setSelection] = useState<Selection>(null);
   const [status, setStatus] = useState(
-    "Ready to draw. Select a component from the library.",
+    initial.restore
+      ? "Restored your last drawing."
+      : "Ready to draw. Select a component from the library.",
   );
   const [error, setError] = useState("");
   const [exportOpen, setExportOpen] = useState(false);
@@ -124,21 +150,18 @@ export default function App() {
   function replace(
     next: Circuit,
     nextPath: string | null = null,
-    example = false,
+    kind: LoadKind = "file",
   ) {
     setH(history(next));
     setPath(nextPath);
-    setSaved(example ? serialize(emptyCircuit()) : serialize(next));
+    // Examples and recovered drawings start unsaved.
+    setSaved(kind === "file" ? serialize(next) : "");
     setSelection(null);
     setDialog(null);
     setExportOpen(false);
     cancel();
     setError("");
-    setStatus(
-      example
-        ? "Example loaded. Edit the circuit, or export it as LaTeX."
-        : "Project ready.",
-    );
+    setStatus(loadStatus[kind]);
     setTimeout(() => canvas.current?.fit(), 80);
   }
   async function open() {
@@ -277,15 +300,11 @@ export default function App() {
       void import("@tauri-apps/api/window").then(({ getCurrentWindow }) =>
         getCurrentWindow().setTitle(document.title),
       );
-    const before = (e: BeforeUnloadEvent) => {
-      if (dirty) {
-        e.preventDefault();
-        e.returnValue = "";
-      }
-    };
-    window.addEventListener("beforeunload", before);
-    return () => window.removeEventListener("beforeunload", before);
   }, [doc.title, dirty]);
+  useAutosave({ doc, path, dirty, enabled: !recovery }, setError);
+  useEffect(() => {
+    if (initial.restore) setTimeout(() => canvas.current?.fit(), 80);
+  }, [initial]);
   // A new selection starts a new undo step even if a field kept focus.
   useEffect(() => setH(endGroup), [selection]);
   // Undo, redo, and deletes can remove the selected item; keep the selection
@@ -334,6 +353,35 @@ export default function App() {
         onMirror={mirror}
         onExport={openExport}
       />
+      {recovery && (
+        <div className="notice-banner" role="status">
+          <span>
+            Circuit Studio found unsaved changes to “{recovery.doc.title}” from{" "}
+            {new Date(recovery.savedAt).toLocaleString()}.
+          </span>
+          <div>
+            <button
+              className="secondary-button"
+              onClick={() => {
+                clearAutosave();
+                setRecovery(null);
+              }}
+            >
+              Discard
+            </button>
+            <button
+              className="primary-button"
+              onClick={() => {
+                const snapshot = recovery;
+                setRecovery(null);
+                replace(snapshot.doc, snapshot.path, "recovered");
+              }}
+            >
+              Restore
+            </button>
+          </div>
+        </div>
+      )}
       {error && (
         <div className="error-banner" role="alert">
           <span>{error}</span>
@@ -450,7 +498,7 @@ export default function App() {
         <Dialog
           dialog={dialog}
           onClose={() => setDialog(null)}
-          onExample={(ex) => guard(() => replace(ex.build(), null, true))}
+          onExample={(ex) => guard(() => replace(ex.build(), null, "example"))}
         />
       )}
       {pending && (

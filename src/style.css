@@ -891,6 +891,21 @@ kbd {
   display: flex;
   padding: 3px;
 }
+.notice-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 18px;
+  color: #263244;
+  background: var(--accent-soft);
+  font-size: 12px;
+  border-bottom: 1px solid #d3def5;
+}
+.notice-banner > div {
+  display: flex;
+  gap: 8px;
+}
 .modal-backdrop {
   position: fixed;
   inset: 0;
