@@ -7,7 +7,7 @@ import {
   useState,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import { ComponentDrawing } from "./Symbol";
+import { ComponentDrawing, TextLines } from "./Symbol";
 import { publishCursor } from "./CursorReadout";
 import { MathLabel } from "./MathLabel";
 import { annotationTex, tryTex } from "../core/math";
@@ -94,6 +94,22 @@ function hitItem(target: Element): SelectionItem | null {
   }
   return null;
 }
+/** A wire leg: routed around parts, or the plain L. */
+const wireLeg = (
+  doc: Circuit,
+  from: Point,
+  to: Point,
+  horizontal: boolean,
+  autoRoute: boolean,
+) =>
+  autoRoute
+    ? routeAround(doc, from, to, horizontal)
+    : orthogonal([from, to], horizontal);
+/** Fit may zoom out this far to show a large drawing whole. */
+const MIN_SCALE = 0.1;
+/** Zooming by hand stops here, unless the view is already further out. */
+const MIN_ZOOM = 0.3;
+const MAX_SCALE = 3;
 export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
   {
     doc,
@@ -133,15 +149,24 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
   const space = useRef(false);
   const [previewIds] = useState(() => ({ component: uid(), wire: uid() }));
   const baseShown = preview ?? doc;
+  // True until the user zooms or pans; a fitted view refits when the
+  // canvas changes size, while an adjusted one keeps its zoom and centre.
+  const fitted = useRef(true);
   function fit() {
     const bounds = svg.current?.getBoundingClientRect();
-    if (!bounds) return;
+    if (!bounds || !bounds.width || !bounds.height) return;
     const { min, max } = documentBounds(doc);
-    const scale = Math.min(
-      1.35,
-      (bounds.width - 130) / ((max.x - min.x) * GRID),
-      (bounds.height - 130) / ((max.y - min.y) * GRID),
+    // Leave a margin, smaller on a small canvas.
+    const room = (size: number) => size - Math.min(130, size * 0.2);
+    const scale = Math.max(
+      MIN_SCALE,
+      Math.min(
+        1.35,
+        room(bounds.width) / ((max.x - min.x) * GRID),
+        room(bounds.height) / ((max.y - min.y) * GRID),
+      ),
     );
+    fitted.current = true;
     setView({
       scale,
       x:
@@ -156,8 +181,12 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
     const bounds = svg.current?.getBoundingClientRect();
     if (!bounds) return;
     const p = center ?? { x: bounds.width / 2, y: bounds.height / 2 };
+    fitted.current = false;
     setView((v) => {
-      const scale = Math.max(0.3, Math.min(3, v.scale * factor));
+      const scale = Math.max(
+        Math.min(MIN_ZOOM, v.scale),
+        Math.min(MAX_SCALE, v.scale * factor),
+      );
       return {
         scale,
         x: p.x - ((p.x - v.x) * scale) / v.scale,
@@ -167,9 +196,7 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
   }
   /** The next leg of a wire being drawn, from its last point to `p`. */
   const leg = (p: Point) =>
-    autoRoute
-      ? routeAround(doc, draft.at(-1)!, p, horizontal)
-      : orthogonal([draft.at(-1)!, p], horizontal);
+    wireLeg(doc, draft.at(-1)!, p, horizontal, autoRoute);
   function finishWire(points?: Point[]) {
     const cursor = cursorRef.current;
     const path =
@@ -186,17 +213,24 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
   const docRef = useRef(doc);
   docRef.current = doc;
   useEffect(() => {
-    let previous = "";
+    let previous: { width: number; height: number } | null = null;
     const observer = new ResizeObserver((entries) => {
-      const box = entries[0].contentRect;
-      const size = box.width + ":" + box.height;
-      if (
-        previous &&
-        size !== previous &&
-        (docRef.current.components.length || docRef.current.wires.length)
-      )
+      const { width, height } = entries[0].contentRect;
+      const before = previous;
+      previous = { width, height };
+      if (!before || (before.width === width && before.height === height))
+        return;
+      const hasDrawing =
+        docRef.current.components.length || docRef.current.wires.length;
+      if (fitted.current && hasDrawing)
         requestAnimationFrame(() => fitRef.current());
-      previous = size;
+      else
+        // Keep the middle of the view in the middle.
+        setView((v) => ({
+          ...v,
+          x: v.x + (width - before.width) / 2,
+          y: v.y + (height - before.height) / 2,
+        }));
     });
     observer.observe(svg.current!);
     return () => observer.disconnect();
@@ -211,7 +245,7 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
   useImperativeHandle(ref, () => ({ fit, zoom, cancel, finishWire }));
   useEffect(() => {
     onZoom(view.scale);
-  }, [view.scale]);
+  }, [onZoom, view.scale]);
   useEffect(() => {
     setDraft([]);
     setPreview(null);
@@ -228,7 +262,10 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
           x: e.clientX - r.left,
           y: e.clientY - r.top,
         });
-      else setView((v) => ({ ...v, x: v.x - e.deltaX, y: v.y - e.deltaY }));
+      else {
+        fitted.current = false;
+        setView((v) => ({ ...v, x: v.x - e.deltaX, y: v.y - e.deltaY }));
+      }
     };
     element.addEventListener("wheel", wheel, { passive: false });
     return () => element.removeEventListener("wheel", wheel);
@@ -445,6 +482,7 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
     const d = drag.current;
     if (!d) return;
     if (d.type === "pan") {
+      fitted.current = false;
       setView((v) => ({
         ...v,
         x: d.view.x + e.clientX - d.start.x,
@@ -536,11 +574,27 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
     if (svg.current?.hasPointerCapture(e.pointerId))
       svg.current.releasePointerCapture(e.pointerId);
   }
-  const last = draft.at(-1);
-  // Routing searches the grid, so the preview reroutes only when its ends move.
+  // Routing searches the grid, so the preview reroutes only when its ends
+  // move, not on every render.
+  const lastX = draft.at(-1)?.x,
+    lastY = draft.at(-1)?.y;
+  const cursorX = cursor?.x,
+    cursorY = cursor?.y;
   const previewLeg = useMemo(
-    () => (cursor && last ? leg(cursor) : []),
-    [doc, last?.x, last?.y, cursor?.x, cursor?.y, horizontal, autoRoute],
+    () =>
+      lastX === undefined ||
+      lastY === undefined ||
+      cursorX === undefined ||
+      cursorY === undefined
+        ? []
+        : wireLeg(
+            doc,
+            { x: lastX, y: lastY },
+            { x: cursorX, y: cursorY },
+            horizontal,
+            autoRoute,
+          ),
+    [doc, lastX, lastY, cursorX, cursorY, horizontal, autoRoute],
   );
   const draftPoints = previewLeg.length
     ? [...draft, ...previewLeg.slice(1)]
@@ -585,6 +639,9 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
       : undefined;
   const empty =
     !doc.components.length && !doc.wires.length && !doc.annotations.length;
+  // Far out, dots on every grid point would blur together; space them out.
+  const gridStep =
+    GRID * view.scale * Math.max(1, Math.ceil(6 / (GRID * view.scale)));
   return (
     <div className="canvas-shell">
       <svg
@@ -660,8 +717,8 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
         <defs>
           <pattern
             id="grid"
-            width={GRID * view.scale}
-            height={GRID * view.scale}
+            width={gridStep}
+            height={gridStep}
             patternUnits="userSpaceOnUse"
             x={view.x}
             y={view.y}
@@ -740,7 +797,7 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
                   className={className}
                   dominantBaseline="middle"
                 >
-                  {a.text}
+                  <TextLines text={a.text} x={a.position.x * GRID} />
                 </text>
               );
             const { tex, error } = tryTex(() => annotationTex(a));

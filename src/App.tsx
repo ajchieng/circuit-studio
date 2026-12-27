@@ -31,13 +31,31 @@ import {
   type Fragment,
 } from "./core/clipboard";
 import { commit, endGroup, history, redo, undo } from "./core/history";
-import { parseCircuit, serialize } from "./core/serialization";
-import { clearAutosave, readAutosave, useAutosave } from "./hooks/useAutosave";
+import {
+  LIMITS,
+  overLimit,
+  parseCircuit,
+  serialize,
+} from "./core/serialization";
+import {
+  clearAutosave,
+  discardUnreadable,
+  readAutosave,
+  stopAutosave,
+  unreadableCopy,
+  useAutosave,
+} from "./hooks/useAutosave";
 import { usePreference } from "./hooks/usePreference";
 import { useClipboard } from "./hooks/useClipboard";
 import { useFocusTrap } from "./hooks/useFocusTrap";
 import { useShortcuts } from "./hooks/useShortcuts";
-import { native, openProject, saveText, setupNativeMenu } from "./platform";
+import {
+  native,
+  openProject,
+  saveText,
+  setupNativeMenu,
+  shortcut,
+} from "./platform";
 
 const toolStatus: Record<Tool, string> = {
   select: "Select an item to edit its properties.",
@@ -71,10 +89,11 @@ export default function App() {
   // In the browser the last drawing reopens automatically; on desktop an
   // unsaved one is offered for recovery instead.
   const [initial] = useState(() => {
-    const snapshot = readAutosave();
+    const { snapshot, unreadable } = readAutosave();
     return {
       restore: !native ? snapshot : null,
       recovery: native && snapshot?.dirty ? snapshot : null,
+      unreadable,
     };
   });
   const [h, setH] = useState(() =>
@@ -88,6 +107,7 @@ export default function App() {
     initial.restore?.path ?? null,
   );
   const [recovery, setRecovery] = useState(initial.recovery);
+  const [unreadable, setUnreadable] = useState(initial.unreadable);
   const [tool, setTool] = useState<Tool>("select");
   const [placing, setPlacing] = useState<Kind | null>(null);
   const [placementRotation, setPlacementRotation] = useState(0);
@@ -147,6 +167,15 @@ export default function App() {
     try {
       setBusy(true);
       const data = serialize(doc);
+      // Never write a file this app would refuse to open again.
+      try {
+        parseCircuit(data);
+      } catch (e) {
+        throw new Error(
+          `The project wasn’t saved because it couldn’t be opened again: ${e instanceof Error ? e.message : String(e)}`,
+          { cause: e },
+        );
+      }
       const next = await saveText(
         data,
         `${fileName(doc.title)}.ctikz.json`,
@@ -220,11 +249,19 @@ export default function App() {
     else if (selectedComponents.length)
       orient((c) => ({ mirrored: !c.mirrored }));
   }
-  function insert(fragment: Fragment, offset: number) {
+  function insert(fragment: Fragment, offset: number): boolean {
     const result = pasteFragment(doc, fragment, { x: offset, y: offset });
+    const full = overLimit(result.doc);
+    if (full) {
+      setError(
+        `A drawing can hold at most ${LIMITS.items.toLocaleString()} ${full}. Nothing was pasted.`,
+      );
+      return false;
+    }
     cancel();
     doCommit(result.doc);
     setSelection(result.selection);
+    return true;
   }
   function duplicate() {
     const fragment = extractFragment(doc, selection);
@@ -248,9 +285,10 @@ export default function App() {
   function paste(text: string): boolean {
     const fragment = parseFragment(text);
     if (!fragment) return false;
-    pasteCount.current += 1;
-    insert(fragment, 2 * pasteCount.current);
-    setStatus(`Pasted ${items(fragmentSize(fragment))}.`);
+    if (insert(fragment, 2 * (pasteCount.current + 1))) {
+      pasteCount.current += 1;
+      setStatus(`Pasted ${items(fragmentSize(fragment))}.`);
+    }
     return true;
   }
   function selectAll() {
@@ -286,11 +324,31 @@ export default function App() {
   }
   async function closeWindow() {
     guard(() => {
-      if (native)
-        void import("@tauri-apps/api/window").then(({ getCurrentWindow }) =>
-          getCurrentWindow().destroy(),
-        );
+      if (!native) return;
+      // Saved or discarded: nothing is left to recover at the next launch.
+      stopAutosave();
+      void import("@tauri-apps/api/window").then(({ getCurrentWindow }) =>
+        getCurrentWindow().destroy(),
+      );
     });
+  }
+  async function saveUnreadable() {
+    const text = unreadableCopy();
+    if (!text) {
+      setUnreadable(null);
+      return;
+    }
+    try {
+      if (await saveText(text, "Recovered drawing.ctikz.json", null, true)) {
+        discardUnreadable();
+        setUnreadable(null);
+        setStatus(
+          "Copy saved. Fix the problem in a text editor, then open the file.",
+        );
+      }
+    } catch (e) {
+      fail(e);
+    }
   }
   actions.current = {
     new: () => guard(() => replace(emptyCircuit())),
@@ -452,6 +510,31 @@ export default function App() {
           </div>
         </div>
       )}
+      {unreadable && (
+        <div className="notice-banner" role="alert">
+          <span>
+            Your last drawing couldn’t be restored: {unreadable} A copy was
+            kept.
+          </span>
+          <div>
+            <button
+              className="secondary-button"
+              onClick={() => {
+                discardUnreadable();
+                setUnreadable(null);
+              }}
+            >
+              Discard
+            </button>
+            <button
+              className="primary-button"
+              onClick={() => void saveUnreadable()}
+            >
+              Save a copy
+            </button>
+          </div>
+        </div>
+      )}
       {error && (
         <div className="error-banner" role="alert">
           <span>{error}</span>
@@ -510,7 +593,7 @@ export default function App() {
               </IconButton>
               <span className="separator" />
               <IconButton
-                title="Fit circuit (⌘0)"
+                title={`Fit circuit (${shortcut("0")})`}
                 onClick={() => canvas.current?.fit()}
               >
                 <Maximize size={15} />

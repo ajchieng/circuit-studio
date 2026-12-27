@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { componentLabelTex, labelToTex } from "./math";
+import { componentLabelTex, documentTex, labelToTex } from "./math";
 import { renderTex } from "./mathEngine";
 import { emptyCircuit, makeComponent } from "./model";
 
@@ -14,6 +14,10 @@ describe("LaTeX label conversion", () => {
   it("treats \\$ as a literal dollar sign, including inside math", () => {
     expect(labelToTex("Cost \\$5")).toBe("\\text{Cost \\$5}");
     expect(labelToTex("$a\\$b$")).toBe("{a\\$b}");
+  });
+  it("reads a bare % as a percent sign, as the export does", () => {
+    expect(labelToTex("50%")).toBe("\\text{50\\%}");
+    expect(labelToTex("$5\\%$")).toBe("{5\\%}");
   });
   it("turns ties into spaces and rejects unclosed math", () => {
     expect(labelToTex("10~k")).toBe("\\text{10 k}");
@@ -46,5 +50,42 @@ describe("MathJax rendering", () => {
   });
   it("reports unknown commands as errors", () => {
     expect(renderTex("\\badcommand{x}").error).toContain("badcommand");
+  });
+  it("drops links, scripts and styling that TeX can inject", () => {
+    const result = renderTex(
+      '\\mmlToken{mi}[href="javascript:alert(1)" style="fill:red" class="x" id="y"]{Z}' +
+        '\\mmlToken{mi}[mathcolor="url(javascript:1)" mathbackground="url(#a)"]{Q}',
+    );
+    expect(result.error).toBeUndefined();
+    expect(result.markup).toContain("<path");
+    expect(result.markup).not.toMatch(
+      /<a\b|href|javascript|url\(|style=|class=|id=|data-/,
+    );
+  });
+  it("loads extra font files for symbols outside the core font", async () => {
+    for (const tex of ["\\mathbb{R}", "\\ell", "\\mathcal{L}", "\\text{é}"]) {
+      let result = renderTex(tex);
+      while (result.pending) {
+        await result.pending;
+        result = renderTex(tex);
+      }
+      expect(result.error, tex).toBeUndefined();
+      expect(result.markup, tex).toContain("<path");
+    }
+  });
+});
+
+describe("Drawing TeX", () => {
+  it("lists every LaTeX-mode label, including flow labels", () => {
+    const doc = emptyCircuit();
+    const r = makeComponent(doc, "resistor", { x: 0, y: 0 });
+    r.labelMode = "latex";
+    r.reference = "$R_1$";
+    r.value = "";
+    r.voltageLabel = "$v_R$";
+    const plain = makeComponent(doc, "resistor", { x: 4, y: 0 });
+    plain.reference = "R2";
+    doc.components.push(r, plain);
+    expect(documentTex(doc)).toEqual(["{R_1}", "{v_R}"]);
   });
 });

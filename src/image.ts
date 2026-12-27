@@ -8,6 +8,7 @@ import {
   FONT_STACK,
   type Box,
 } from "./components/StaticCircuit";
+import { documentTex } from "./core/math";
 import type { Circuit } from "./core/model";
 
 export type CircuitImage = { svg: string; width: number; height: number };
@@ -36,11 +37,8 @@ function measure(markup: string): Box | null {
 
 /** The drawing as a standalone SVG, with LaTeX labels drawn as paths. */
 export async function renderImage(doc: Circuit): Promise<CircuitImage> {
-  if (
-    doc.components.some((c) => c.labelMode === "latex") ||
-    doc.annotations.some((a) => a.labelMode === "latex")
-  )
-    await mathReady();
+  const texs = documentTex(doc);
+  if (texs.length) await mathReady(texs);
   const markup = circuitMarkup(doc);
   return circuitSvg(markup, measure(markup) ?? estimateBox(doc));
 }

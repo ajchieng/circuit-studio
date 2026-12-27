@@ -26,6 +26,18 @@ const isOrthogonal = (points: Point[]) =>
   );
 
 describe("wire routing", () => {
+  it("searches far-apart ends without allocating for the whole area", () => {
+    const doc = emptyCircuit();
+    // A part right beside the start, so the plain L crosses it.
+    place(doc, "resistor", 4, 0);
+    const from = { x: 0, y: 0 },
+      to = { x: 60_000, y: 40_000 };
+    const started = performance.now();
+    const route = routeAround(doc, from, to);
+    expect(performance.now() - started).toBeLessThan(1000);
+    expect(route[0]).toEqual(from);
+    expect(route.at(-1)).toEqual(to);
+  });
   it("keeps the plain L when it is clear of parts", () => {
     const doc = emptyCircuit();
     place(doc, "resistor", 20, 20);

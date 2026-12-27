@@ -41,7 +41,6 @@
   --select-outline: #7394d2;
   --code: #23466e;
   /* States */
-  --ok: #5e8b74;
   --danger: #b2363e;
   --danger-strong: #9c2532;
   --danger-soft: #fff0f0;
@@ -80,7 +79,6 @@
     --terminal: #7097dc;
     --select-outline: #5b80c4;
     --code: #a8c3ee;
-    --ok: #6aa889;
     --danger: #f0868c;
     --danger-strong: #f5b0b3;
     --danger-soft: #35191d;
@@ -431,22 +429,6 @@ button svg {
   width: 38px;
   height: 33px;
   color: currentColor;
-}
-.library-foot {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 44px;
-  font-size: 10px;
-  color: var(--secondary);
-  padding: 12px 18px;
-  border-top: 1px solid var(--line);
-}
-.offline-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--ok);
 }
 .no-results {
   font-size: 12px;
@@ -1221,6 +1203,112 @@ kbd {
   }
   .empty-state p {
     font-size: 12px;
+  }
+}
+.crash-screen {
+  max-width: 520px;
+  margin: 12vh auto 0;
+  padding: 0 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  color: var(--text);
+}
+.crash-screen h1 {
+  font-size: 18px;
+  color: var(--heading);
+}
+.crash-screen p {
+  line-height: 1.6;
+}
+.crash-screen pre {
+  align-self: stretch;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--danger);
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* Phones and narrow windows: the library becomes a strip above the canvas
+   and the inspector or export panel sits below it. */
+@media (max-width: 760px) {
+  .app {
+    min-height: 0;
+  }
+  .titlebar {
+    gap: 8px;
+  }
+  .brand {
+    width: auto;
+  }
+  .brand span {
+    display: none;
+  }
+  .toolbar {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .toolbar > * {
+    flex-shrink: 0;
+  }
+  .workspace {
+    flex-direction: column;
+  }
+  .library {
+    width: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .library .panel-heading,
+  .component-list h3 {
+    display: none;
+  }
+  .library .search-field {
+    margin: 8px 10px 4px;
+  }
+  .component-list {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0 6px 6px;
+  }
+  .component-list section,
+  .component-list section:first-child {
+    display: flex;
+    margin: 0;
+    flex-shrink: 0;
+  }
+  .component-option {
+    flex-direction: column;
+    width: 70px;
+    padding: 4px 2px;
+    gap: 2px;
+    text-align: center;
+  }
+  .component-option > span {
+    font-size: 9px;
+    line-height: 1.2;
+  }
+  .drawing-area {
+    min-height: 240px;
+  }
+  .inspector,
+  .export-panel {
+    width: auto;
+    max-height: 34dvh;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .export-panel {
+    overflow-y: auto;
+  }
+  .status-end {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

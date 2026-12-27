@@ -111,7 +111,10 @@ const MOVES: Point[] = [
 /** A binary min-heap of state indices ordered by `score`. */
 class Queue {
   private items: number[] = [];
-  constructor(private score: Float64Array) {}
+  constructor(private score: Map<number, number>) {}
+  private at(i: number) {
+    return this.score.get(this.items[i]) ?? Infinity;
+  }
   get size() {
     return this.items.length;
   }
@@ -120,7 +123,7 @@ class Queue {
     a.push(item);
     for (let i = a.length - 1; i > 0;) {
       const parent = (i - 1) >> 1;
-      if (this.score[a[parent]] <= this.score[a[i]]) break;
+      if (this.at(parent) <= this.at(i)) break;
       [a[parent], a[i]] = [a[i], a[parent]];
       i = parent;
     }
@@ -135,8 +138,8 @@ class Queue {
         const l = 2 * i + 1,
           r = l + 1;
         let m = i;
-        if (l < a.length && this.score[a[l]] < this.score[a[m]]) m = l;
-        if (r < a.length && this.score[a[r]] < this.score[a[m]]) m = r;
+        if (l < a.length && this.at(l) < this.at(m)) m = l;
+        if (r < a.length && this.at(r) < this.at(m)) m = r;
         if (m === i) break;
         [a[m], a[i]] = [a[i], a[m]];
         i = m;
@@ -205,30 +208,31 @@ export function findRoute(
     endLead = leadAt(doc, to);
 
   // State: a grid point and the direction it was reached in (0 none,
-  // 1 horizontal, 2 vertical), since a bend costs extra.
-  const states = width * height * 3;
-  const cost = new Float64Array(states).fill(Infinity);
-  const score = new Float64Array(states);
-  const parent = new Int32Array(states).fill(-1);
-  const closed = new Uint8Array(states);
+  // 1 horizontal, 2 vertical), since a bend costs extra. The tables are
+  // sparse: a search visits at most MAX_STEPS states, however far apart
+  // the ends are, so memory doesn't grow with the area between them.
+  const cost = new Map<number, number>();
+  const score = new Map<number, number>();
+  const parent = new Map<number, number>();
+  const closed = new Set<number>();
   const index = (x: number, y: number, d: number) =>
     ((y - y0) * width + (x - x0)) * 3 + d;
   const queue = new Queue(score);
   const start = index(from.x, from.y, 0);
-  cost[start] = 0;
-  score[start] = Math.abs(to.x - from.x) + Math.abs(to.y - from.y);
+  cost.set(start, 0);
+  score.set(start, Math.abs(to.x - from.x) + Math.abs(to.y - from.y));
   queue.push(start);
   for (let steps = 0; queue.size && steps < MAX_STEPS; steps++) {
     const s = queue.pop();
-    if (closed[s]) continue;
-    closed[s] = 1;
+    if (closed.has(s)) continue;
+    closed.add(s);
     const cell = Math.floor(s / 3),
       d = s % 3;
     const x = x0 + (cell % width),
       y = y0 + Math.floor(cell / width);
     if (x === to.x && y === to.y) {
       const path: Point[] = [];
-      for (let t = s; t >= 0; t = parent[t]) {
+      for (let t: number | undefined = s; t !== undefined; t = parent.get(t)) {
         const c = Math.floor(t / 3);
         path.push({ x: x0 + (c % width), y: y0 + Math.floor(c / width) });
       }
@@ -265,10 +269,11 @@ export function findRoute(
       )
         step += OFF_LEAD;
       const n = index(nx, ny, nd);
-      if (closed[n] || cost[s] + step >= cost[n]) continue;
-      cost[n] = cost[s] + step;
-      score[n] = cost[n] + Math.abs(to.x - nx) + Math.abs(to.y - ny);
-      parent[n] = s;
+      const total = cost.get(s)! + step;
+      if (closed.has(n) || total >= (cost.get(n) ?? Infinity)) continue;
+      cost.set(n, total);
+      score.set(n, total + Math.abs(to.x - nx) + Math.abs(to.y - ny));
+      parent.set(n, s);
       queue.push(n);
     }
   }

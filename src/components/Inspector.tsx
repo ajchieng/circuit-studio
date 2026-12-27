@@ -23,6 +23,7 @@ import {
   type SelectionItem,
   type SymbolStyle,
 } from "../core/model";
+import { clampCoordinate, LIMITS } from "../core/serialization";
 import { IconButton } from "./IconButton";
 import { SymbolPreview } from "./Symbol";
 
@@ -113,6 +114,7 @@ export function Inspector({
                 Reference
                 <input
                   aria-label="Component reference"
+                  maxLength={LIMITS.text}
                   value={component.reference}
                   onBlur={onEndEdit}
                   onChange={(e) =>
@@ -129,6 +131,7 @@ export function Inspector({
                 Value
                 <input
                   aria-label="Component value"
+                  maxLength={LIMITS.text}
                   value={component.value}
                   placeholder="e.g. 10 kΩ"
                   onBlur={onEndEdit}
@@ -211,14 +214,18 @@ export function Inspector({
                       type="number"
                       aria-label={`Component ${axis.toUpperCase()} position`}
                       value={component.position[axis]}
+                      min={-LIMITS.coordinate}
+                      max={LIMITS.coordinate}
+                      step={1}
                       onBlur={onEndEdit}
                       onChange={(e) => {
-                        if (e.target.value !== "")
+                        const value = Number(e.target.value);
+                        if (e.target.value !== "" && Number.isFinite(value))
                           onCommit(
                             moveComponent(doc, component.id, {
                               position: {
                                 ...component.position,
-                                [axis]: Math.round(Number(e.target.value)),
+                                [axis]: clampCoordinate(value),
                               },
                             }),
                             `${component.id}:${axis}`,
@@ -250,6 +257,7 @@ export function Inspector({
                 Label text
                 <textarea
                   aria-label="Annotation text"
+                  maxLength={LIMITS.text}
                   rows={4}
                   value={annotation.text}
                   onBlur={onEndEdit}
@@ -317,6 +325,7 @@ export function Inspector({
               Project name
               <input
                 aria-label="Project name"
+                maxLength={LIMITS.text}
                 value={doc.title}
                 onBlur={onEndEdit}
                 onChange={(e) =>
@@ -476,6 +485,7 @@ function FlowField({
       <div className="flow-field">
         <input
           aria-label={`${name} label`}
+          maxLength={LIMITS.text}
           value={text}
           placeholder={`e.g. ${example}`}
           onBlur={onEndEdit}

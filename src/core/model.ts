@@ -1061,16 +1061,17 @@ export function documentBounds(doc: Circuit): { min: Point; max: Point } {
     ...doc.wires.flatMap((w) => wirePoints(doc, w)),
     ...doc.annotations.map((a) => a.position),
   ];
-  return {
-    min: {
-      x: Math.min(0, ...points.map((p) => p.x)),
-      y: Math.min(0, ...points.map((p) => p.y)),
-    },
-    max: {
-      x: Math.max(20, ...points.map((p) => p.x)),
-      y: Math.max(16, ...points.map((p) => p.y)),
-    },
-  };
+  // A loop, not Math.min(...points): engines cap the number of arguments,
+  // and WebKit's cap is well within a large drawing.
+  const min = { x: 0, y: 0 },
+    max = { x: 20, y: 16 };
+  for (const p of points) {
+    min.x = Math.min(min.x, p.x);
+    min.y = Math.min(min.y, p.y);
+    max.x = Math.max(max.x, p.x);
+    max.y = Math.max(max.y, p.y);
+  }
+  return { min, max };
 }
 
 type LabelLayout = { offset: Point; anchor: "start" | "middle" | "end" };

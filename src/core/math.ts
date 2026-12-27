@@ -1,4 +1,8 @@
-import type { Annotation, Component } from "./model";
+import type { Annotation, Circuit, Component } from "./model";
+
+/** Escape each % that isn't already escaped (an even run of backslashes). */
+export const escapePercent = (s: string) =>
+  s.replace(/(?<!\\)((?:\\\\)*)%/g, "$1\\%");
 
 /**
  * Convert a LaTeX-mode label into one inline TeX expression for the canvas
@@ -6,7 +10,9 @@ import type { Annotation, Component } from "./model";
  * \text{…}. An escaped \$ is a literal dollar sign. Throws on an unclosed
  * math delimiter, which LaTeX would also reject.
  */
-export function labelToTex(source: string): string {
+export function labelToTex(label: string): string {
+  // As in the export: a bare % is a percent sign, not a comment.
+  const source = escapePercent(label);
   const parts: string[] = [];
   let text = "";
   const flushText = () => {
@@ -50,6 +56,20 @@ export function componentLabelTex(c: Component): string {
 }
 
 export const annotationTex = (a: Annotation) => labelToTex(a.text);
+
+/** Every TeX expression the drawing's LaTeX-mode labels render. */
+export function documentTex(doc: Circuit): string[] {
+  const sources: (() => string)[] = [];
+  for (const c of doc.components) {
+    if (c.labelMode !== "latex") continue;
+    sources.push(() => componentLabelTex(c));
+    for (const text of [c.voltageLabel, c.currentLabel])
+      if (text) sources.push(() => labelToTex(text));
+  }
+  for (const a of doc.annotations)
+    if (a.labelMode === "latex") sources.push(() => annotationTex(a));
+  return sources.flatMap((convert) => tryTex(convert).tex || []);
+}
 
 /** Run a TeX conversion, reporting a delimiter error instead of throwing. */
 export function tryTex(convert: () => string): {

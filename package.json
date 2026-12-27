@@ -8,6 +8,7 @@
     "dev": "vite --host 127.0.0.1",
     "build": "tsc -b && vite build",
     "test": "vitest run",
+    "lint": "eslint .",
     "tauri": "tauri",
     "desktop": "tauri dev",
     "package": "tauri build --bundles app",
@@ -28,16 +29,21 @@
     "svg2pdf.js": "^2.10.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.55.0",
     "@tauri-apps/cli": "^2.0.0",
     "@types/node": "^24.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^5.0.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
     "prettier": "^3.9.9",
     "tsx": "^4.20.0",
     "typescript": "~5.9.0",
-    "vite": "^7.0.0",
-    "vitest": "^4.1.11"
+    "typescript-eslint": "^8.77.0",
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12"
   }
 }

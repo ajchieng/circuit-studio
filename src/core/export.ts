@@ -13,6 +13,7 @@ import {
   type Point,
   type Terminal,
 } from "./model";
+import { escapePercent } from "./math";
 import { parseCircuit, serialize } from "./serialization";
 const substitutions: Record<string, string> = {
   "\\": "\\textbackslash{}",
@@ -32,14 +33,101 @@ const substitutions: Record<string, string> = {
   "°": "\\ensuremath{^\\circ}",
   "→": "\\ensuremath{\\rightarrow}",
   "−": "-",
+  // Symbols pdfLaTeX can't typeset as text without extra packages.
+  "≈": "\\ensuremath{\\approx}",
+  "≤": "\\ensuremath{\\leq}",
+  "≥": "\\ensuremath{\\geq}",
+  "≠": "\\ensuremath{\\neq}",
+  "∞": "\\ensuremath{\\infty}",
+  "×": "\\ensuremath{\\times}",
+  "·": "\\ensuremath{\\cdot}",
+  "÷": "\\ensuremath{\\div}",
+  "√": "\\ensuremath{\\surd}",
+  "∠": "\\ensuremath{\\angle}",
+  "∥": "\\ensuremath{\\parallel}",
+  "⊥": "\\ensuremath{\\perp}",
+  "∝": "\\ensuremath{\\propto}",
+  "∑": "\\ensuremath{\\sum}",
+  "∫": "\\ensuremath{\\int}",
+  "∂": "\\ensuremath{\\partial}",
+  "←": "\\ensuremath{\\leftarrow}",
+  "↑": "\\ensuremath{\\uparrow}",
+  "↓": "\\ensuremath{\\downarrow}",
+  "↔": "\\ensuremath{\\leftrightarrow}",
+  "⇒": "\\ensuremath{\\Rightarrow}",
+  α: "\\ensuremath{\\alpha}",
+  β: "\\ensuremath{\\beta}",
+  γ: "\\ensuremath{\\gamma}",
+  δ: "\\ensuremath{\\delta}",
+  ε: "\\ensuremath{\\varepsilon}",
+  ζ: "\\ensuremath{\\zeta}",
+  η: "\\ensuremath{\\eta}",
+  θ: "\\ensuremath{\\theta}",
+  κ: "\\ensuremath{\\kappa}",
+  λ: "\\ensuremath{\\lambda}",
+  ν: "\\ensuremath{\\nu}",
+  ξ: "\\ensuremath{\\xi}",
+  π: "\\ensuremath{\\pi}",
+  ρ: "\\ensuremath{\\rho}",
+  σ: "\\ensuremath{\\sigma}",
+  τ: "\\ensuremath{\\tau}",
+  φ: "\\ensuremath{\\varphi}",
+  χ: "\\ensuremath{\\chi}",
+  ψ: "\\ensuremath{\\psi}",
+  ω: "\\ensuremath{\\omega}",
+  Γ: "\\ensuremath{\\Gamma}",
+  Δ: "\\ensuremath{\\Delta}",
+  Θ: "\\ensuremath{\\Theta}",
+  Λ: "\\ensuremath{\\Lambda}",
+  Ξ: "\\ensuremath{\\Xi}",
+  Π: "\\ensuremath{\\Pi}",
+  Σ: "\\ensuremath{\\Sigma}",
+  Φ: "\\ensuremath{\\Phi}",
+  Ψ: "\\ensuremath{\\Psi}",
+  "⁰": "\\textsuperscript{0}",
+  "¹": "\\textsuperscript{1}",
+  "²": "\\textsuperscript{2}",
+  "³": "\\textsuperscript{3}",
+  "⁴": "\\textsuperscript{4}",
+  "⁵": "\\textsuperscript{5}",
+  "⁶": "\\textsuperscript{6}",
+  "⁷": "\\textsuperscript{7}",
+  "⁸": "\\textsuperscript{8}",
+  "⁹": "\\textsuperscript{9}",
+  "⁺": "\\textsuperscript{+}",
+  "⁻": "\\textsuperscript{-}",
+  "₀": "\\textsubscript{0}",
+  "₁": "\\textsubscript{1}",
+  "₂": "\\textsubscript{2}",
+  "₃": "\\textsubscript{3}",
+  "₄": "\\textsubscript{4}",
+  "₅": "\\textsubscript{5}",
+  "₆": "\\textsubscript{6}",
+  "₇": "\\textsubscript{7}",
+  "₈": "\\textsubscript{8}",
+  "₉": "\\textsubscript{9}",
+  "℃": "\\ensuremath{^\\circ}C",
 };
+/** Lines of a plain-text label, without blank lines at either end. */
+export const textLines = (s: string) =>
+  s
+    .replace(/\r\n?/g, "\n")
+    .replace(/^(?:[ \t]*\n)+|(?:\n[ \t]*)+$/g, "")
+    .split("\n");
 export const escapeLatex = (s: string) =>
   [...s]
     .map((c) => substitutions[c] ?? c)
     .join("")
     .replace(/[\r\n]+/g, " ");
+/**
+ * A LaTeX-mode label as TikZ node text. Line breaks become spaces, as LaTeX
+ * reads them (a blank line would end the paragraph inside the node), and a
+ * bare % becomes \% so it can't comment out the node's closing brace.
+ */
 export const label = (s: string, mode: LabelMode) =>
-  mode === "latex" ? s : escapeLatex(s);
+  mode === "latex"
+    ? escapePercent(s).replace(/\s*[\r\n]+\s*/g, " ")
+    : escapeLatex(s);
 const decimal = (n: number) => Number(n.toFixed(4)).toString();
 export const coordinate = (p: Point) =>
   `(${decimal(p.x * 0.3)},${decimal(-p.y * 0.3)})`;
@@ -182,10 +270,15 @@ export function exportLatex(document: Circuit, standalone = false): string {
     lines.push(`  \\draw ${wirePoints(doc, w).map(coordinate).join(" -- ")};`);
   for (const point of connectionDots(doc))
     lines.push(`  \\fill ${coordinate(point)} circle (1.2pt);`);
-  for (const a of doc.annotations)
+  for (const a of doc.annotations) {
+    // Plain text keeps its line breaks; LaTeX source may use \\ itself.
+    const rows = a.labelMode === "latex" ? [a.text] : textLines(a.text);
+    const breaks =
+      rows.length > 1 || (a.labelMode === "latex" && /\\\\/.test(a.text));
     lines.push(
-      `  \\node[anchor=west] at ${coordinate(a.position)} {${label(a.text, a.labelMode)}};`,
+      `  \\node[anchor=west${breaks ? ", align=left" : ""}] at ${coordinate(a.position)} {${rows.map((row) => label(row, a.labelMode)).join("\\\\ ")}};`,
     );
+  }
   lines.push("\\end{circuitikz}");
   const snippet = lines.join("\n") + "\n";
   if (!standalone) return snippet;

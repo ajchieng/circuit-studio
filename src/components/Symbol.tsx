@@ -1,3 +1,4 @@
+import { textLines } from "../core/export";
 import { componentLabelTex, labelToTex, tryTex } from "../core/math";
 import { MathLabel } from "./MathLabel";
 import { usePrint } from "./print";
@@ -571,5 +572,23 @@ function PinNumbers({ component: c }: { component: Component }) {
         </text>
       ))}
     </g>
+  );
+}
+
+/**
+ * A plain-text label's lines as tspans, centred vertically on the text's y
+ * like a single line with dominant-baseline "middle".
+ */
+export function TextLines({ text, x }: { text: string; x: number }) {
+  const rows = textLines(text);
+  if (rows.length === 1) return <>{rows[0]}</>;
+  return (
+    <>
+      {rows.map((row, i) => (
+        <tspan key={i} x={x} dy={i ? "1.2em" : `${-0.6 * (rows.length - 1)}em`}>
+          {row || "\u00a0"}
+        </tspan>
+      ))}
+    </>
   );
 }

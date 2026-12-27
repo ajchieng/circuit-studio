@@ -57,9 +57,7 @@ test("draw an RC circuit, edit, save, reopen, and export through the interface",
   await page.getByLabel("Component value", { exact: true }).fill("2.2 kΩ");
   await page.getByLabel("Component value", { exact: true }).blur();
   const downloadEvent = page.waitForEvent("download");
-  await page
-    .getByRole("button", { name: "Save project (⌘S)", exact: true })
-    .click();
+  await page.getByRole("button", { name: /^Save project \(/ }).click();
   const download = await downloadEvent;
   const projectPath = (await download.path())!;
   const data = JSON.parse(await readFile(projectPath, "utf8"));
@@ -67,14 +65,10 @@ test("draw an RC circuit, edit, save, reopen, and export through the interface",
   expect(data.wires.length).toBeGreaterThanOrEqual(4);
   expect(data.junctions).toHaveLength(1);
   expect(data.components[1].value).toBe("2.2 kΩ");
-  await page
-    .getByRole("button", { name: "New circuit (⌘N)", exact: true })
-    .click();
+  await page.getByRole("button", { name: "New circuit", exact: true }).click();
   await expect(page.locator("[data-component]")).toHaveCount(0);
   const chooserEvent = page.waitForEvent("filechooser");
-  await page
-    .getByRole("button", { name: "Open project (⌘O)", exact: true })
-    .click();
+  await page.getByRole("button", { name: /^Open project \(/ }).click();
   await (await chooserEvent).setFiles(projectPath);
   await expect(page.locator("[data-component]")).toHaveCount(4);
   await page.getByRole("button", { name: /Export LaTeX/ }).click();
@@ -107,9 +101,9 @@ test("move, rotate, mirror, duplicate, undo and redo a component", async ({
   await page.getByLabel("Component X position").blur();
   await page.getByRole("button", { name: "Duplicate", exact: true }).click();
   await expect(page.locator("[data-component]")).toHaveCount(2);
-  await page.getByRole("button", { name: "Undo (⌘Z)", exact: true }).click();
+  await page.getByRole("button", { name: /^Undo \(/ }).click();
   await expect(page.locator("[data-component]")).toHaveCount(1);
-  await page.getByRole("button", { name: "Redo (⇧⌘Z)", exact: true }).click();
+  await page.getByRole("button", { name: /^Redo \(/ }).click();
   await expect(page.locator("[data-component]")).toHaveCount(2);
 });
 test("keeps the drawing when opening corrupt files and cancelling unsaved changes", async ({
@@ -119,9 +113,7 @@ test("keeps the drawing when opening corrupt files and cancelling unsaved change
   await clickGrid(page, 8, 8);
   await page.keyboard.press("Escape");
   const event = page.waitForEvent("filechooser");
-  await page
-    .getByRole("button", { name: "Open project (⌘O)", exact: true })
-    .click();
+  await page.getByRole("button", { name: /^Open project \(/ }).click();
   await (
     await event
   ).setFiles({
@@ -133,9 +125,7 @@ test("keeps the drawing when opening corrupt files and cancelling unsaved change
     "Unsupported project version",
   );
   await expect(page.locator("[data-component]")).toHaveCount(1);
-  await page
-    .getByRole("button", { name: "New circuit (⌘N)", exact: true })
-    .click();
+  await page.getByRole("button", { name: "New circuit", exact: true }).click();
   await expect(page.getByRole("alertdialog")).toBeVisible();
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(page.locator("[data-component]")).toHaveCount(1);
@@ -180,15 +170,14 @@ test("typing into a field undoes as one step and keeps the selection", async ({
   await page.getByLabel("Component reference").fill("RLOAD");
   await page.getByLabel("Component reference").blur();
   const undoButton = page.getByRole("button", {
-    name: "Undo (⌘Z)",
-    exact: true,
+    name: /^Undo \(/,
   });
   await undoButton.click();
   await expect(page.getByLabel("Component reference")).toHaveValue("R1");
   await expect(value).toHaveValue("47 kΩ");
   await undoButton.click();
   await expect(value).toHaveValue("1 kΩ");
-  await page.getByRole("button", { name: "Redo (⇧⌘Z)", exact: true }).click();
+  await page.getByRole("button", { name: /^Redo \(/ }).click();
   await expect(value).toHaveValue("47 kΩ");
 });
 test("the status bar switches symbol style and shows the pointer position", async ({
@@ -209,7 +198,7 @@ test("the status bar switches symbol style and shows the pointer position", asyn
     /\[european, voltage dir=RP\]/,
   );
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Undo (⌘Z)", exact: true }).click();
+  await page.getByRole("button", { name: /^Undo \(/ }).click();
   await expect(
     page.getByRole("button", { name: "American symbols" }),
   ).toBeVisible();
@@ -229,9 +218,7 @@ test("the browser version restores the last drawing after a reload", async ({
   ).toHaveText("Restored your last drawing.");
   await expect(page.getByText("Bench supply").first()).toBeVisible();
   await expect(page.getByText("Edited", { exact: true })).toBeVisible();
-  await page
-    .getByRole("button", { name: "New circuit (⌘N)", exact: true })
-    .click();
+  await page.getByRole("button", { name: "New circuit", exact: true }).click();
   await page
     .getByRole("button", { name: "Discard changes", exact: true })
     .click();
@@ -239,7 +226,9 @@ test("the browser version restores the last drawing after a reload", async ({
   await page.waitForTimeout(700);
   await page.reload();
   await expect(page.locator("[data-component]")).toHaveCount(0);
-  await expect(page.getByText("Nothing leaves your browser")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "New circuit", exact: true }),
+  ).toBeVisible();
 });
 test("LaTeX labels are previewed as math on the canvas", async ({ page }) => {
   await page.getByRole("button", { name: "Label (T)", exact: true }).click();
@@ -285,8 +274,11 @@ const inspector = (page: Page) =>
 test("box select, copy, paste, and undo a multi-delete", async ({
   page,
   context,
+  browserName,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  // WebKit has no clipboard permissions to grant; it allows keyboard copy.
+  if (browserName === "chromium")
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await place(page, "Resistor", 8, 8);
   await place(page, "Resistor", 16, 8);
   await wire(page, [

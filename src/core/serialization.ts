@@ -1,14 +1,45 @@
 import { registry, resolveEndpoint, type Circuit, type Kind } from "./model";
+
+/** What a project file may hold. The editor keeps drawings within these. */
+export const LIMITS = {
+  /** Characters in any label or title. */
+  text: 10_000,
+  /** Grid units from the origin, in either direction. */
+  coordinate: 100_000,
+  /** Parts, wires, junctions or labels, each. */
+  items: 10_000,
+  /** Characters in the whole file. */
+  file: 5_000_000,
+} as const;
+
+/** A whole grid coordinate within the limits. */
+export const clampCoordinate = (v: number) =>
+  Math.max(-LIMITS.coordinate, Math.min(LIMITS.coordinate, Math.round(v)));
+
+/** The first kind of item a drawing has too many of, if any. */
+export function overLimit(doc: Circuit): string | null {
+  for (const key of [
+    "components",
+    "wires",
+    "junctions",
+    "annotations",
+  ] as const)
+    if (doc[key].length > LIMITS.items) return key;
+  return null;
+}
+
 const object = (v: unknown): v is Record<string, unknown> =>
   !!v && typeof v === "object" && !Array.isArray(v);
-const text = (v: unknown) => typeof v === "string" && v.length <= 10000;
+const text = (v: unknown) => typeof v === "string" && v.length <= LIMITS.text;
 const number = (v: unknown) =>
-  typeof v === "number" && Number.isFinite(v) && Math.abs(v) <= 100000;
+  typeof v === "number" &&
+  Number.isFinite(v) &&
+  Math.abs(v) <= LIMITS.coordinate;
 const point = (v: unknown) => object(v) && number(v.x) && number(v.y);
 const mode = (v: unknown) => v === "text" || v === "latex";
 export const serialize = (doc: Circuit) => JSON.stringify(doc, null, 2) + "\n";
 export function parseCircuit(source: string): Circuit {
-  if (source.length > 5_000_000)
+  if (source.length > LIMITS.file)
     throw new Error("This project exceeds the 5 MB file limit.");
   let data: unknown;
   try {
@@ -23,7 +54,7 @@ export function parseCircuit(source: string): Circuit {
   if (
     !text(data.title) ||
     !["components", "wires", "junctions", "annotations"].every(
-      (k) => Array.isArray(data[k]) && data[k].length <= 10000,
+      (k) => Array.isArray(data[k]) && data[k].length <= LIMITS.items,
     )
   )
     throw new Error("The project is missing required drawing data.");
@@ -106,7 +137,7 @@ export function parseCircuit(source: string): Circuit {
       !endpoint(w.start) ||
       !endpoint(w.end) ||
       !Array.isArray(w.bends) ||
-      w.bends.length > 10000 ||
+      w.bends.length > LIMITS.items ||
       !w.bends.every(point)
     )
       throw new Error("A wire has invalid connection data.");

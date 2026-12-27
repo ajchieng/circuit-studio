@@ -1,4 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
+import { textLines } from "../core/export";
 import { annotationTex, tryTex } from "../core/math";
 import {
   componentBounds,
@@ -12,7 +13,7 @@ import {
 } from "../core/model";
 import { MathLabel } from "./MathLabel";
 import { PrintContext } from "./print";
-import { ComponentDrawing } from "./Symbol";
+import { ComponentDrawing, TextLines } from "./Symbol";
 
 /** Ink for exported drawings: black, like the LaTeX output. */
 export const INK = "#000000";
@@ -75,7 +76,7 @@ export function StaticCircuit({ doc }: { doc: Circuit }) {
               className="annotation"
               dominantBaseline="middle"
             >
-              {a.text}
+              <TextLines text={a.text} x={a.position.x * GRID} />
             </text>
           );
         const { tex, error } = tryTex(() => annotationTex(a));
@@ -126,21 +127,33 @@ export function estimateBox(doc: Circuit): Box {
     }),
     ...doc.wires.flatMap((w) => wirePoints(doc, w)),
     ...doc.junctions.map((j) => j.position),
-    ...doc.annotations.flatMap((a) => [
-      { x: a.position.x, y: a.position.y - 1 },
-      { x: a.position.x + a.text.length * 0.4, y: a.position.y + 1 },
-    ]),
+    ...doc.annotations.flatMap((a) => {
+      const rows = textLines(a.text);
+      const half = 0.5 + rows.length * 0.5;
+      const longest = Math.max(...rows.map((row) => row.length));
+      return [
+        { x: a.position.x, y: a.position.y - half },
+        { x: a.position.x + longest * 0.4, y: a.position.y + half },
+      ];
+    }),
   ];
   if (!points.length) return { x: 0, y: 0, width: 0, height: 0 };
-  const xs = points.map((p) => p.x * GRID),
-    ys = points.map((p) => p.y * GRID);
-  const x = Math.min(...xs),
-    y = Math.min(...ys);
+  // A loop, not Math.min(...points): engines cap the number of arguments.
+  let x = Infinity,
+    y = Infinity,
+    right = -Infinity,
+    bottom = -Infinity;
+  for (const p of points) {
+    x = Math.min(x, p.x * GRID);
+    y = Math.min(y, p.y * GRID);
+    right = Math.max(right, p.x * GRID);
+    bottom = Math.max(bottom, p.y * GRID);
+  }
   return {
     x,
     y,
-    width: Math.max(...xs) - x,
-    height: Math.max(...ys) - y,
+    width: right - x,
+    height: bottom - y,
   };
 }
 

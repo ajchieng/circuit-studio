@@ -1,6 +1,22 @@
 import { isTauri } from "@tauri-apps/api/core";
 import { version } from "../package.json";
 export const native = isTauri();
+const mac =
+  typeof navigator !== "undefined" &&
+  /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+/** A shortcut as the platform writes it: ⇧⌘Z on a Mac, Ctrl+Shift+Z elsewhere. */
+export function shortcut(key: string, shift = false) {
+  return mac
+    ? `${shift ? "⇧" : ""}⌘${key}`
+    : `Ctrl+${shift ? "Shift+" : ""}${key}`;
+}
+/** The Shift key's name, for hints such as "Shift + click". */
+export const shiftKey = mac ? "⇧" : "Shift";
+/**
+ * Browsers keep ⌘N / Ctrl+N (a new window) for themselves, so the web app
+ * advertises its New shortcut only on the desktop.
+ */
+export const newShortcut = native ? shortcut("N") : null;
 const projectFilters = [
   { name: "Circuit Studio project", extensions: ["json"] },
 ];
@@ -39,14 +55,21 @@ export async function saveText(
   if (native) {
     const { save } = await import("@tauri-apps/plugin-dialog");
     const { writeTextFile } = await import("@tauri-apps/plugin-fs");
-    const target =
-      path ??
-      (await save({
-        defaultPath: suggested,
-        filters: project
-          ? projectFilters
-          : [{ name: "LaTeX document", extensions: ["tex"] }],
-      }));
+    if (path)
+      try {
+        await writeTextFile(path, text);
+        return path;
+      } catch {
+        // The app can write only where the user picked a file in this
+        // session, so a drawing recovered from an earlier session (or a
+        // file that has moved) needs the Save dialog.
+      }
+    const target = await save({
+      defaultPath: path ?? suggested,
+      filters: project
+        ? projectFilters
+        : [{ name: "LaTeX document", extensions: ["tex"] }],
+    });
     if (!target) return null;
     await writeTextFile(target, text);
     return target;

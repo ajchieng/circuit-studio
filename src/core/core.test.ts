@@ -19,7 +19,13 @@ import {
   type Kind,
 } from "./model";
 import { coordinate, escapeLatex, exportLatex, nodeNames } from "./export";
-import { parseCircuit, serialize } from "./serialization";
+import {
+  clampCoordinate,
+  LIMITS,
+  overLimit,
+  parseCircuit,
+  serialize,
+} from "./serialization";
 import { examples } from "./examples";
 import { commit, endGroup, history, redo, undo } from "./history";
 describe("geometry and connection semantics", () => {
@@ -196,6 +202,21 @@ describe("history and file validation", () => {
       parseCircuit(JSON.stringify({ ...doc, components: [] })),
     ).toThrow("missing component");
   });
+  it("names the limits the editor keeps drawings within", () => {
+    const doc = examples[0].build();
+    expect(clampCoordinate(123456.7)).toBe(LIMITS.coordinate);
+    expect(clampCoordinate(-2.6)).toBe(-3);
+    expect(overLimit(doc)).toBeNull();
+    const at = (x: number) => ({ ...doc.junctions[0], id: `j${x}` });
+    const full = {
+      ...doc,
+      junctions: Array.from({ length: LIMITS.items + 1 }, (_, i) => at(i)),
+    };
+    expect(overLimit(full)).toBe("junctions");
+    expect(() =>
+      parseCircuit(serialize({ ...doc, title: "x".repeat(LIMITS.text + 1) })),
+    ).toThrow();
+  });
   it("rejects duplicate IDs and invalid numeric coordinates", () => {
     const doc = examples[0].build();
     doc.components[1].id = doc.components[0].id;
@@ -248,6 +269,32 @@ describe("CircuiTikZ exporter", () => {
     expect(exportLatex(doc)).toContain("{$V_{in}$\\enspace 5 V}");
     doc.components[0].reference = "$V \\; I$";
     expect(exportLatex(doc)).toContain("{$V \\; I$\\enspace 5 V}");
+  });
+  it("turns a bare % in LaTeX source into a percent sign", () => {
+    const doc = emptyCircuit();
+    doc.annotations.push({
+      id: "a1",
+      position: { x: 0, y: 0 },
+      text: "Gain 50% $\\pm 5\\%$ \\\\% end",
+      labelMode: "latex",
+    });
+    expect(exportLatex(doc)).toContain("{Gain 50\\% $\\pm 5\\%$ \\\\\\% end};");
+  });
+  it("keeps line breaks in plain labels and maps common symbols", () => {
+    const doc = emptyCircuit();
+    doc.annotations.push({
+      id: "a1",
+      position: { x: 0, y: 0 },
+      text: "\nGain ≈ 10\r\nτ = 5 µs\n\n",
+      labelMode: "text",
+    });
+    expect(exportLatex(doc)).toContain(
+      "\\node[anchor=west, align=left] at (0,0) {Gain \\ensuremath{\\approx} 10\\\\ \\ensuremath{\\tau} = 5 \\ensuremath{\\mu}s};",
+    );
+    doc.annotations[0].text = "One line";
+    expect(exportLatex(doc)).toContain(
+      "\\node[anchor=west] at (0,0) {One line};",
+    );
   });
   it.each(Object.keys(registry) as Kind[])(
     "exports %s in all orientations without omitting terminals",

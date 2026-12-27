@@ -33,9 +33,7 @@ async function drawWire(
 }
 async function savedDocument(page: Page) {
   const event = page.waitForEvent("download");
-  await page
-    .getByRole("button", { name: "Save project (⌘S)", exact: true })
-    .click();
+  await page.getByRole("button", { name: /^Save project \(/ }).click();
   const path = (await (await event).path())!;
   return { doc: JSON.parse(await readFile(path, "utf8")) as Circuit, path };
 }
@@ -79,10 +77,10 @@ test("preview, cancel, insert, undo, reopen and export a component in a wire", a
   await page.keyboard.press("Escape");
   await expect(components(page)).toHaveCount(1);
   await expect(page.locator("[data-wire]")).toHaveCount(2);
-  await page.getByRole("button", { name: "Undo (⌘Z)", exact: true }).click();
+  await page.getByRole("button", { name: /^Undo \(/ }).click();
   await expect(components(page)).toHaveCount(0);
   await expect(page.locator("[data-wire]")).toHaveCount(1);
-  await page.getByRole("button", { name: "Redo (⇧⌘Z)", exact: true }).click();
+  await page.getByRole("button", { name: /^Redo \(/ }).click();
   const { doc, path } = await savedDocument(page);
   expect(doc.wires[0].end).toEqual({
     type: "terminal",
@@ -94,13 +92,9 @@ test("preview, cancel, insert, undo, reopen and export a component in a wire", a
     componentId: doc.components[0].id,
     terminal: "b",
   });
-  await page
-    .getByRole("button", { name: "New circuit (⌘N)", exact: true })
-    .click();
+  await page.getByRole("button", { name: "New circuit", exact: true }).click();
   const chooser = page.waitForEvent("filechooser");
-  await page
-    .getByRole("button", { name: "Open project (⌘O)", exact: true })
-    .click();
+  await page.getByRole("button", { name: /^Open project \(/ }).click();
   await (await chooser).setFiles(path);
   await expect(components(page)).toHaveCount(1);
   await expect(page.locator("[data-wire]")).toHaveCount(2);
@@ -153,11 +147,11 @@ test("drag insertion cancels cleanly and preserves connected movement afterward"
   const inserted = (await savedDocument(page)).doc;
   expect(inserted.components).toHaveLength(1);
   expect(inserted.wires).toHaveLength(2);
-  await page.getByRole("button", { name: "Undo (⌘Z)", exact: true }).click();
+  await page.getByRole("button", { name: /^Undo \(/ }).click();
   const undone = (await savedDocument(page)).doc;
   expect(undone.wires).toHaveLength(1);
   expect(undone.components[0].position).toEqual({ x: 15, y: 5 });
-  await page.getByRole("button", { name: "Redo (⇧⌘Z)", exact: true }).click();
+  await page.getByRole("button", { name: /^Redo \(/ }).click();
   await startDrag(page, [15, 14], [15, 9]);
   await page.mouse.up();
   const moved = (await savedDocument(page)).doc;
@@ -208,7 +202,7 @@ test("rotate during drag, then insert with a single undo", async ({ page }) => {
     position: { x: 15, y: 12 },
   });
   expect(doc.wires[0].end).toMatchObject({ terminal: "b" });
-  await page.getByRole("button", { name: "Undo (⌘Z)", exact: true }).click();
+  await page.getByRole("button", { name: /^Undo \(/ }).click();
   const original = (await savedDocument(page)).doc;
   expect(original.components[0]).toMatchObject({
     rotation: 0,

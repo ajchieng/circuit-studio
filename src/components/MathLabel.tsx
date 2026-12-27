@@ -11,6 +11,11 @@ const cache = new Map<string, MathRender>();
 const listeners = new Set<() => void>();
 let version = 0;
 
+function notify() {
+  version++;
+  for (const listener of listeners) listener();
+}
+
 function loadEngine() {
   loading ??= import("../core/mathEngine")
     .then((module) => {
@@ -19,15 +24,25 @@ function loadEngine() {
     .catch(() => {
       loadFailed = true;
     })
-    .finally(() => {
-      version++;
-      for (const listener of listeners) listener();
-    });
+    .finally(notify);
   return loading;
 }
 
-/** Resolves once MathJax is loaded, so callers can render every label. */
-export const mathReady = () => loadEngine();
+/**
+ * Resolves once MathJax is loaded and every given TeX string can be drawn
+ * (its font files fetched), so callers can render all of them at once.
+ */
+export async function mathReady(texs: Iterable<string> = []) {
+  await loadEngine();
+  for (const tex of new Set(texs)) {
+    let result = renderMath(tex);
+    // Each round fetches one more font file; a failed file ends the loop.
+    while (result?.pending) {
+      await result.pending;
+      result = renderMath(tex);
+    }
+  }
+}
 
 /** Render TeX to SVG markup, or null while MathJax is still loading. */
 export function renderMath(tex: string): MathRender | null {
@@ -40,6 +55,12 @@ export function renderMath(tex: string): MathRender | null {
     result = engine.renderTex(tex);
     if (cache.size > 500) cache.clear();
     cache.set(tex, result);
+    // Draw again once the font file arrives (or fails to).
+    if (result.pending)
+      void result.pending.finally(() => {
+        cache.delete(tex);
+        notify();
+      });
   }
   return result;
 }
@@ -95,7 +116,7 @@ export function MathLabel({
   const print = usePrint();
   const result = tex === null ? null : renderMath(tex);
   const problem = parseError ?? result?.error;
-  if (!result || problem) {
+  if (!result || result.pending || problem) {
     return (
       <text
         className={`${className ?? ""} ${problem && !print ? "math-error" : ""}`}

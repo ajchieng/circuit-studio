@@ -17,6 +17,7 @@ import {
   Waypoints,
 } from "lucide-react";
 import type { Tool } from "./Canvas";
+import { newShortcut, shortcut } from "../platform";
 import { IconButton } from "./IconButton";
 
 export function TitleBar({
@@ -99,22 +100,41 @@ export function Toolbar({
   return (
     <div className="toolbar">
       <div className="toolbar-group">
-        <IconButton title="New circuit (⌘N)" onClick={onNew}>
+        <IconButton
+          title={newShortcut ? `New circuit (${newShortcut})` : "New circuit"}
+          onClick={onNew}
+        >
           <FilePlus2 />
         </IconButton>
-        <IconButton title="Open project (⌘O)" disabled={busy} onClick={onOpen}>
+        <IconButton
+          title={`Open project (${shortcut("O")})`}
+          disabled={busy}
+          onClick={onOpen}
+        >
           <FolderOpen />
         </IconButton>
-        <IconButton title="Save project (⌘S)" disabled={busy} onClick={onSave}>
+        <IconButton
+          title={`Save project (${shortcut("S")})`}
+          disabled={busy}
+          onClick={onSave}
+        >
           <Save />
         </IconButton>
       </div>
       <span className="separator" />
       <div className="toolbar-group">
-        <IconButton title="Undo (⌘Z)" disabled={!canUndo} onClick={onUndo}>
+        <IconButton
+          title={`Undo (${shortcut("Z")})`}
+          disabled={!canUndo}
+          onClick={onUndo}
+        >
           <Undo2 />
         </IconButton>
-        <IconButton title="Redo (⇧⌘Z)" disabled={!canRedo} onClick={onRedo}>
+        <IconButton
+          title={`Redo (${shortcut("Z", true)})`}
+          disabled={!canRedo}
+          onClick={onRedo}
+        >
           <Redo2 />
         </IconButton>
       </div>
@@ -146,7 +166,8 @@ export function Toolbar({
       </div>
       <div className="toolbar-spacer" />
       <button className="primary-button export-button" onClick={onExport}>
-        <Braces size={17} /> Export LaTeX <span className="shortcut">⌘E</span>
+        <Braces size={17} /> Export LaTeX{" "}
+        <span className="shortcut">{shortcut("E")}</span>
       </button>
     </div>
   );

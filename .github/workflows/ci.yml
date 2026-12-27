@@ -21,13 +21,15 @@ jobs:
       - run: npm ci
       - name: Formatting
         run: npx prettier --check src scripts
+      - name: Lint
+        run: npm run lint
       - name: Type-check and build
         run: npm run build
       - name: Unit tests
         run: npm test
-      - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
-      - name: Editor end-to-end tests
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium webkit
+      - name: Editor end-to-end tests (Chromium and WebKit)
         run: npx playwright test
       - name: Upload Playwright report
         if: failure()
@@ -36,6 +38,33 @@ jobs:
           name: test-results
           path: test-results/
           retention-days: 7
+
+  desktop:
+    name: Desktop app compiles
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build the web assets the app embeds
+        run: npm run build
+        env:
+          TAURI_ENV_PLATFORM: darwin
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: Check the Rust crate
+        run: cargo check --locked
+        working-directory: src-tauri
+      - name: Audit Rust dependencies
+        run: |
+          cargo install cargo-audit --locked
+          cargo audit
+        working-directory: src-tauri
 
   latex:
     name: Exported LaTeX compiles

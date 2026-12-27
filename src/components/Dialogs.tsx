@@ -1,5 +1,6 @@
 import { ArrowUpRight, X } from "lucide-react";
 import { examples } from "../core/examples";
+import { newShortcut, shiftKey, shortcut } from "../platform";
 import { IconButton } from "./IconButton";
 
 export type DialogName = "help" | "examples";
@@ -12,18 +13,23 @@ const shortcuts: [string, string][] = [
   ["T", "Place a text label"],
   ["H / Space + drag", "Pan the canvas"],
   ["R / M", "Rotate / mirror component"],
-  ["⇧ + click", "Add to or remove from selection"],
+  [`${shiftKey} + click`, "Add to or remove from selection"],
   ["Drag on empty canvas", "Select with a box"],
-  ["⌘A", "Select everything"],
-  ["Arrow keys", "Move selection (⇧ for 5 steps)"],
-  ["⌘C / ⌘X / ⌘V", "Copy / cut / paste"],
-  ["⌘D", "Duplicate selection"],
+  [shortcut("A"), "Select everything"],
+  ["Arrow keys", `Move selection (${shiftKey} for 5 steps)`],
+  [
+    `${shortcut("C")} / ${shortcut("X")} / ${shortcut("V")}`,
+    "Copy / cut / paste",
+  ],
+  [shortcut("D"), "Duplicate selection"],
   ["Delete", "Delete selection"],
-  ["⌘Z / ⇧⌘Z", "Undo / redo"],
-  ["⌘S / ⇧⌘S", "Save / save as"],
-  ["⌘O / ⌘N", "Open / new circuit"],
-  ["⌘E", "Export LaTeX"],
-  ["⌘0", "Fit drawing to canvas"],
+  [`${shortcut("Z")} / ${shortcut("Z", true)}`, "Undo / redo"],
+  [`${shortcut("S")} / ${shortcut("S", true)}`, "Save / save as"],
+  newShortcut
+    ? [`${shortcut("O")} / ${newShortcut}`, "Open / new circuit"]
+    : [shortcut("O"), "Open a project"],
+  [shortcut("E"), "Export LaTeX"],
+  [shortcut("0"), "Fit drawing to canvas"],
   ["Escape", "Cancel the current tool"],
 ];
 
