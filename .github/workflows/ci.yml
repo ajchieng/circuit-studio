@@ -85,7 +85,7 @@ jobs:
           for f in "$RUNNER_TEMP"/fixtures/*.tex; do
             diff -u "examples/$(basename "$f")" "$f"
           done
-      - uses: wtfjoke/setup-tectonic@v3
+      - uses: wtfjoke/setup-tectonic@v4
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Compile every exported document
